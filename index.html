@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartIdeas Mini-ERP & CRM v4</title>
+  <title>SmartIdeas Mini-ERP & CRM v5</title>
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -161,9 +161,40 @@
         </div>
       </section>
 
-      <!-- INVENTORY (RBAC: STAFF READ-ONLY) -->
-      <section id="tab-inventory" class="tab-panel hidden fade-in">
-        <div id="inventory-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <!-- INVENTORY (2 VIEWS: TABLE & CARDS + RBAC) -->
+      <section id="tab-inventory" class="tab-panel hidden fade-in space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="inv-title" class="text-lg font-bold text-slate-900">តារាងស្តុកទំនិញ (0 មុខ)</h2>
+            <p class="text-xs text-slate-500">SmartIdeas Official Catalog</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="inv-role-badge" class="hidden admin-only px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">👑 Admin: សិទ្ធិពេញ</span>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+              <button type="button" id="btn-view-table" onclick="setInventoryView('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">📋 តារាង</button>
+              <button type="button" id="btn-view-card" onclick="setInventoryView('card')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">🔲 កាត</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLE VIEW -->
+        <div id="inventory-table-wrap" class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-100">
+              <tr>
+                <th class="p-3.5 font-semibold">SKU / មុខទំនិញ</th>
+                <th class="p-3.5 font-semibold text-right">តម្លៃលក់</th>
+                <th class="p-3.5 font-semibold text-right admin-only hidden">តម្លៃដើម</th>
+                <th class="p-3.5 font-semibold text-right admin-only hidden">ចំណេញ</th>
+                <th class="p-3.5 font-semibold text-center">កែស្តុក</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- CARD VIEW -->
+        <div id="inventory-list" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
       <!-- EXPENSES (ADMIN ONLY) -->
@@ -291,6 +322,7 @@
     const API_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/smartideas-api';
     let state = { token: localStorage.getItem('si_token') || '', user: null, leads: [], products: [], orders: [], expenses: [] };
     let qoState = { customer_id: '', qty: 1, payment_method: 'KHQR' };
+    let invViewMode = localStorage.getItem('si_inv_view') || 'table';
     let salesChartObj = null, leadsChartObj = null;
 
     function showToast(msg, type = 'success') {
@@ -502,8 +534,70 @@
       `).join('');
     }
 
+    function setInventoryView(mode) {
+      invViewMode = mode;
+      localStorage.setItem('si_inv_view', mode);
+      const isTable = mode === 'table';
+      document.getElementById('inventory-table-wrap').classList.toggle('hidden', !isTable);
+      document.getElementById('inventory-list').classList.toggle('hidden', isTable);
+      document.getElementById('btn-view-table').className = isTable
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
+      document.getElementById('btn-view-card').className = !isTable
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
+    }
+
+    async function adjustStock(sku, currentQty, delta) {
+      if (state.user?.role !== 'ADMIN') return showToast('គ្មានសិទ្ធិកែស្តុកទេ!', 'error');
+      const newQty = Math.max(0, Number(currentQty) + delta);
+      const data = await apiCall({ action: 'update_stock', sku, stock_qty: newQty });
+      if (data.ok) {
+        const p = state.products.find(x => x.sku === sku);
+        if (p) p.stock_qty = newQty;
+        renderInventory();
+        showToast(`បានកែស្តុក ${sku} → ${newQty}`);
+      } else {
+        showToast(data.error || 'មិនអាចកែស្តុកបានទេ', 'error');
+      }
+    }
+
     function renderInventory() {
       const isAdmin = state.user?.role === 'ADMIN';
+      document.getElementById('inv-title').textContent = `តារាងស្តុកទំនិញ (${state.products.length} មុខ)`;
+      setInventoryView(invViewMode);
+
+      document.getElementById('inventory-table-body').innerHTML = state.products.map(p => {
+        const low = p.stock_qty <= 5;
+        const price = Number(p.price || 0);
+        const cost = Number(p.cost || 0);
+        const profit = price - cost;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="p-3.5">
+              <div class="font-bold text-indigo-700 text-xs">${p.sku}</div>
+              <div class="text-slate-600 text-xs mt-0.5">${p.name}</div>
+            </td>
+            <td class="p-3.5 text-right font-bold text-slate-900">$${price % 1 === 0 ? price : price.toFixed(1)}</td>
+            ${isAdmin ? `
+              <td class="p-3.5 text-right text-slate-500">$${cost.toFixed(1)}</td>
+              <td class="p-3.5 text-right font-bold text-emerald-600">+$${profit.toFixed(1)}</td>
+            ` : ''}
+            <td class="p-3.5">
+              <div class="flex items-center justify-center gap-2.5">
+                ${isAdmin ? `
+                  <button onclick="adjustStock('${p.sku}', ${p.stock_qty}, -1)" class="btn-press w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">−</button>
+                  <span class="w-7 text-center font-bold ${low ? 'text-rose-600' : 'text-slate-900'}">${p.stock_qty}</span>
+                  <button onclick="adjustStock('${p.sku}', ${p.stock_qty}, 1)" class="btn-press w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">+</button>
+                ` : `
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${p.stock_qty}</span>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
       document.getElementById('inventory-list').innerHTML = state.products.map(p => {
         const low = p.stock_qty <= 5;
         return `
