@@ -3,736 +3,796 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartIdeas Mini-ERP & CRM v5</title>
-  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <title>SmartIdeas ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Kantumruy Pro', sans-serif; background: #f3f6fb; color: #0f172a; }
-    .fade-in { animation: fadeSlideUp 0.35s ease-out forwards; }
-    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .btn-press:active { transform: scale(0.95); transition: transform 0.1s; }
-    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12); }
-    #toast-container { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
-    .toast { animation: slideInRight 0.3s ease-out; }
-    @keyframes slideInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Kantumruy Pro', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 16px;
+    }
+    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-warning { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .btn-danger-soft { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+    /* Container & Tabs */
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { background: #e2e8f0; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .filter-bar input,
+    .filter-bar select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      outline: none;
+    }
+    .filter-bar input[type="text"] { flex: 1; min-width: 220px; }
+    .filter-bar input:focus,
+    .filter-bar select:focus { border-color: var(--primary); }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 700; }
+
+    /* Status & Meta */
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Cards Grid (Leads) */
+    .leads-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .lead-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .lead-name { font-weight: 700; font-size: 15px; }
+    .lead-id { font-size: 11px; color: var(--muted); }
+    .lead-note {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      color: #334155;
+      min-height: 44px;
+    }
+    .lead-time { font-size: 12px; color: var(--muted); }
+    .lead-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .lead-actions .btn { justify-content: center; padding: 7px 6px; font-size: 12px; }
+
+    /* Badge */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-gray { background: #e2e8f0; color: #334155; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Pagination */
+    .load-more-wrap { text-align: center; margin-top: 18px; }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="toast-container"></div>
 
-  <!-- LOGIN VIEW -->
-  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md border border-slate-100 fade-in">
-      <div class="text-center mb-6">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg mb-3">SI</div>
-        <h1 class="text-2xl font-bold text-slate-800">SmartIdeas CRM</h1>
-        <p class="text-slate-500 text-sm mt-1">ប្រព័ន្ធគ្រប់គ្រងការលក់ ស្តុក និងរបាយការណ៍</p>
-      </div>
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">ឈ្មោះគណនី (Username)</label>
-          <input id="login-username" type="text" required placeholder="admin ឬ staff1" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">លេខកូដ PIN</label>
-          <input id="login-pin" type="password" required placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none" />
-        </div>
-        <button type="submit" id="login-btn" class="btn-press w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md transition">
-          ចូលប្រើប្រាស់ (Login)
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MAIN APP VIEW -->
-  <div id="app-view" class="hidden min-h-screen flex flex-col">
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold">SI</div>
-          <div>
-            <h1 class="font-bold text-slate-800 leading-tight">SmartIdeas ERP</h1>
-            <p id="user-badge" class="text-xs text-slate-500"></p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="openQuickOrder('', '')" class="btn-press px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">+ Order ថ្មី</button>
-          <button onclick="loadDashboard(true)" class="btn-press px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium">🔄 Refresh</button>
-          <button onclick="logout()" class="btn-press px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-medium">ចាកចេញ</button>
-        </div>
-      </div>
-      <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2 pt-1">
-        <button data-tab="dashboard" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white whitespace-nowrap">📊 របាយការណ៍</button>
-        <button data-tab="leads" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">💬 ភ្ញៀវ (Leads)</button>
-        <button data-tab="orders" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">📦 ការកុម្ម៉ង់</button>
-        <button data-tab="inventory" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">🏷️ ស្តុកទំនិញ</button>
-        <button data-tab="expenses" class="tab-btn admin-only hidden px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">💸 ចំណាយ</button>
-      </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto w-full p-4 flex-1">
-      <div id="skeleton-loader" class="hidden grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="h-28 rounded-2xl skeleton"></div>
-        <div class="h-28 rounded-2xl skeleton"></div>
-        <div class="h-28 rounded-2xl skeleton"></div>
-        <div class="h-28 rounded-2xl skeleton"></div>
-      </div>
-
-      <!-- DASHBOARD -->
-      <section id="tab-dashboard" class="tab-panel fade-in space-y-6">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm card-hover">
-            <p class="text-xs text-slate-500 font-medium">ចំណូលសរុប (Revenue)</p>
-            <p id="kpi-revenue" class="text-2xl font-bold text-slate-800 mt-1">$0.00</p>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm card-hover admin-only hidden">
-            <p class="text-xs text-slate-500 font-medium">ចំណាយសរុប (Expenses)</p>
-            <p id="kpi-expenses" class="text-2xl font-bold text-rose-600 mt-1">$0.00</p>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm card-hover admin-only hidden">
-            <p class="text-xs text-slate-500 font-medium">ប្រាក់ចំណេញសុទ្ធ (Profit)</p>
-            <p id="kpi-profit" class="text-2xl font-bold text-emerald-600 mt-1">$0.00</p>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm card-hover">
-            <p class="text-xs text-slate-500 font-medium">ការកុម្ម៉ង់សរុប (Orders)</p>
-            <p id="kpi-orders" class="text-2xl font-bold text-blue-600 mt-1">0</p>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm card-hover">
-            <p class="text-xs text-slate-500 font-medium">ភ្ញៀវកំពុង Follow Up</p>
-            <p id="kpi-followup" class="text-2xl font-bold text-amber-500 mt-1">0</p>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm lg:col-span-2">
-            <h3 class="font-bold text-slate-800 mb-3">ចំណូល vs ចំណាយ (តាមថ្ងៃ)</h3>
-            <canvas id="salesChart" height="120"></canvas>
-          </div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-            <h3 class="font-bold text-slate-800 mb-3">ស្ថានភាពភ្ញៀវ (Leads)</h3>
-            <canvas id="leadsChart" height="220"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- LEADS (WITH SEARCH & FILTER) -->
-      <section id="tab-leads" class="tab-panel hidden fade-in space-y-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3">
-          <input id="lead-search" type="text" oninput="renderLeads()" placeholder="🔍 ស្វែងរកឈ្មោះភ្ញៀវ, ID, សារចុងក្រោយ..." class="md:col-span-2 px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none text-sm" />
-          <select id="lead-filter-status" onchange="renderLeads()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-            <option value="ALL">ស្ថានភាព៖ ទាំងអស់</option>
-            <option value="NEW_INQUIRY">NEW_INQUIRY</option>
-            <option value="FOLLOW_UP">FOLLOW_UP</option>
-            <option value="HOT_LEAD">HOT_LEAD</option>
-            <option value="PURCHASED">PURCHASED</option>
-            <option value="LOST">LOST</option>
-          </select>
-          <select id="lead-filter-handler" onchange="renderLeads()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none">
-            <option value="ALL">អ្នកឆ្លើយ៖ ទាំងអស់</option>
-            <option value="BOT">🤖 AI Bot</option>
-            <option value="HUMAN">🧑‍💼 បុគ្គលិក Page</option>
-          </select>
-        </div>
-        <div id="leads-count" class="text-xs text-slate-500 font-medium px-1"></div>
-        <div id="leads-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </section>
-
-      <!-- ORDERS -->
-      <section id="tab-orders" class="tab-panel hidden fade-in">
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600">
-              <tr>
-                <th class="p-3">Order ID</th>
-                <th class="p-3">កាលបរិច្ឆេទ</th>
-                <th class="p-3">ភ្ញៀវ</th>
-                <th class="p-3">SKU</th>
-                <th class="p-3">ចំនួន</th>
-                <th class="p-3">សរុប ($)</th>
-                <th class="p-3">វិធីបង់</th>
-              </tr>
-            </thead>
-            <tbody id="orders-table" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- INVENTORY (2 VIEWS: TABLE & CARDS + RBAC) -->
-      <section id="tab-inventory" class="tab-panel hidden fade-in space-y-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 id="inv-title" class="text-lg font-bold text-slate-900">តារាងស្តុកទំនិញ (0 មុខ)</h2>
-            <p class="text-xs text-slate-500">SmartIdeas Official Catalog</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="inv-role-badge" class="hidden admin-only px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">👑 Admin: សិទ្ធិពេញ</span>
-            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
-              <button type="button" id="btn-view-table" onclick="setInventoryView('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">📋 តារាង</button>
-              <button type="button" id="btn-view-card" onclick="setInventoryView('card')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">🔲 កាត</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- TABLE VIEW -->
-        <div id="inventory-table-wrap" class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-100">
-              <tr>
-                <th class="p-3.5 font-semibold">SKU / មុខទំនិញ</th>
-                <th class="p-3.5 font-semibold text-right">តម្លៃលក់</th>
-                <th class="p-3.5 font-semibold text-right admin-only hidden">តម្លៃដើម</th>
-                <th class="p-3.5 font-semibold text-right admin-only hidden">ចំណេញ</th>
-                <th class="p-3.5 font-semibold text-center">កែស្តុក</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-
-        <!-- CARD VIEW -->
-        <div id="inventory-list" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </section>
-
-      <!-- EXPENSES (ADMIN ONLY) -->
-      <section id="tab-expenses" class="tab-panel hidden fade-in space-y-4">
-        <form id="expense-form" class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3">
-          <select id="exp-category" class="px-3 py-2 rounded-xl border border-slate-200">
-            <option value="Ads / Boost">Ads / Boost</option>
-            <option value="Warehouse">ឃ្លាំង (Warehouse)</option>
-            <option value="Shipping">ដឹកជញ្ជូន (Shipping)</option>
-            <option value="Salary">ប្រាក់ខែ (Salary)</option>
-            <option value="Supplies">សម្ភារៈវេចខ្ចប់</option>
-            <option value="Other">ផ្សេងៗ</option>
-          </select>
-          <input id="exp-amount" type="number" step="0.01" required placeholder="ចំនួនទឹកប្រាក់ ($)" class="px-3 py-2 rounded-xl border border-slate-200" />
-          <input id="exp-note" type="text" placeholder="ចំណាំ..." class="px-3 py-2 rounded-xl border border-slate-200" />
-          <button type="submit" class="btn-press bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl py-2">+ កត់ចំណាយ</button>
-        </form>
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">ID</th><th class="p-3">ថ្ងៃទី</th><th class="p-3">ប្រភេទ</th><th class="p-3">ទឹកប្រាក់</th><th class="p-3">ចំណាំ</th></tr>
-            </thead>
-            <tbody id="expenses-table" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- CHAT HISTORY / TIME MODAL -->
-  <div id="lead-history-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 fade-in">
-      <div class="flex justify-between items-start mb-4">
-        <div>
-          <h3 id="hist-name" class="text-lg font-bold text-slate-900">ប្រវត្តិឆាតភ្ញៀវ</h3>
-          <p id="hist-id" class="text-xs text-slate-400 font-mono"></p>
-        </div>
-        <button onclick="document.getElementById('lead-history-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-2">✕</button>
-      </div>
-      <div class="space-y-3 text-sm">
-        <div class="bg-slate-50 p-3 rounded-2xl flex justify-between"><span class="text-slate-500">ឆាតមកដំបូង (First Chat)</span><span id="hist-first" class="font-semibold text-slate-800">—</span></div>
-        <div class="bg-slate-50 p-3 rounded-2xl flex justify-between"><span class="text-slate-500">ឆាតចុងក្រោយ (Last Chat)</span><span id="hist-last" class="font-semibold text-blue-600">—</span></div>
-        <div class="bg-slate-50 p-3 rounded-2xl flex justify-between"><span class="text-slate-500">ចំនួនឆាតសរុប</span><span id="hist-total" class="font-bold text-slate-800">0 ដង</span></div>
-        <div class="bg-slate-50 p-3 rounded-2xl flex justify-between"><span class="text-slate-500">អ្នកមើលថែ / ឆ្លើយ</span><span id="hist-staff" class="font-semibold text-emerald-700">—</span></div>
-        <div class="bg-amber-50/70 p-3 rounded-2xl border border-amber-100">
-          <p class="text-xs text-amber-700 font-semibold mb-1">សារ / កំណត់ចំណាំចុងក្រោយ៖</p>
-          <p id="hist-note" class="text-slate-700">—</p>
-        </div>
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo">SI</div>
+      <div>
+        <div class="brand-title">SmartIdeas ERP</div>
+        <div class="brand-sub">ម្ចាស់ហាង (Admin) • ADMIN</div>
       </div>
     </div>
-  </div>
-
-  <!-- QUICK ORDER MODAL -->
-  <div id="quick-order-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-6 fade-in max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-start mb-4">
-        <div>
-          <h2 class="text-xl font-bold text-slate-900">បង្កើត Order ថ្មី (Quick Order)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">រក្សាទុកចូល Orders, កាត់ស្តុក, ដាក់ FB Label <span class="font-bold text-emerald-600">PURCHASED</span> & Alert Telegram</p>
-        </div>
-        <button onclick="closeQuickOrder()" class="text-slate-400 hover:text-slate-600 text-xl font-bold px-2">✕</button>
-      </div>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះភ្ញៀវ *</label>
-          <input id="qo-name" type="text" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">លេខទូរស័ព្ទ *</label>
-            <input id="qo-phone" type="text" placeholder="012 345 678" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ទីតាំង / ខេត្ត-ក្រុង</label>
-            <input id="qo-address" type="text" placeholder="ឧ. ភ្នំពេញ / សៀមរាប" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">មុខទំនិញ (SKU) *</label>
-          <select id="qo-sku" onchange="updateQuickOrderTotal()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none bg-white"></select>
-        </div>
-        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-100">
-          <div>
-            <p class="text-sm font-semibold text-slate-800">ចំនួន (Qty)</p>
-            <p id="qo-stock-hint" class="text-xs text-emerald-600">ស្តុកនៅសល់៖ 0 ឈុត</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="changeQoQty(-1)" class="btn-press w-9 h-9 rounded-xl bg-white border border-slate-200 font-bold text-lg">−</button>
-            <span id="qo-qty-display" class="font-bold text-lg w-6 text-center">1</span>
-            <button type="button" onclick="changeQoQty(1)" class="btn-press w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-lg">+</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">បញ្ចុះតម្លៃ (Discount $)</label>
-            <input id="qo-discount" type="number" step="0.5" min="0" value="0" oninput="updateQuickOrderTotal()" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-rose-400 outline-none font-bold text-rose-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">មូលហេតុចុះថ្លៃ</label>
-            <input id="qo-discount-note" type="text" placeholder="ឧ. ភ្ញៀវតថ្លៃ / ម៉ូយចាស់" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">វិធីទូទាត់ប្រាក់</label>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" id="pay-cod" onclick="setPaymentMethod('COD')" class="btn-press py-2.5 rounded-2xl border-2 border-slate-200 text-sm font-semibold">🚚 បង់ពេលដល់ (COD)</button>
-            <button type="button" id="pay-khqr" onclick="setPaymentMethod('KHQR')" class="btn-press py-2.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-sm font-semibold">📲 បង់មុន (KHQR)</button>
-          </div>
-        </div>
-        <hr class="border-slate-100" />
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-500">សរុបទឹកប្រាក់</p>
-            <p id="qo-total-display" class="text-2xl font-bold text-slate-900">$0.00</p>
-          </div>
-          <button type="button" id="qo-submit-btn" onclick="submitQuickOrder()" class="btn-press px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-lg">
-            រក្សាទុក & កាត់ស្តុក
-          </button>
-        </div>
-      </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="alert('ភ្ជាប់ទៅ Form បង្កើត Order ថ្មី!')">+ Order ថ្មី</button>
+      <button class="btn" onclick="loadAllData()">🔄 Refresh</button>
     </div>
-  </div>
+  </header>
+
+  <main class="container">
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn" data-tab="report" onclick="switchTab('report')">📊 របាយការណ៍</button>
+      <button class="tab-btn active" data-tab="leads" onclick="switchTab('leads')">👥 ភ្ញៀវ (Leads)</button>
+      <button class="tab-btn" data-tab="orders" onclick="switchTab('orders')">📦 ការកុម្ម៉ង់</button>
+      <button class="tab-btn" data-tab="products" onclick="switchTab('products')">🏷️ ស្តុកទំនិញ</button>
+      <button class="tab-btn" data-tab="expenses" onclick="switchTab('expenses')">💸 ចំណាយ</button>
+    </nav>
+
+    <!-- TAB 1: REPORT -->
+    <section id="tab-report" class="hidden">
+      <div class="kpi-grid" id="report-kpis"></div>
+      <div class="empty-state">
+        📊 ទិន្នន័យសង្ខេបត្រូវបានគណនាដោយស្វ័យប្រវត្តិពី Tabs ទាំង ៤ (Leads, Orders, Products, Expenses)។
+      </div>
+    </section>
+
+    <!-- TAB 2: LEADS -->
+    <section id="tab-leads">
+      <div class="filter-bar">
+        <input type="text" id="leadSearch" placeholder="🔍 ស្វែងរកឈ្មោះភ្ញៀវ, ID, សារចុងក្រោយ..." oninput="ERP_STATE.leads.search = this.value; ERP_STATE.leads.limit = 20; renderLeads();" />
+        <select id="leadDate" onchange="ERP_STATE.leads.date = this.value; ERP_STATE.leads.limit = 20; renderLeads();">
+          <option value="today">📅 ថ្ងៃនេះ</option>
+          <option value="yesterday">📅 ម្សិលមិញ</option>
+          <option value="7d" selected>📅 ៧ ថ្ងៃចុងក្រោយ</option>
+          <option value="month">📅 ខែនេះ</option>
+          <option value="ALL">📅 ទាំងអស់</option>
+        </select>
+        <select id="leadStatus" onchange="ERP_STATE.leads.status = this.value; ERP_STATE.leads.limit = 20; renderLeads();">
+          <option value="ALL">ស្ថានភាព ទាំងអស់</option>
+          <option value="NEW_INQUIRY">NEW_INQUIRY</option>
+          <option value="HOT_LEAD">HOT_LEAD</option>
+          <option value="FOLLOW_UP">FOLLOW_UP</option>
+          <option value="PURCHASED">PURCHASED (Sold)</option>
+          <option value="LOST">LOST (មិនទិញ)</option>
+        </select>
+        <select id="leadStaff" onchange="ERP_STATE.leads.staff = this.value; ERP_STATE.leads.limit = 20; renderLeads();">
+          <option value="ALL">អ្នកឆ្លើយ ទាំងអស់</option>
+          <option value="BOT">AI Bot</option>
+          <option value="HUMAN">បុគ្គលិក</option>
+        </select>
+        <button class="btn" onclick="resetFilter('leads')">↺ Reset</button>
+        <button class="btn" onclick="exportToCSV(getFilteredLeads().allFiltered, 'SmartIdeas_Leads')">📥 Excel</button>
+      </div>
+      <div class="meta-row">
+        <span id="leadsCountText">បង្ហាញ 0 / 0 ភ្ញៀវ</span>
+        <span>* បានលុបកាតស្ទួនតាម customer_id ស្វ័យប្រវត្តិ</span>
+      </div>
+      <div class="leads-grid" id="leadsGrid"></div>
+      <div class="load-more-wrap" id="leadsLoadMore"></div>
+    </section>
+
+    <!-- TAB 3: ORDERS -->
+    <section id="tab-orders" class="hidden">
+      <div class="kpi-grid" id="ordersKpis"></div>
+      <div class="filter-bar">
+        <input type="text" id="orderSearch" placeholder="🔍 ស្វែងរក Order ID, ឈ្មោះ, លេខទូរស័ព្ទ, SKU..." oninput="ERP_STATE.orders.search = this.value; ERP_STATE.orders.limit = 20; renderOrders();" />
+        <select id="orderDate" onchange="ERP_STATE.orders.date = this.value; ERP_STATE.orders.limit = 20; renderOrders();">
+          <option value="today">📅 ថ្ងៃនេះ</option>
+          <option value="yesterday">📅 ម្សិលមិញ</option>
+          <option value="7d" selected>📅 ៧ ថ្ងៃចុងក្រោយ</option>
+          <option value="month">📅 ខែនេះ</option>
+          <option value="ALL">📅 ទាំងអស់</option>
+        </select>
+        <select id="orderStatus" onchange="ERP_STATE.orders.status = this.value; ERP_STATE.orders.limit = 20; renderOrders();">
+          <option value="ALL">ស្ថានភាព ទាំងអស់</option>
+          <option value="PENDING">Pending</option>
+          <option value="PAID">Paid</option>
+          <option value="SHIPPED">Shipped</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+        <button class="btn" onclick="resetFilter('orders')">↺ Reset</button>
+        <button class="btn" onclick="exportToCSV(getFilteredOrders().allFiltered, 'SmartIdeas_Orders')">📥 Excel</button>
+      </div>
+      <div class="meta-row">
+        <span id="ordersCountText">បង្ហាញ 0 / 0 ការកុម្ម៉ង់</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>កាលបរិច្ឆេទ</th>
+              <th>អតិថិជន</th>
+              <th>ទំនិញ (SKU)</th>
+              <th>ចំនួន</th>
+              <th>សរុប ($)</th>
+              <th>ស្ថានភាព</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+      <div class="load-more-wrap" id="ordersLoadMore"></div>
+    </section>
+
+    <!-- TAB 4: PRODUCTS -->
+    <section id="tab-products" class="hidden">
+      <div class="filter-bar">
+        <input type="text" id="prodSearch" placeholder="🔍 ស្វែងរក SKU, ឈ្មោះទំនិញ..." oninput="ERP_STATE.products.search = this.value; renderProducts();" />
+        <select id="prodCategory" onchange="ERP_STATE.products.category = this.value; renderProducts();">
+          <option value="ALL">ប្រភេទ ទាំងអស់</option>
+          <option value="Sound Card">Sound Card</option>
+          <option value="Microphone">Microphone</option>
+          <option value="Audio">Audio & Speakers</option>
+          <option value="Accessories">OTG & Stands</option>
+        </select>
+        <select id="prodStock" onchange="ERP_STATE.products.stock = this.value; renderProducts();">
+          <option value="ALL">ស្តុក ទាំងអស់</option>
+          <option value="OK">ស្តុកគ្រប់គ្រាន់ (≥ 5)</option>
+          <option value="LOW">ជិតអស់ស្តុក (1-4)</option>
+          <option value="OUT">អស់ស្តុក (0)</option>
+          <option value="HIDDEN">Hidden</option>
+        </select>
+        <button class="btn" onclick="resetFilter('products')">↺ Reset</button>
+        <button class="btn" onclick="exportToCSV(getFilteredProducts(), 'SmartIdeas_Products')">📥 Excel</button>
+      </div>
+      <div class="meta-row">
+        <span id="productsCountText">បង្ហាញ 0 មុខទំនិញ (Load ទាំងអស់)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>ឈ្មោះទំនិញ</th>
+              <th>ប្រភេទ</th>
+              <th>តម្លៃដើម</th>
+              <th>តម្លៃលក់</th>
+              <th>ស្តុក</th>
+              <th>ស្ថានភាព</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: EXPENSES -->
+    <section id="tab-expenses" class="hidden">
+      <div class="kpi-grid" id="expensesKpis"></div>
+      <div class="filter-bar">
+        <input type="text" id="expSearch" placeholder="🔍 ស្វែងរកបរិយាយចំណាយ..." oninput="ERP_STATE.expenses.search = this.value; renderExpenses();" />
+        <input type="month" id="expMonth" onchange="ERP_STATE.expenses.month = this.value || 'ALL'; renderExpenses();" />
+        <select id="expCategory" onchange="ERP_STATE.expenses.category = this.value; renderExpenses();">
+          <option value="ALL">ប្រភេទចំណាយ ទាំងអស់</option>
+          <option value="Ads">Ads / Boost</option>
+          <option value="Stock">ទិញទំនិញ</option>
+          <option value="Delivery">ដឹកជញ្ជូន</option>
+          <option value="Operation">ប្រតិបត្តិការ</option>
+        </select>
+        <button class="btn" onclick="resetFilter('expenses')">↺ Reset</button>
+        <button class="btn" onclick="exportToCSV(getFilteredExpenses().items, 'SmartIdeas_Expenses')">📥 Excel</button>
+      </div>
+      <div class="meta-row">
+        <span id="expensesCountText">បង្ហាញ 0 ប្រតិបត្តិការចំណាយ</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>កាលបរិច្ឆេទ</th>
+              <th>ប្រភេទ</th>
+              <th>បរិយាយ</th>
+              <th>ទឹកប្រាក់ ($)</th>
+            </tr>
+          </thead>
+          <tbody id="expensesBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const API_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/smartideas-api';
-    let state = { token: localStorage.getItem('si_token') || '', user: null, leads: [], products: [], orders: [], expenses: [] };
-    let qoState = { customer_id: '', qty: 1, payment_method: 'KHQR' };
-    let invViewMode = localStorage.getItem('si_inv_view') || 'table';
-    let salesChartObj = null, leadsChartObj = null;
+    // =========================================================
+    // ការកំណត់ API (ដាក់ false និងបំពេញ URL ពេលភ្ជាប់ n8n ពិត)
+    // =========================================================
+    const USE_MOCK_DATA = true;
+    const API_BASE_URL = 'https://smartideasell.app.n8n.cloud/webhook/erp-data';
 
-    function showToast(msg, type = 'success') {
-      const box = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-blue-600' : 'bg-emerald-600';
-      el.className = `toast ${bg} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+    const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
+
+    const ERP_STATE = {
+      leads:    { date: '7d', status: 'ALL', staff: 'ALL', search: '', limit: 20 },
+      orders:   { date: '7d', status: 'ALL', search: '', limit: 20 },
+      products: { category: 'ALL', stock: 'ALL', search: '' },
+      expenses: { month: CURRENT_MONTH, category: 'ALL', search: '' }
+    };
+
+    let DB = { leads: [], orders: [], products: [], expenses: [] };
+
+    // ទិន្នន័យសាកល្បង (Mock Data)
+    function getMockData() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        leads: [
+          { customer_id: '27567604859521059', customer_name: 'Chea Phalla', last_note: 'ចង់បាន Free', last_chat_date: `${today} 10:30:00`, lead_status: 'NEW_INQUIRY', handled_by: 'BOT' },
+          { customer_id: '40982770481368852', customer_name: 'តារ៉ូ បណ្តុះផ្សិតពរាំង', last_note: 'ចង់បានឈុតប្រូមូលសិន', last_chat_date: `${today} 09:15:00`, lead_status: 'HOT_LEAD', handled_by: 'BOT' },
+          { customer_id: '8023624740985259', customer_name: 'វិនិច្ឆ័យ វិនិច្ឆ័យ', last_note: 'How much?', last_chat_date: `${today} 08:43:37`, lead_status: 'NEW_INQUIRY', handled_by: 'BOT' },
+          { customer_id: '8023624740985259', customer_name: 'វិនិច្ឆ័យ វិនិច្ឆ័យ', last_note: '—', last_chat_date: `${today} 08:45:17`, lead_status: 'LOST', handled_by: 'HUMAN' },
+          { customer_id: '41341120568819593', customer_name: 'Chantra Ney', last_note: '[ភ្ញៀវផ្ញើសារសម្លេង Voice]', last_chat_date: `${today} 07:41:58`, lead_status: 'FOLLOW_UP', handled_by: 'HUMAN' }
+        ],
+        orders: [
+          { order_id: 'ORD-1001', order_date: `${today} 11:20:00`, customer_name: 'Sok Dara', phone: '012345678', product_sku: 'SC-V10-PRO', quantity: 1, total_amount: 65, status: 'PAID' },
+          { order_id: 'ORD-1002', order_date: `${today} 10:05:00`, customer_name: 'Chanthy', phone: '098765432', product_sku: 'SC-V8-SET', quantity: 2, total_amount: 90, status: 'PENDING' }
+        ],
+        products: [
+          { product_sku: 'SC-V10-PRO', product_name: 'Sound Card V10XPRO Set', category: 'Sound Card', cost_price: 38, selling_price: 65, stock_qty: 12, status: 'Active' },
+          { product_sku: 'SC-V8-SET', product_name: 'Sound Card V8S Set', category: 'Sound Card', cost_price: 25, selling_price: 45, stock_qty: 3, status: 'Active' },
+          { product_sku: 'MIC-BM800', product_name: 'Condenser Mic BM800', category: 'Microphone', cost_price: 10, selling_price: 22, stock_qty: 0, status: 'Active' },
+          { product_sku: 'OTG-ADAPT', product_name: 'OTG Adapter', category: 'Accessories', cost_price: 2, selling_price: 5, stock_qty: 25, status: 'Active' }
+        ],
+        expenses: [
+          { expense_date: `${today}`, category: 'Ads', description: 'Boost Post V10 Set', amount: 25 },
+          { expense_date: `${today}`, category: 'Delivery', description: 'ថ្លៃដឹកភ្នំពេញ (J&T)', amount: 4.5 }
+        ]
+      };
     }
 
-    function animateValue(id, target, prefix = '', decimals = 0) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const duration = 600, start = 0, startTime = performance.now();
-      function step(now) {
-        const p = Math.min((now - startTime) / duration, 1);
-        const val = start + (target - start) * (1 - Math.pow(1 - p, 3));
-        el.textContent = prefix + val.toFixed(decimals);
-        if (p < 1) requestAnimationFrame(step);
+    async function loadAllData() {
+      if (USE_MOCK_DATA) {
+        DB = getMockData();
+      } else {
+        try {
+          const res = await fetch(API_BASE_URL);
+          DB = await res.json();
+        } catch (err) {
+          alert('មិនអាចទាញទិន្នន័យពី Server បានទេ៖ ' + err.message);
+        }
       }
-      requestAnimationFrame(step);
-    }
-
-    async function apiCall(payload) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, session_token: state.token })
-      });
-      return res.json();
-    }
-
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('login-btn');
-      btn.textContent = 'កំពុងផ្ទៀងផ្ទាត់...';
-      try {
-        const data = await apiCall({
-          action: 'login',
-          username: document.getElementById('login-username').value.trim(),
-          pin_code: document.getElementById('login-pin').value.trim()
-        });
-        if (!data.ok) return showToast(data.error || 'Login បរាជ័យ', 'error');
-        state.token = data.session_token;
-        state.user = data.user;
-        localStorage.setItem('si_token', state.token);
-        showApp();
-        await loadDashboard();
-        showToast(`ស្វាគមន៍ ${data.user.full_name}!`);
-      } catch {
-        showToast('មិនអាចភ្ជាប់ API បានទេ', 'error');
-      } finally {
-        btn.textContent = 'ចូលប្រើប្រាស់ (Login)';
-      }
-    });
-
-    function showApp() {
-      document.getElementById('login-view').classList.add('hidden');
-      document.getElementById('app-view').classList.remove('hidden');
-    }
-
-    function logout() { localStorage.removeItem('si_token'); state.token = ''; location.reload(); }
-
-    async function loadDashboard(notify = false) {
-      document.getElementById('skeleton-loader').classList.remove('hidden');
-      try {
-        const data = await apiCall({ action: 'get_dashboard' });
-        if (!data.ok) { logout(); return; }
-        state.user = data.user;
-        state.leads = data.leads || [];
-        state.products = data.products || [];
-        state.orders = data.orders || [];
-        state.expenses = data.expenses || [];
-        renderAll();
-        if (notify) showToast('បានទាញទិន្នន័យថ្មីរួចរាល់!', 'info');
-      } finally {
-        document.getElementById('skeleton-loader').classList.add('hidden');
-      }
+      renderAll();
     }
 
     function renderAll() {
-      const isAdmin = state.user?.role === 'ADMIN';
-      document.getElementById('user-badge').textContent = `${state.user.full_name} • ${state.user.role}`;
-      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
-
-      const revenue = state.orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
-      const expenses = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const profit = isAdmin ? state.orders.reduce((s, o) => s + Number(o.profit || 0), 0) - expenses : 0;
-      const followUps = state.leads.filter(l => ['FOLLOW_UP', 'HOT_LEAD'].includes(String(l.lead_status || '').toUpperCase())).length;
-
-      animateValue('kpi-revenue', revenue, '$', 2);
-      if (isAdmin) { animateValue('kpi-expenses', expenses, '$', 2); animateValue('kpi-profit', profit, '$', 2); }
-      animateValue('kpi-orders', state.orders.length, '', 0);
-      animateValue('kpi-followup', followUps, '', 0);
-
-      renderCharts(); renderLeads(); renderOrders(); renderInventory();
-      if (isAdmin) renderExpenses();
+      renderReport();
+      renderLeads();
+      renderOrders();
+      renderProducts();
+      renderExpenses();
     }
 
-    function renderCharts() {
-      const dailyRev = {}, dailyExp = {};
-      state.orders.forEach(o => { dailyRev[o.order_date] = (dailyRev[o.order_date] || 0) + Number(o.total_amount || 0); });
-      state.expenses.forEach(e => { dailyExp[e.expense_date] = (dailyExp[e.expense_date] || 0) + Number(e.amount || 0); });
-      const labels = Array.from(new Set([...Object.keys(dailyRev), ...Object.keys(dailyExp)])).sort().slice(-10);
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      ['report', 'leads', 'orders', 'products', 'expenses'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+    }
 
-      if (salesChartObj) salesChartObj.destroy();
-      salesChartObj = new Chart(document.getElementById('salesChart'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            { label: 'ចំណូល ($)', data: labels.map(d => dailyRev[d] || 0), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.35 },
-            ...(state.user?.role === 'ADMIN' ? [{ label: 'ចំណាយ ($)', data: labels.map(d => dailyExp[d] || 0), borderColor: '#e11d48', tension: 0.35 }] : [])
-          ]
+    // Date Helper
+    function matchDateFilter(dateStr, filterType) {
+      if (!dateStr || filterType === 'ALL') return true;
+      const d = new Date(String(dateStr).replace(' ', 'T'));
+      if (isNaN(d)) return true;
+
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const itemStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const diffDays = Math.floor((todayStart - itemStart) / (1000 * 60 * 60 * 24));
+
+      if (filterType === 'today') return diffDays === 0;
+      if (filterType === 'yesterday') return diffDays === 1;
+      if (filterType === '7d') return diffDays >= 0 && diffDays <= 7;
+      if (filterType === 'month') {
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      }
+      return true;
+    }
+
+    // Deduplicate Leads
+    function deduplicateLeads(rawLeads) {
+      const map = new Map();
+      (rawLeads || []).forEach(item => {
+        const id = String(item.customer_id || '').trim();
+        if (!id) return;
+        const prev = map.get(id);
+        const currTime = new Date(String(item.last_chat_date || '').replace(' ', 'T')).getTime() || 0;
+        const prevTime = prev ? (new Date(String(prev.last_chat_date || '').replace(' ', 'T')).getTime() || 0) : -1;
+        if (!prev || currTime >= prevTime) map.set(id, item);
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = new Date(String(a.last_chat_date || '').replace(' ', 'T')).getTime() || 0;
+        const tb = new Date(String(b.last_chat_date || '').replace(' ', 'T')).getTime() || 0;
+        return tb - ta;
+      });
+    }
+
+    // 1. Report
+    function renderReport() {
+      const totalLeads = deduplicateLeads(DB.leads).length;
+      const totalRev = (DB.orders || []).reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const lowStock = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status).toLowerCase() !== 'hidden').length;
+
+      document.getElementById('report-kpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">ភ្ញៀវសរុប (Leads)</div><div class="kpi-value">${totalLeads}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ចំណូលសរុប (Orders)</div><div class="kpi-value" style="color:var(--green)">$${totalRev.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (Expenses)</div><div class="kpi-value" style="color:var(--red)">$${totalExp.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ទំនិញជិតអស់/អស់ស្តុក</div><div class="kpi-value" style="color:var(--amber)">${lowStock}</div></div>
+      `;
+    }
+
+    // 2. Leads
+    function getFilteredLeads() {
+      const s = ERP_STATE.leads;
+      const q = s.search.toLowerCase().trim();
+      const allFiltered = deduplicateLeads(DB.leads).filter(l => {
+        if (!matchDateFilter(l.last_chat_date, s.date)) return false;
+        if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false;
+        if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false;
+        if (q) {
+          const hay = `${l.customer_name} ${l.customer_id} ${l.last_note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
+        return true;
       });
+      return {
+        allFiltered,
+        total: allFiltered.length,
+        items: allFiltered.slice(0, s.limit),
+        hasMore: allFiltered.length > s.limit
+      };
+    }
 
-      const counts = { FOLLOW_UP: 0, PURCHASED: 0, LOST: 0, NEW_INQUIRY: 0 };
-      state.leads.forEach(l => {
-        const s = String(l.lead_status || 'NEW_INQUIRY').toUpperCase();
-        counts[s] = (counts[s] || 0) + 1;
-      });
-      if (leadsChartObj) leadsChartObj.destroy();
-      leadsChartObj = new Chart(document.getElementById('leadsChart'), {
-        type: 'doughnut',
-        data: { labels: ['Follow Up', 'Purchased', 'Lost', 'New Inquiry'], datasets: [{ data: [counts.FOLLOW_UP, counts.PURCHASED, counts.LOST, counts.NEW_INQUIRY], backgroundColor: ['#f59e0b', '#10b981', '#94a3b8', '#3b82f6'] }] }
-      });
+    function statusBadge(status) {
+      const st = String(status || '').toUpperCase();
+      if (st === 'PURCHASED' || st === 'PAID' || st === 'SHIPPED') return `<span class="badge badge-green">${st}</span>`;
+      if (st === 'HOT_LEAD' || st === 'FOLLOW_UP' || st === 'PENDING') return `<span class="badge badge-amber">${st}</span>`;
+      if (st === 'LOST' || st === 'CANCELLED') return `<span class="badge badge-red">${st}</span>`;
+      return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
     }
 
     function renderLeads() {
-      const q = (document.getElementById('lead-search')?.value || '').trim().toLowerCase();
-      const statusFilter = document.getElementById('lead-filter-status')?.value || 'ALL';
-      const handlerFilter = document.getElementById('lead-filter-handler')?.value || 'ALL';
+      const res = getFilteredLeads();
+      document.getElementById('leadsCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ភ្ញៀវ`;
 
-      const filtered = state.leads.filter(l => {
-        const matchQ = !q ||
-          String(l.customer_name || '').toLowerCase().includes(q) ||
-          String(l.customer_id || '').toLowerCase().includes(q) ||
-          String(l.last_note || '').toLowerCase().includes(q) ||
-          String(l.staff_name || '').toLowerCase().includes(q);
-        const matchStatus = statusFilter === 'ALL' || String(l.lead_status || '').toUpperCase() === statusFilter;
-        const matchHandler = handlerFilter === 'ALL' || String(l.handled_by || '').toUpperCase() === handlerFilter;
-        return matchQ && matchStatus && matchHandler;
-      });
-
-      document.getElementById('leads-count').textContent = `បង្ហាញ ${filtered.length} / ${state.leads.length} ភ្ញៀវ`;
-      document.getElementById('leads-list').innerHTML = filtered.map(l => {
-        const safeName = String(l.customer_name || 'ភ្ញៀវ').replace(/'/g, '');
-        return `
-        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm card-hover">
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h4 class="font-bold text-slate-800">${l.customer_name || 'ភ្ញៀវ'}</h4>
-                <button onclick="editLeadName('${l.customer_id}', '${safeName}')" title="កែឈ្មោះភ្ញៀវ" class="text-xs px-1.5 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200">✏️</button>
+      const grid = document.getElementById('leadsGrid');
+      if (!res.items.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">គ្មានទិន្នន័យភ្ញៀវត្រូវនឹង Filter ទេ</div>`;
+      } else {
+        grid.innerHTML = res.items.map(l => `
+          <div class="lead-card">
+            <div class="lead-top">
+              <div>
+                <div class="lead-name">${l.customer_name || 'ភ្ញៀវ'}</div>
+                <div class="lead-id">${l.customer_id}</div>
               </div>
-              <p class="text-[11px] text-slate-400 font-mono">${l.customer_id}</p>
+              ${statusBadge(l.lead_status)}
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${l.lead_status || 'NEW_INQUIRY'}</span>
+            <div class="lead-note">${l.last_note || '—'}</div>
+            <div class="lead-time">🕒 ${l.last_chat_date || '—'}</div>
+            <div class="lead-actions">
+              <button class="btn btn-success" onclick="updateLeadStatus('${l.customer_id}', 'PURCHASED')">✅ Sold</button>
+              <button class="btn btn-warning" onclick="updateLeadStatus('${l.customer_id}', 'FOLLOW_UP')">📞 Follow Up</button>
+              <button class="btn btn-danger-soft" onclick="updateLeadStatus('${l.customer_id}', 'LOST')">✕ មិនទិញ</button>
+            </div>
           </div>
-          <p class="text-sm text-slate-600 mt-2.5 bg-slate-50 p-2.5 rounded-xl">${l.last_note || l.last_message || '—'}</p>
-          <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2 px-1">
-            <span>🕒 ${l.last_chat_date || l.first_chat_date || '—'}</span>
-            <button onclick="openLeadHistory('${l.customer_id}')" class="text-blue-600 font-semibold hover:underline">មើលម៉ោងឆាត</button>
-          </div>
-          <div class="grid grid-cols-3 gap-2 mt-3">
-            <button onclick="openQuickOrder('${l.customer_id}','${safeName}')" class="btn-press py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">✅ Sold</button>
-            <button onclick="updateLead('${l.customer_id}','FOLLOW_UP')" class="btn-press py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold">📞 Follow Up</button>
-            <button onclick="updateLead('${l.customer_id}','LOST')" class="btn-press py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">✕ មិនទិញ</button>
-          </div>
-        </div>
-      `;}).join('');
+        `).join('');
+      }
+
+      document.getElementById('leadsLoadMore').innerHTML = res.hasMore
+        ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">បង្ហាញបន្ថែម (+20)</button>`
+        : '';
     }
 
-    function openLeadHistory(customerId) {
-      const l = state.leads.find(x => String(x.customer_id) === String(customerId));
-      if (!l) return;
-      document.getElementById('hist-name').textContent = l.customer_name || 'ភ្ញៀវ';
-      document.getElementById('hist-id').textContent = `ID: ${l.customer_id}`;
-      document.getElementById('hist-first').textContent = l.first_chat_date || '—';
-      document.getElementById('hist-last').textContent = l.last_chat_date || '—';
-      document.getElementById('hist-total').textContent = `${l.total_chats || 0} ដង`;
-      document.getElementById('hist-staff').textContent = `${l.handled_by || '-'} (${l.staff_name || '-'})`;
-      document.getElementById('hist-note').textContent = l.last_note || '—';
-      document.getElementById('lead-history-modal').classList.remove('hidden');
+    function updateLeadStatus(id, newStatus) {
+      DB.leads.forEach(l => {
+        if (String(l.customer_id) === String(id)) l.lead_status = newStatus;
+      });
+      renderLeads();
+      renderReport();
     }
 
-    async function editLeadName(customer_id, currentName) {
-      const newName = prompt('បញ្ចូលឈ្មោះពិតរបស់ភ្ញៀវ៖', currentName === 'ភ្ញៀវ' ? '' : currentName);
-      if (!newName || !newName.trim()) return;
-      const data = await apiCall({ action: 'update_lead_name', customer_id, customer_name: newName.trim() });
-      if (data.ok) { showToast(`បានប្តូរឈ្មោះភ្ញៀវទៅ "${newName.trim()}"!`); loadDashboard(); }
-      else showToast(data.error || 'មិនទាន់មាន Action update_lead_name ក្នុង n8n', 'error');
+    // 3. Orders
+    function getFilteredOrders() {
+      const s = ERP_STATE.orders;
+      const q = s.search.toLowerCase().trim();
+      const allFiltered = (DB.orders || []).filter(o => {
+        if (!matchDateFilter(o.order_date, s.date)) return false;
+        if (s.status !== 'ALL' && String(o.status || '').toUpperCase() !== s.status) return false;
+        if (q) {
+          const hay = `${o.order_id} ${o.customer_name} ${o.phone} ${o.product_sku}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => new Date(String(b.order_date).replace(' ', 'T')) - new Date(String(a.order_date).replace(' ', 'T')));
+
+      const totalRevenue = allFiltered.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+      return {
+        allFiltered,
+        total: allFiltered.length,
+        totalRevenue,
+        items: allFiltered.slice(0, s.limit),
+        hasMore: allFiltered.length > s.limit
+      };
     }
 
     function renderOrders() {
-      document.getElementById('orders-table').innerHTML = state.orders.slice().reverse().map(o => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono text-xs">${o.order_id}</td>
-          <td class="p-3">${o.order_date}</td>
-          <td class="p-3 font-medium">${o.customer_name}</td>
-          <td class="p-3">${o.product_sku}</td>
-          <td class="p-3">${o.quantity}</td>
-          <td class="p-3 font-bold text-emerald-600">$${Number(o.total_amount || 0).toFixed(2)}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700">${o.payment_method || 'COD'}</span></td>
-        </tr>
-      `).join('');
-    }
+      const res = getFilteredOrders();
+      document.getElementById('ordersKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">ចំនួនការកុម្ម៉ង់</div><div class="kpi-value">${res.total}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ទឹកប្រាក់លក់សរុប</div><div class="kpi-value" style="color:var(--green)">$${res.totalRevenue.toFixed(2)}</div></div>
+      `;
+      document.getElementById('ordersCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ការកុម្ម៉ង់`;
 
-    function setInventoryView(mode) {
-      invViewMode = mode;
-      localStorage.setItem('si_inv_view', mode);
-      const isTable = mode === 'table';
-      document.getElementById('inventory-table-wrap').classList.toggle('hidden', !isTable);
-      document.getElementById('inventory-list').classList.toggle('hidden', isTable);
-      document.getElementById('btn-view-table').className = isTable
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
-      document.getElementById('btn-view-card').className = !isTable
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
-    }
-
-    async function adjustStock(sku, currentQty, delta) {
-      if (state.user?.role !== 'ADMIN') return showToast('គ្មានសិទ្ធិកែស្តុកទេ!', 'error');
-      const newQty = Math.max(0, Number(currentQty) + delta);
-      const data = await apiCall({ action: 'update_stock', sku, stock_qty: newQty });
-      if (data.ok) {
-        const p = state.products.find(x => x.sku === sku);
-        if (p) p.stock_qty = newQty;
-        renderInventory();
-        showToast(`បានកែស្តុក ${sku} → ${newQty}`);
-      } else {
-        showToast(data.error || 'មិនអាចកែស្តុកបានទេ', 'error');
-      }
-    }
-
-    function renderInventory() {
-      const isAdmin = state.user?.role === 'ADMIN';
-      document.getElementById('inv-title').textContent = `តារាងស្តុកទំនិញ (${state.products.length} មុខ)`;
-      setInventoryView(invViewMode);
-
-      document.getElementById('inventory-table-body').innerHTML = state.products.map(p => {
-        const low = p.stock_qty <= 5;
-        const price = Number(p.price || 0);
-        const cost = Number(p.cost || 0);
-        const profit = price - cost;
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="p-3.5">
-              <div class="font-bold text-indigo-700 text-xs">${p.sku}</div>
-              <div class="text-slate-600 text-xs mt-0.5">${p.name}</div>
-            </td>
-            <td class="p-3.5 text-right font-bold text-slate-900">$${price % 1 === 0 ? price : price.toFixed(1)}</td>
-            ${isAdmin ? `
-              <td class="p-3.5 text-right text-slate-500">$${cost.toFixed(1)}</td>
-              <td class="p-3.5 text-right font-bold text-emerald-600">+$${profit.toFixed(1)}</td>
-            ` : ''}
-            <td class="p-3.5">
-              <div class="flex items-center justify-center gap-2.5">
-                ${isAdmin ? `
-                  <button onclick="adjustStock('${p.sku}', ${p.stock_qty}, -1)" class="btn-press w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">−</button>
-                  <span class="w-7 text-center font-bold ${low ? 'text-rose-600' : 'text-slate-900'}">${p.stock_qty}</span>
-                  <button onclick="adjustStock('${p.sku}', ${p.stock_qty}, 1)" class="btn-press w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">+</button>
-                ` : `
-                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${low ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${p.stock_qty}</span>
-                `}
-              </div>
-            </td>
+      document.getElementById('ordersBody').innerHTML = res.items.length
+        ? res.items.map(o => `
+          <tr>
+            <td><strong>${o.order_id}</strong></td>
+            <td>${o.order_date}</td>
+            <td>${o.customer_name}<br><small style="color:var(--muted)">${o.phone || ''}</small></td>
+            <td>${o.product_sku}</td>
+            <td>${o.quantity}</td>
+            <td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td>
+            <td>${statusBadge(o.status)}</td>
           </tr>
-        `;
-      }).join('');
+        `).join('')
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">គ្មានការកុម្ម៉ង់ត្រូវនឹង Filter ទេ</td></tr>`;
 
-      document.getElementById('inventory-list').innerHTML = state.products.map(p => {
-        const low = p.stock_qty <= 5;
-        return `
-          <div class="bg-white p-4 rounded-2xl border ${low ? 'border-rose-300' : 'border-slate-100'} shadow-sm card-hover">
-            <div class="flex justify-between items-center">
-              <span class="font-bold text-slate-800">${p.name}</span>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${low ? 'bg-rose-100 text-rose-700 animate-pulse' : 'bg-emerald-50 text-emerald-700'}">ស្តុក: ${p.stock_qty}</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-1">SKU: ${p.sku}</p>
-            <p class="text-lg font-bold text-blue-600 mt-2">$${Number(p.price || 0).toFixed(2)}</p>
-            ${isAdmin
-              ? `<button onclick="editStock('${p.sku}', ${p.stock_qty})" class="btn-press mt-3 w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold">✏️ កែស្តុក (Admin)</button>`
-              : `<p class="mt-3 text-[11px] text-slate-400 text-center bg-slate-50 py-1.5 rounded-xl">🔒 សម្រាប់មើលតែប៉ុណ្ណោះ</p>`}
-          </div>
-        `;
-      }).join('');
+      document.getElementById('ordersLoadMore').innerHTML = res.hasMore
+        ? `<button class="btn btn-primary" onclick="ERP_STATE.orders.limit += 20; renderOrders();">បង្ហាញបន្ថែម (+20)</button>`
+        : '';
+    }
+
+    // 4. Products
+    function getFilteredProducts() {
+      const s = ERP_STATE.products;
+      const q = s.search.toLowerCase().trim();
+      return (DB.products || []).filter(p => {
+        const qty = Number(p.stock_qty || 0);
+        const isHidden = String(p.status || '').toLowerCase() === 'hidden';
+        if (s.category !== 'ALL' && p.category !== s.category) return false;
+        if (s.stock === 'OK' && (qty < 5 || isHidden)) return false;
+        if (s.stock === 'LOW' && (qty <= 0 || qty >= 5 || isHidden)) return false;
+        if (s.stock === 'OUT' && (qty > 0 || isHidden)) return false;
+        if (s.stock === 'HIDDEN' && !isHidden) return false;
+        if (q && !`${p.product_sku} ${p.product_name}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderProducts() {
+      const items = getFilteredProducts();
+      document.getElementById('productsCountText').textContent = `បង្ហាញ ${items.length} មុខទំនិញ (Load ទាំងអស់)`;
+      document.getElementById('productsBody').innerHTML = items.length
+        ? items.map(p => {
+          const qty = Number(p.stock_qty || 0);
+          let stockTag = `<span class="badge badge-green">${qty}</span>`;
+          if (qty === 0) stockTag = `<span class="badge badge-red">អស់ស្តុក (0)</span>`;
+          else if (qty < 5) stockTag = `<span class="badge badge-amber">ជិតអស់ (${qty})</span>`;
+          return `
+            <tr>
+              <td><strong>${p.product_sku}</strong></td>
+              <td>${p.product_name}</td>
+              <td>${p.category}</td>
+              <td>$${Number(p.cost_price || 0).toFixed(2)}</td>
+              <td><strong>$${Number(p.selling_price || 0).toFixed(2)}</strong></td>
+              <td>${stockTag}</td>
+              <td>${p.status}</td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">គ្មានទំនិញត្រូវនឹង Filter ទេ</td></tr>`;
+    }
+
+    // 5. Expenses
+    function getFilteredExpenses() {
+      const s = ERP_STATE.expenses;
+      const q = s.search.toLowerCase().trim();
+      const items = (DB.expenses || []).filter(e => {
+        const dt = String(e.expense_date || '');
+        if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false;
+        if (s.category !== 'ALL' && e.category !== s.category) return false;
+        if (q && !`${e.description} ${e.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const totalExpense = items.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      return { total: items.length, totalExpense, items };
     }
 
     function renderExpenses() {
-      document.getElementById('expenses-table').innerHTML = state.expenses.slice().reverse().map(e => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono text-xs">${e.expense_id}</td>
-          <td class="p-3">${e.expense_date}</td>
-          <td class="p-3">${e.category}</td>
-          <td class="p-3 font-bold text-rose-600">$${Number(e.amount || 0).toFixed(2)}</td>
-          <td class="p-3 text-slate-500">${e.note || ''}</td>
-        </tr>
-      `).join('');
+      const res = getFilteredExpenses();
+      document.getElementById('expensesKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (${ERP_STATE.expenses.month})</div><div class="kpi-value" style="color:var(--red)">$${res.totalExpense.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ចំនួនប្រតិបត្តិការ</div><div class="kpi-value">${res.total}</div></div>
+      `;
+      document.getElementById('expensesCountText').textContent = `បង្ហាញ ${res.total} ប្រតិបត្តិការចំណាយ`;
+      document.getElementById('expensesBody').innerHTML = res.items.length
+        ? res.items.map(e => `
+          <tr>
+            <td>${e.expense_date}</td>
+            <td><span class="badge badge-gray">${e.category}</span></td>
+            <td>${e.description}</td>
+            <td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">គ្មានការចំណាយត្រូវនឹង Filter ទេ</td></tr>`;
     }
 
-    function openQuickOrder(customerId, customerName) {
-      qoState = { customer_id: customerId, qty: 1, payment_method: 'KHQR' };
-      document.getElementById('qo-name').value = customerName === 'ភ្ញៀវ' ? '' : (customerName || '');
-      document.getElementById('qo-phone').value = '';
-      document.getElementById('qo-address').value = '';
-      document.getElementById('qo-discount').value = '0';
-      document.getElementById('qo-discount-note').value = '';
-      document.getElementById('qo-qty-display').textContent = '1';
-      document.getElementById('qo-sku').innerHTML = state.products.map(p =>
-        `<option value="${p.sku}">${p.sku} — ${p.name} ($${Number(p.price).toFixed(2)}) • សល់ ${p.stock_qty}</option>`
-      ).join('');
-      setPaymentMethod('KHQR');
-      updateQuickOrderTotal();
-      document.getElementById('quick-order-modal').classList.remove('hidden');
-    }
-
-    function closeQuickOrder() { document.getElementById('quick-order-modal').classList.add('hidden'); }
-    function changeQoQty(delta) { qoState.qty = Math.max(1, qoState.qty + delta); document.getElementById('qo-qty-display').textContent = qoState.qty; updateQuickOrderTotal(); }
-
-    function setPaymentMethod(method) {
-      qoState.payment_method = method;
-      const cod = document.getElementById('pay-cod'), khqr = document.getElementById('pay-khqr');
-      cod.className = method === 'COD' ? 'btn-press py-2.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-sm font-semibold' : 'btn-press py-2.5 rounded-2xl border-2 border-slate-200 text-sm font-semibold';
-      khqr.className = method === 'KHQR' ? 'btn-press py-2.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-sm font-semibold' : 'btn-press py-2.5 rounded-2xl border-2 border-slate-200 text-sm font-semibold';
-    }
-
-    function updateQuickOrderTotal() {
-      const sku = document.getElementById('qo-sku').value;
-      const prod = state.products.find(p => p.sku === sku);
-      const price = prod ? Number(prod.price || 0) : 0;
-      const stock = prod ? Number(prod.stock_qty || 0) : 0;
-      const discount = Number(document.getElementById('qo-discount').value || 0);
-      const total = Math.max(0, (price * qoState.qty) - discount);
-      document.getElementById('qo-stock-hint').textContent = `ស្តុកនៅសល់៖ ${stock} ឈុត`;
-      document.getElementById('qo-total-display').textContent = `$${total.toFixed(2)}`;
-      return total;
-    }
-
-    async function submitQuickOrder() {
-      const btn = document.getElementById('qo-submit-btn');
-      btn.textContent = 'កំពុងរក្សាទុក...';
-      try {
-        const data = await apiCall({
-          action: 'create_order',
-          customer_id: qoState.customer_id,
-          customer_name: document.getElementById('qo-name').value.trim() || 'Walk-in',
-          phone: document.getElementById('qo-phone').value.trim(),
-          address: document.getElementById('qo-address').value.trim(),
-          product_sku: document.getElementById('qo-sku').value,
-          quantity: qoState.qty,
-          discount_amount: Number(document.getElementById('qo-discount').value || 0),
-          discount_note: document.getElementById('qo-discount-note').value.trim(),
-          total_amount: updateQuickOrderTotal(),
-          payment_method: qoState.payment_method
-        });
-        if (data.ok) {
-          closeQuickOrder();
-          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-          showToast('🎉 បិទការលក់ជោគជ័យ! បានកាត់ស្តុក & Alert Telegram');
-          loadDashboard();
-        } else showToast(data.error, 'error');
-      } finally {
-        btn.textContent = 'រក្សាទុក & កាត់ស្តុក';
+    // Reset Filter
+    function resetFilter(tab) {
+      if (tab === 'leads') {
+        ERP_STATE.leads = { date: '7d', status: 'ALL', staff: 'ALL', search: '', limit: 20 };
+        document.getElementById('leadSearch').value = '';
+        document.getElementById('leadDate').value = '7d';
+        document.getElementById('leadStatus').value = 'ALL';
+        document.getElementById('leadStaff').value = 'ALL';
+        renderLeads();
+      } else if (tab === 'orders') {
+        ERP_STATE.orders = { date: '7d', status: 'ALL', search: '', limit: 20 };
+        document.getElementById('orderSearch').value = '';
+        document.getElementById('orderDate').value = '7d';
+        document.getElementById('orderStatus').value = 'ALL';
+        renderOrders();
+      } else if (tab === 'products') {
+        ERP_STATE.products = { category: 'ALL', stock: 'ALL', search: '' };
+        document.getElementById('prodSearch').value = '';
+        document.getElementById('prodCategory').value = 'ALL';
+        document.getElementById('prodStock').value = 'ALL';
+        renderProducts();
+      } else if (tab === 'expenses') {
+        ERP_STATE.expenses = { month: CURRENT_MONTH, category: 'ALL', search: '' };
+        document.getElementById('expSearch').value = '';
+        document.getElementById('expMonth').value = CURRENT_MONTH;
+        document.getElementById('expCategory').value = 'ALL';
+        renderExpenses();
       }
     }
 
-    async function updateLead(customer_id, lead_status) {
-      const data = await apiCall({ action: 'update_lead_status', customer_id, lead_status });
-      if (data.ok) { showToast(`បានប្តូរទៅ ${lead_status} & ដាក់ FB Label!`); loadDashboard(); }
-      else showToast(data.error, 'error');
+    // Export CSV (Excel Khmer UTF-8)
+    function exportToCSV(rows, filename) {
+      if (!rows || !rows.length) { alert('គ្មានទិន្នន័យសម្រាប់ទាញយកទេ!'); return; }
+      const headers = Object.keys(rows[0]);
+      const csvRows = [
+        headers.join(','),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `${filename}_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
     }
 
-    async function editStock(sku, current) {
-      if (state.user?.role !== 'ADMIN') return showToast('គ្មានសិទ្ធិកែស្តុកទេ!', 'error');
-      const qty = prompt(`កែចំនួនស្តុកថ្មីសម្រាប់ ${sku}:`, current);
-      if (qty === null) return;
-      const data = await apiCall({ action: 'update_stock', sku, stock_qty: Number(qty) });
-      if (data.ok) { showToast(`បានកែស្តុក ${sku} = ${qty}`); loadDashboard(); }
-      else showToast(data.error, 'error');
-    }
-
-    document.getElementById('expense-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (state.user?.role !== 'ADMIN') return showToast('គ្មានសិទ្ធិកត់ចំណាយទេ!', 'error');
-      const data = await apiCall({
-        action: 'add_expense',
-        category: document.getElementById('exp-category').value,
-        amount: Number(document.getElementById('exp-amount').value),
-        note: document.getElementById('exp-note').value.trim()
-      });
-      if (data.ok) { e.target.reset(); showToast('បានកត់ចំណាយ & Alert Telegram!'); loadDashboard(); }
-      else showToast(data.error, 'error');
-    });
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.className = b.className.replace('bg-blue-600 text-white', 'text-slate-600 hover:bg-slate-100'));
-        btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-        btn.classList.add('bg-blue-600', 'text-white');
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
-      });
-    });
-
-    if (state.token) { showApp(); loadDashboard(); }
+    // Init
+    document.getElementById('expMonth').value = CURRENT_MONTH;
+    loadAllData();
   </script>
 </body>
 </html>
