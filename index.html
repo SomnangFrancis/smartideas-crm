@@ -239,7 +239,7 @@
     </div>
     <div class="header-actions">
       <button class="btn btn-primary" onclick="alert('ភ្ជាប់ទៅ Form បង្កើត Order ថ្មី!')">+ Order ថ្មី</button>
-      <button class="btn" onclick="loadAllData()">🔄 Refresh</button>
+      <button class="btn" id="refreshBtn" onclick="loadAllData()">🔄 Refresh</button>
     </div>
   </header>
 
@@ -419,10 +419,10 @@
 
   <script>
     // =========================================================
-    // ការកំណត់ API (ដាក់ false និងបំពេញ URL ពេលភ្ជាប់ n8n ពិត)
+    // ការកំណត់ API (ភ្ជាប់ទៅ n8n Self-hosted VPS របស់បង)
     // =========================================================
-    const USE_MOCK_DATA = true;
-    const API_BASE_URL = 'https://smartideasell.app.n8n.cloud/webhook/erp-data';
+    const USE_MOCK_DATA = false;
+    const API_BASE_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
 
     const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
 
@@ -435,45 +435,42 @@
 
     let DB = { leads: [], orders: [], products: [], expenses: [] };
 
-    // ទិន្នន័យសាកល្បង (Mock Data)
+    // ទិន្នន័យសាកល្បង (ប្រើតែពេល USE_MOCK_DATA = true ប៉ុណ្ណោះ)
     function getMockData() {
       const today = new Date().toISOString().slice(0, 10);
       return {
         leads: [
-          { customer_id: '27567604859521059', customer_name: 'Chea Phalla', last_note: 'ចង់បាន Free', last_chat_date: `${today} 10:30:00`, lead_status: 'NEW_INQUIRY', handled_by: 'BOT' },
-          { customer_id: '40982770481368852', customer_name: 'តារ៉ូ បណ្តុះផ្សិតពរាំង', last_note: 'ចង់បានឈុតប្រូមូលសិន', last_chat_date: `${today} 09:15:00`, lead_status: 'HOT_LEAD', handled_by: 'BOT' },
-          { customer_id: '8023624740985259', customer_name: 'វិនិច្ឆ័យ វិនិច្ឆ័យ', last_note: 'How much?', last_chat_date: `${today} 08:43:37`, lead_status: 'NEW_INQUIRY', handled_by: 'BOT' },
-          { customer_id: '8023624740985259', customer_name: 'វិនិច្ឆ័យ វិនិច្ឆ័យ', last_note: '—', last_chat_date: `${today} 08:45:17`, lead_status: 'LOST', handled_by: 'HUMAN' },
-          { customer_id: '41341120568819593', customer_name: 'Chantra Ney', last_note: '[ភ្ញៀវផ្ញើសារសម្លេង Voice]', last_chat_date: `${today} 07:41:58`, lead_status: 'FOLLOW_UP', handled_by: 'HUMAN' }
+          { customer_id: '27567604859521059', customer_name: 'Chea Phalla', last_note: 'ចង់បាន Free', last_chat_date: `${today} 10:30:00`, lead_status: 'NEW_INQUIRY', handled_by: 'BOT' }
         ],
-        orders: [
-          { order_id: 'ORD-1001', order_date: `${today} 11:20:00`, customer_name: 'Sok Dara', phone: '012345678', product_sku: 'SC-V10-PRO', quantity: 1, total_amount: 65, status: 'PAID' },
-          { order_id: 'ORD-1002', order_date: `${today} 10:05:00`, customer_name: 'Chanthy', phone: '098765432', product_sku: 'SC-V8-SET', quantity: 2, total_amount: 90, status: 'PENDING' }
-        ],
-        products: [
-          { product_sku: 'SC-V10-PRO', product_name: 'Sound Card V10XPRO Set', category: 'Sound Card', cost_price: 38, selling_price: 65, stock_qty: 12, status: 'Active' },
-          { product_sku: 'SC-V8-SET', product_name: 'Sound Card V8S Set', category: 'Sound Card', cost_price: 25, selling_price: 45, stock_qty: 3, status: 'Active' },
-          { product_sku: 'MIC-BM800', product_name: 'Condenser Mic BM800', category: 'Microphone', cost_price: 10, selling_price: 22, stock_qty: 0, status: 'Active' },
-          { product_sku: 'OTG-ADAPT', product_name: 'OTG Adapter', category: 'Accessories', cost_price: 2, selling_price: 5, stock_qty: 25, status: 'Active' }
-        ],
-        expenses: [
-          { expense_date: `${today}`, category: 'Ads', description: 'Boost Post V10 Set', amount: 25 },
-          { expense_date: `${today}`, category: 'Delivery', description: 'ថ្លៃដឹកភ្នំពេញ (J&T)', amount: 4.5 }
-        ]
+        orders: [],
+        products: [],
+        expenses: []
       };
     }
 
     async function loadAllData() {
+      const btn = document.getElementById('refreshBtn');
+      if (btn) { btn.textContent = '⏳ កំពុងទាញ...'; btn.disabled = true; }
+
       if (USE_MOCK_DATA) {
         DB = getMockData();
       } else {
         try {
           const res = await fetch(API_BASE_URL);
-          DB = await res.json();
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          DB = {
+            leads: Array.isArray(data.leads) ? data.leads : [],
+            orders: Array.isArray(data.orders) ? data.orders : [],
+            products: Array.isArray(data.products) ? data.products : [],
+            expenses: Array.isArray(data.expenses) ? data.expenses : []
+          };
         } catch (err) {
           alert('មិនអាចទាញទិន្នន័យពី Server បានទេ៖ ' + err.message);
         }
       }
+
+      if (btn) { btn.textContent = '🔄 Refresh'; btn.disabled = false; }
       renderAll();
     }
 
@@ -538,7 +535,7 @@
       const totalLeads = deduplicateLeads(DB.leads).length;
       const totalRev = (DB.orders || []).reduce((s, o) => s + Number(o.total_amount || 0), 0);
       const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
-      const lowStock = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status).toLowerCase() !== 'hidden').length;
+      const lowStock = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toLowerCase() !== 'hidden').length;
 
       document.getElementById('report-kpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ភ្ញៀវសរុប (Leads)</div><div class="kpi-value">${totalLeads}</div></div>
@@ -557,7 +554,7 @@
         if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false;
         if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false;
         if (q) {
-          const hay = `${l.customer_name} ${l.customer_id} ${l.last_note}`.toLowerCase();
+          const hay = `${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -627,11 +624,11 @@
         if (!matchDateFilter(o.order_date, s.date)) return false;
         if (s.status !== 'ALL' && String(o.status || '').toUpperCase() !== s.status) return false;
         if (q) {
-          const hay = `${o.order_id} ${o.customer_name} ${o.phone} ${o.product_sku}`.toLowerCase();
+          const hay = `${o.order_id || ''} ${o.customer_name || ''} ${o.phone || ''} ${o.product_sku || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
-      }).sort((a, b) => new Date(String(b.order_date).replace(' ', 'T')) - new Date(String(a.order_date).replace(' ', 'T')));
+      }).sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')));
 
       const totalRevenue = allFiltered.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
       return {
@@ -654,11 +651,11 @@
       document.getElementById('ordersBody').innerHTML = res.items.length
         ? res.items.map(o => `
           <tr>
-            <td><strong>${o.order_id}</strong></td>
-            <td>${o.order_date}</td>
-            <td>${o.customer_name}<br><small style="color:var(--muted)">${o.phone || ''}</small></td>
-            <td>${o.product_sku}</td>
-            <td>${o.quantity}</td>
+            <td><strong>${o.order_id || ''}</strong></td>
+            <td>${o.order_date || ''}</td>
+            <td>${o.customer_name || ''}<br><small style="color:var(--muted)">${o.phone || ''}</small></td>
+            <td>${o.product_sku || ''}</td>
+            <td>${o.quantity || 0}</td>
             <td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td>
             <td>${statusBadge(o.status)}</td>
           </tr>
@@ -682,7 +679,7 @@
         if (s.stock === 'LOW' && (qty <= 0 || qty >= 5 || isHidden)) return false;
         if (s.stock === 'OUT' && (qty > 0 || isHidden)) return false;
         if (s.stock === 'HIDDEN' && !isHidden) return false;
-        if (q && !`${p.product_sku} ${p.product_name}`.toLowerCase().includes(q)) return false;
+        if (q && !`${p.product_sku || ''} ${p.product_name || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -698,13 +695,13 @@
           else if (qty < 5) stockTag = `<span class="badge badge-amber">ជិតអស់ (${qty})</span>`;
           return `
             <tr>
-              <td><strong>${p.product_sku}</strong></td>
-              <td>${p.product_name}</td>
-              <td>${p.category}</td>
+              <td><strong>${p.product_sku || ''}</strong></td>
+              <td>${p.product_name || ''}</td>
+              <td>${p.category || ''}</td>
               <td>$${Number(p.cost_price || 0).toFixed(2)}</td>
               <td><strong>$${Number(p.selling_price || 0).toFixed(2)}</strong></td>
               <td>${stockTag}</td>
-              <td>${p.status}</td>
+              <td>${p.status || ''}</td>
             </tr>
           `;
         }).join('')
@@ -719,7 +716,7 @@
         const dt = String(e.expense_date || '');
         if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false;
         if (s.category !== 'ALL' && e.category !== s.category) return false;
-        if (q && !`${e.description} ${e.category}`.toLowerCase().includes(q)) return false;
+        if (q && !`${e.description || ''} ${e.category || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
       const totalExpense = items.reduce((sum, e) => sum + Number(e.amount || 0), 0);
@@ -736,9 +733,9 @@
       document.getElementById('expensesBody').innerHTML = res.items.length
         ? res.items.map(e => `
           <tr>
-            <td>${e.expense_date}</td>
-            <td><span class="badge badge-gray">${e.category}</span></td>
-            <td>${e.description}</td>
+            <td>${e.expense_date || ''}</td>
+            <td><span class="badge badge-gray">${e.category || ''}</span></td>
+            <td>${e.description || ''}</td>
             <td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td>
           </tr>
         `).join('')
