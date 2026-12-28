@@ -288,15 +288,12 @@
       <div class="logo">SI</div>
       <div>
         <div class="brand-title">SmartIdeas ERP</div>
-        <div class="brand-sub" id="roleLabel">ម្ចាស់ហាង (Admin) • ADMIN</div>
+        <div class="brand-sub" id="roleLabel">បុគ្គលិក (Staff) • មើលបានតែប៉ុណ្ណោះ</div>
       </div>
     </div>
     <div class="header-actions">
       <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
-      <select id="roleSwitcher" class="btn" onchange="switchRole(this.value)">
-        <option value="ADMIN">🔑 ADMIN (ម្ចាស់ហាង)</option>
-        <option value="STAFF">👤 STAFF (បុគ្គលិក)</option>
-      </select>
+      <button class="btn" id="adminAuthBtn" onclick="handleAdminAuth()">🔑 ចូល Admin</button>
       <button class="btn" id="refreshBtn" onclick="loadAllData()">🔄 Refresh</button>
     </div>
   </header>
@@ -338,6 +335,10 @@
         <div class="chart-card">
           <div class="chart-title">💸 សមាមាត្រប្រភេទចំណាយ (Expenses)</div>
           <div class="chart-box"><canvas id="expensesChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">🔥 ទំនិញលក់ដាច់ជាងគេ (Top SKUs)</div>
+          <div class="chart-box"><canvas id="topSkusChart"></canvas></div>
         </div>
       </div>
 
@@ -562,17 +563,42 @@
     </div>
   </div>
 
+  <!-- Admin PIN Login Modal -->
+  <div id="pinModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal" style="max-width:360px;text-align:center;">
+      <h3>🔐 បញ្ចូលលេខកូដ PIN (ADMIN)</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        សូមបញ្ចូលលេខកូដសម្ងាត់ ដើម្បីបើកសិទ្ធិកែស្តុក និងផ្ញើសារ Broadcast
+      </p>
+      <div class="form-group">
+        <input
+          type="password"
+          id="adminPinInput"
+          placeholder="••••••"
+          style="text-align:center;font-size:20px;letter-spacing:6px;"
+          onkeydown="if(event.key==='Enter') verifyAdminPin()"
+        />
+      </div>
+      <div class="modal-actions" style="justify-content:center;">
+        <button class="btn" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-primary" onclick="verifyAdminPin()">🔓 ដោះសោ</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
     // =========================================================
-    // ការកំណត់ API (n8n Self-hosted VPS របស់បង)
+    // ការកំណត់ API និង PIN (n8n Self-hosted VPS របស់បង)
     // =========================================================
     const API_GET_URL       = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
     const API_ACTION_URL    = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
     const API_BROADCAST_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-broadcast';
 
-    let USER_ROLE = 'ADMIN';
+    const ADMIN_PIN = '123456'; // បងអាចដូរលេខកូដ PIN នៅទីនេះ
+    let USER_ROLE = sessionStorage.getItem('smartideas_role') === 'ADMIN' ? 'ADMIN' : 'STAFF';
+
     const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
     const SELECTED_LEADS = new Set();
 
@@ -584,7 +610,7 @@
     };
 
     let DB = { leads: [], orders: [], products: [], expenses: [] };
-    let CHARTS = { revExp: null, leads: null, expenses: null };
+    let CHARTS = { revExp: null, leads: null, expenses: null, topSkus: null };
 
     const MSG_TEMPLATES = {
       close: 'សួស្តីបង {{name}}! ឈុតប្រូម៉ូសិន Sound Card ដែលបងសួរមិញ នៅសល់តែ ២ ឈុតចុងក្រោយទេ ថ្ងៃនេះហ្រ្វីដឹកជញ្ជូនជូនបង ២៥ ខេត្តក្រុង។ តើបងចង់ឱ្យប្អូនរៀបចំផ្ញើជូននៅម្តុំណាដែរ?',
@@ -607,10 +633,42 @@
       renderReport();
     }
 
+    // Admin PIN Auth
+    function handleAdminAuth() {
+      if (USER_ROLE === 'ADMIN') {
+        sessionStorage.removeItem('smartideas_role');
+        switchRole('STAFF');
+        showToast('🚪 បានចាកចេញពីសិទ្ធិ ADMIN');
+      } else {
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+      }
+    }
+
+    function verifyAdminPin() {
+      const inputPin = document.getElementById('adminPinInput').value.trim();
+      if (inputPin === ADMIN_PIN) {
+        sessionStorage.setItem('smartideas_role', 'ADMIN');
+        closeModals();
+        switchRole('ADMIN');
+        showToast('✅ ចូលសិទ្ធិ ADMIN ជោគជ័យ!');
+      } else {
+        showToast('❌ លេខកូដ PIN មិនត្រឹមត្រូវទេ!', 'error');
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminPinInput').focus();
+      }
+    }
+
     function switchRole(role) {
       USER_ROLE = role;
       document.getElementById('roleLabel').textContent = role === 'ADMIN'
         ? 'ម្ចាស់ហាង (Admin) • ADMIN' : 'បុគ្គលិក (Staff) • មើលបានតែប៉ុណ្ណោះ';
+      const authBtn = document.getElementById('adminAuthBtn');
+      if (authBtn) {
+        authBtn.textContent = role === 'ADMIN' ? '🚪 ចាកចេញ (Admin)' : '🔑 ចូល Admin';
+        authBtn.classList.toggle('btn-danger-soft', role === 'ADMIN');
+      }
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', role !== 'ADMIN'));
       document.getElementById('staffNotice').classList.toggle('hidden', role === 'ADMIN');
       if (role !== 'ADMIN') clearSelectedLeads();
@@ -663,7 +721,10 @@
     }
 
     function closeModals() {
-      ['broadcastModal', 'purchaseModal', 'editStockModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['broadcastModal', 'purchaseModal', 'editStockModal', 'pinModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
     }
 
     // Broadcast Functions
@@ -831,7 +892,7 @@
       return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
     }
 
-    // 1. Report + Pipeline + Team + Upcoming Follow-ups
+    // 1. Report + Pipeline + Team + Upcoming Follow-ups + 4 Charts
     function renderReport() {
       const uniqueLeads = deduplicateLeads(DB.leads);
       const totalLeads = uniqueLeads.length;
@@ -901,6 +962,7 @@
       if (typeof Chart === 'undefined') return;
       const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569';
 
+      // Chart 1: Revenue vs Expenses
       const monthMap = {};
       (DB.orders || []).forEach(o => {
         const m = String(o.order_date || '').slice(0, 7) || 'Unknown';
@@ -930,6 +992,7 @@
         }
       });
 
+      // Chart 2: Leads by Status
       const leadStatusMap = {};
       uniqueLeads.forEach(l => {
         const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase();
@@ -942,6 +1005,7 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } }
       });
 
+      // Chart 3: Expenses by Category
       const expCatMap = {};
       (DB.expenses || []).forEach(e => {
         const cat = String(e.category || 'ផ្សេងៗ');
@@ -952,6 +1016,38 @@
         type: 'doughnut',
         data: { labels: Object.keys(expCatMap), datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626','#f59e0b','#3b82f6','#8b5cf6','#10b981'] }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } }
+      });
+
+      // Chart 4: Top Selling SKUs (បំពេញចន្លោះទំនេរជួរទី ២)
+      const skuMap = {};
+      (DB.orders || []).forEach(o => {
+        const sku = String(o.product_sku || '').trim();
+        if (!sku) return;
+        skuMap[sku] = (skuMap[sku] || 0) + Number(o.quantity || 1);
+      });
+      const topSkus = Object.entries(skuMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (CHARTS.topSkus) CHARTS.topSkus.destroy();
+      CHARTS.topSkus = new Chart(document.getElementById('topSkusChart'), {
+        type: 'bar',
+        data: {
+          labels: topSkus.length ? topSkus.map(x => x[0]) : ['គ្មានទិន្នន័យ'],
+          datasets: [{
+            label: 'ចំនួនលក់បាន',
+            data: topSkus.length ? topSkus.map(x => x[1]) : [0],
+            backgroundColor: ['#2563eb', '#7c3aed', '#059669', '#d97706', '#0ea5e9', '#ec4899'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { color: tickColor, precision: 0 } },
+            y: { ticks: { color: tickColor } }
+          }
+        }
       });
     }
 
@@ -1104,7 +1200,7 @@
     function resetFilter(tab) {
       if (tab === 'leads') {
         ERP_STATE.leads = { date: '7d', status: 'ALL', followUp: 'ALL', staff: 'ALL', search: '', limit: 20 };
-        ['leadSearch'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('leadSearch').value = '';
         document.getElementById('leadDate').value = '7d';
         document.getElementById('leadStatus').value = 'ALL';
         document.getElementById('leadFollowUp').value = 'ALL';
@@ -1142,7 +1238,9 @@
       link.click();
     }
 
+    // Init
     document.getElementById('expMonth').value = CURRENT_MONTH;
+    switchRole(USER_ROLE);
     loadAllData();
   </script>
 </body>
