@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -29,8 +28,23 @@
       font-family: 'Kantumruy Pro', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 48px;
     }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .tab-panel { animation: fadeSlideUp 0.28s ease; }
 
     /* Header */
     .header {
@@ -45,16 +59,18 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      backdrop-filter: blur(8px);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
       width: 38px; height: 38px; border-radius: 10px;
-      background: var(--primary); color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
       display: grid; place-items: center; font-weight: 700; font-size: 16px;
+      box-shadow: 0 4px 10px rgba(37,99,235,0.25);
     }
     .brand-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
     .brand-sub { font-size: 12px; color: var(--muted); }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     /* Buttons */
     .btn {
@@ -70,14 +86,16 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.15s;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.15s ease;
     }
-    .btn:hover { background: #f8fafc; }
+    .btn:hover { background: #f8fafc; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,0.06); }
+    .btn:active { transform: translateY(0) scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
     .btn-warning { background: #fef3c7; color: #92400e; border-color: #fde68a; }
     .btn-danger-soft { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 
     /* Container & Tabs */
     .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
@@ -99,10 +117,14 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: 0.15s;
+      transition: all 0.2s ease;
     }
     .tab-btn:hover { background: #e2e8f0; }
-    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.28);
+    }
 
     /* Filter Bar */
     .filter-bar {
@@ -125,10 +147,14 @@
       border-radius: 10px;
       background: #fff;
       outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .filter-bar input[type="text"] { flex: 1; min-width: 220px; }
     .filter-bar input:focus,
-    .filter-bar select:focus { border-color: var(--primary); }
+    .filter-bar select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
 
     /* KPI Summary Cards */
     .kpi-grid {
@@ -142,7 +168,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,23,42,0.07); }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .kpi-value { font-size: 22px; font-weight: 700; }
 
@@ -160,12 +188,7 @@
       padding: 16px;
     }
     .chart-card.wide { grid-column: 1 / -1; }
-    .chart-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
+    .chart-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
     .chart-box { position: relative; height: 260px; width: 100%; }
 
     /* Status & Meta */
@@ -194,7 +217,9 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .lead-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,23,42,0.08); }
     .lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .lead-name { font-weight: 700; font-size: 15px; }
     .lead-id { font-size: 11px; color: var(--muted); }
@@ -234,7 +259,69 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
     th { background: #f8fafc; font-weight: 700; color: #334155; }
+    tbody tr { transition: background 0.14s ease; }
+    tbody tr:hover { background: #f8fafc; }
     tr:last-child td { border-bottom: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+      animation: modalPop 0.22s ease;
+    }
+    .modal h3 { font-size: 17px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--primary); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 80;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      animation: toastIn 0.22s ease;
+    }
+    .toast.success { background: var(--green); }
+    .toast.error { background: var(--red); }
 
     /* Pagination */
     .load-more-wrap { text-align: center; margin-top: 18px; }
@@ -258,11 +345,14 @@
       <div class="logo">SI</div>
       <div>
         <div class="brand-title">SmartIdeas ERP</div>
-        <div class="brand-sub">ម្ចាស់ហាង (Admin) • ADMIN</div>
+        <div class="brand-sub" id="roleLabel">ម្ចាស់ហាង (Admin) • ADMIN</div>
       </div>
     </div>
     <div class="header-actions">
-      <button class="btn btn-primary" onclick="alert('ភ្ជាប់ទៅ Form បង្កើត Order ថ្មី!')">+ Order ថ្មី</button>
+      <select id="roleSwitcher" class="btn" onchange="switchRole(this.value)" title="តេស្តសិទ្ធិ ADMIN / STAFF">
+        <option value="ADMIN">🔑 ADMIN (ម្ចាស់ហាង)</option>
+        <option value="STAFF">👤 STAFF (បុគ្គលិក)</option>
+      </select>
       <button class="btn" id="refreshBtn" onclick="loadAllData()">🔄 Refresh</button>
     </div>
   </header>
@@ -278,7 +368,7 @@
     </nav>
 
     <!-- TAB 1: REPORT -->
-    <section id="tab-report">
+    <section id="tab-report" class="tab-panel">
       <div class="kpi-grid" id="report-kpis"></div>
 
       <div class="charts-grid">
@@ -315,7 +405,7 @@
     </section>
 
     <!-- TAB 2: LEADS -->
-    <section id="tab-leads" class="hidden">
+    <section id="tab-leads" class="tab-panel hidden">
       <div class="filter-bar">
         <input type="text" id="leadSearch" placeholder="🔍 ស្វែងរកឈ្មោះភ្ញៀវ, ID, សារចុងក្រោយ..." oninput="ERP_STATE.leads.search = this.value; ERP_STATE.leads.limit = 20; renderLeads();" />
         <select id="leadDate" onchange="ERP_STATE.leads.date = this.value; ERP_STATE.leads.limit = 20; renderLeads();">
@@ -350,7 +440,7 @@
     </section>
 
     <!-- TAB 3: ORDERS -->
-    <section id="tab-orders" class="hidden">
+    <section id="tab-orders" class="tab-panel hidden">
       <div class="kpi-grid" id="ordersKpis"></div>
       <div class="filter-bar">
         <input type="text" id="orderSearch" placeholder="🔍 ស្វែងរក Order ID, ឈ្មោះ, លេខទូរស័ព្ទ, SKU..." oninput="ERP_STATE.orders.search = this.value; ERP_STATE.orders.limit = 20; renderOrders();" />
@@ -394,15 +484,15 @@
     </section>
 
     <!-- TAB 4: PRODUCTS -->
-    <section id="tab-products" class="hidden">
+    <section id="tab-products" class="tab-panel hidden">
       <div class="filter-bar">
         <input type="text" id="prodSearch" placeholder="🔍 ស្វែងរក SKU, ឈ្មោះទំនិញ..." oninput="ERP_STATE.products.search = this.value; renderProducts();" />
         <select id="prodCategory" onchange="ERP_STATE.products.category = this.value; renderProducts();">
           <option value="ALL">ប្រភេទ ទាំងអស់</option>
-          <option value="Sound Card">Sound Card</option>
-          <option value="Microphone">Microphone</option>
-          <option value="Audio">Audio & Speakers</option>
-          <option value="Accessories">OTG & Stands</option>
+          <option value="Sound Cards">Sound Cards</option>
+          <option value="Microphones">Microphones</option>
+          <option value="Audio & Spk">Audio & Spk</option>
+          <option value="OTG & Stands">OTG & Stands</option>
         </select>
         <select id="prodStock" onchange="ERP_STATE.products.stock = this.value; renderProducts();">
           <option value="ALL">ស្តុក ទាំងអស់</option>
@@ -413,9 +503,11 @@
         </select>
         <button class="btn" onclick="resetFilter('products')">↺ Reset</button>
         <button class="btn" onclick="exportToCSV(getFilteredProducts(), 'SmartIdeas_Products')">📥 Excel</button>
+        <button class="btn btn-primary admin-only" onclick="openPurchaseModal()">+ ទិញចូល (Stock In)</button>
       </div>
       <div class="meta-row">
-        <span id="productsCountText">បង្ហាញ 0 មុខទំនិញ (Load ទាំងអស់)</span>
+        <span id="productsCountText">បង្ហាញ 0 មុខទំនិញ</span>
+        <span id="staffNotice" class="hidden" style="color:var(--amber);font-weight:600;">🔒 គណនីបុគ្គលិក៖ មើលបានតែប៉ុណ្ណោះ (មិនអាចកែស្តុកបានទេ)</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -428,6 +520,7 @@
               <th>តម្លៃលក់</th>
               <th>ស្តុក</th>
               <th>ស្ថានភាព</th>
+              <th class="admin-only">សកម្មភាព</th>
             </tr>
           </thead>
           <tbody id="productsBody"></tbody>
@@ -436,7 +529,7 @@
     </section>
 
     <!-- TAB 5: EXPENSES -->
-    <section id="tab-expenses" class="hidden">
+    <section id="tab-expenses" class="tab-panel hidden">
       <div class="kpi-grid" id="expensesKpis"></div>
       <div class="filter-bar">
         <input type="text" id="expSearch" placeholder="🔍 ស្វែងរកបរិយាយចំណាយ..." oninput="ERP_STATE.expenses.search = this.value; ERP_STATE.expenses.limit = 20; renderExpenses();" />
@@ -444,7 +537,7 @@
         <select id="expCategory" onchange="ERP_STATE.expenses.category = this.value; ERP_STATE.expenses.limit = 20; renderExpenses();">
           <option value="ALL">ប្រភេទចំណាយ ទាំងអស់</option>
           <option value="Ads">Ads / Boost</option>
-          <option value="Stock">ទិញទំនិញ</option>
+          <option value="Stock">Stock (ទិញទំនិញ)</option>
           <option value="Delivery">ដឹកជញ្ជូន</option>
           <option value="Operation">ប្រតិបត្តិការ</option>
         </select>
@@ -471,13 +564,67 @@
     </section>
   </main>
 
+  <!-- Purchase / Stock In Modal -->
+  <div id="purchaseModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h3>📦 ទិញទំនិញចូលស្តុក (Stock In)</h3>
+      <div class="form-group">
+        <label>ជ្រើសរើសទំនិញ (SKU)</label>
+        <select id="purSku"></select>
+      </div>
+      <div class="form-group">
+        <label>ចំនួនទិញចូល</label>
+        <input type="number" id="purQty" min="1" value="1" />
+      </div>
+      <div class="form-group">
+        <label>តម្លៃទិញសរុប ($) — នឹងកត់ចូល Expenses ស្វ័យប្រវត្តិ</label>
+        <input type="number" id="purCost" min="0" step="0.01" placeholder="ឧ. 250.00" />
+      </div>
+      <div class="form-group">
+        <label>ចំណាំ (Note)</label>
+        <input type="text" id="purNote" placeholder="ឧ. ទិញបន្ថែមពីអ្នកផ្គត់ផ្គង់" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-primary" id="savePurBtn" onclick="submitPurchase()">💾 រក្សាទុក</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Stock Modal -->
+  <div id="editStockModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h3>✏️ កែប្រែស្តុក និងតម្លៃ</h3>
+      <div class="form-group">
+        <label>ទំនិញ (SKU)</label>
+        <input type="text" id="editSku" disabled />
+      </div>
+      <div class="form-group">
+        <label>ចំនួនស្តុកជាក់ស្តែង (stock_qty)</label>
+        <input type="number" id="editStockQty" min="0" />
+      </div>
+      <div class="form-group">
+        <label>តម្លៃលក់ ($) (selling_price)</label>
+        <input type="number" id="editSellPrice" min="0" step="0.01" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-primary" id="saveEditBtn" onclick="submitEditStock()">💾 រក្សាទុក</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
   <script>
     // =========================================================
-    // ការកំណត់ API (ភ្ជាប់ទៅ n8n Self-hosted VPS របស់បង)
+    // ការកំណត់ API (n8n Self-hosted VPS របស់បង)
     // =========================================================
-    const USE_MOCK_DATA = false;
-    const API_BASE_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
+    const API_GET_URL    = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
+    const API_ACTION_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
 
+    let USER_ROLE = 'ADMIN'; // ADMIN ឬ STAFF
     const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
 
     const ERP_STATE = {
@@ -490,24 +637,46 @@
     let DB = { leads: [], orders: [], products: [], expenses: [] };
     let CHARTS = { revExp: null, leads: null, expenses: null };
 
+    // Toast Notification
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // Role Switcher
+    function switchRole(role) {
+      USER_ROLE = role;
+      document.getElementById('roleLabel').textContent = role === 'ADMIN'
+        ? 'ម្ចាស់ហាង (Admin) • ADMIN'
+        : 'បុគ្គលិក (Staff) • មើលបានតែប៉ុណ្ណោះ';
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', role !== 'ADMIN');
+      });
+      document.getElementById('staffNotice').classList.toggle('hidden', role === 'ADMIN');
+      renderProducts();
+      showToast(role === 'ADMIN' ? 'ប្តូរទៅសិទ្ធិ ADMIN' : 'ប្តូរទៅសិទ្ធិ STAFF (Read-Only)', 'success');
+    }
+
     async function loadAllData() {
       const btn = document.getElementById('refreshBtn');
       if (btn) { btn.textContent = '⏳ កំពុងទាញ...'; btn.disabled = true; }
 
-      if (!USE_MOCK_DATA) {
-        try {
-          const res = await fetch(API_BASE_URL);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          DB = {
-            leads: Array.isArray(data.leads) ? data.leads : [],
-            orders: Array.isArray(data.orders) ? data.orders : [],
-            products: Array.isArray(data.products) ? data.products : [],
-            expenses: Array.isArray(data.expenses) ? data.expenses : []
-          };
-        } catch (err) {
-          alert('មិនអាចទាញទិន្នន័យពី Server បានទេ៖ ' + err.message);
-        }
+      try {
+        const res = await fetch(API_GET_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        DB = {
+          leads: Array.isArray(data.leads) ? data.leads : [],
+          orders: Array.isArray(data.orders) ? data.orders : [],
+          products: Array.isArray(data.products) ? data.products : [],
+          expenses: Array.isArray(data.expenses) ? data.expenses : []
+        };
+      } catch (err) {
+        showToast('មិនអាចទាញទិន្នន័យបានទេ៖ ' + err.message, 'error');
       }
 
       if (btn) { btn.textContent = '🔄 Refresh'; btn.disabled = false; }
@@ -528,8 +697,115 @@
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
       ['report', 'leads', 'orders', 'products', 'expenses'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const panel = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          // Retrigger animation
+          panel.style.animation = 'none';
+          panel.offsetHeight;
+          panel.style.animation = null;
+        } else {
+          panel.classList.add('hidden');
+        }
       });
+    }
+
+    // Modals (Purchase & Edit Stock)
+    function closeModals() {
+      document.getElementById('purchaseModal').classList.add('hidden');
+      document.getElementById('editStockModal').classList.add('hidden');
+    }
+
+    function openPurchaseModal() {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
+      const sel = document.getElementById('purSku');
+      sel.innerHTML = (DB.products || [])
+        .filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL'))
+        .map(p => `<option value="${p.product_sku}">${p.product_sku} — ${p.product_name || ''} (សល់ ${p.stock_qty || 0})</option>`)
+        .join('');
+      document.getElementById('purQty').value = 1;
+      document.getElementById('purCost').value = '';
+      document.getElementById('purNote').value = '';
+      document.getElementById('purchaseModal').classList.remove('hidden');
+    }
+
+    async function submitPurchase() {
+      const sku = document.getElementById('purSku').value;
+      const qty = Number(document.getElementById('purQty').value || 0);
+      const cost = Number(document.getElementById('purCost').value || 0);
+      const note = document.getElementById('purNote').value.trim();
+      const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku));
+      if (!sku || qty <= 0) return showToast('សូមជ្រើស SKU និងចំនួន > 0', 'error');
+
+      const newStock = Number(prod?.stock_qty || 0) + qty;
+      const btn = document.getElementById('savePurBtn');
+      btn.textContent = '⏳ កំពុងរក្សាទុក...'; btn.disabled = true;
+
+      try {
+        const res = await fetch(API_ACTION_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_role: USER_ROLE,
+            action: 'purchase',
+            product_sku: sku,
+            qty,
+            new_stock: newStock,
+            total_cost: cost,
+            note: note || `ទិញចូល ${sku} x${qty}`
+          })
+        });
+        const out = await res.json();
+        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        closeModals();
+        showToast('✅ បញ្ចូលស្តុក និងកត់ចំណាយជោគជ័យ!');
+        await loadAllData();
+      } catch (err) {
+        showToast('រក្សាទុកមិនបាន៖ ' + err.message, 'error');
+      } finally {
+        btn.textContent = '💾 រក្សាទុក'; btn.disabled = false;
+      }
+    }
+
+    function openEditStockModal(sku) {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
+      const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku));
+      if (!prod) return;
+      document.getElementById('editSku').value = prod.product_sku;
+      document.getElementById('editStockQty').value = Number(prod.stock_qty || 0);
+      document.getElementById('editSellPrice').value = Number(prod.selling_price || 0);
+      document.getElementById('editStockModal').classList.remove('hidden');
+    }
+
+    async function submitEditStock() {
+      const sku = document.getElementById('editSku').value;
+      const newStock = Number(document.getElementById('editStockQty').value || 0);
+      const sellPrice = Number(document.getElementById('editSellPrice').value || 0);
+      const btn = document.getElementById('saveEditBtn');
+      btn.textContent = '⏳ កំពុងរក្សាទុក...'; btn.disabled = true;
+
+      try {
+        const res = await fetch(API_ACTION_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_role: USER_ROLE,
+            action: 'edit_stock',
+            product_sku: sku,
+            new_stock: newStock,
+            selling_price: sellPrice
+          })
+        });
+        const out = await res.json();
+        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        closeModals();
+        showToast('✅ កែប្រែស្តុកជោគជ័យ!');
+        await loadAllData();
+      } catch (err) {
+        showToast('កែប្រែមិនបាន៖ ' + err.message, 'error');
+      } finally {
+        btn.textContent = '💾 រក្សាទុក'; btn.disabled = false;
+      }
     }
 
     // Date Helper
@@ -577,7 +853,7 @@
       const totalRev = (DB.orders || []).reduce((s, o) => s + Number(o.total_amount || 0), 0);
       const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
       const netProfit = totalRev - totalExp;
-      const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toLowerCase() !== 'hidden');
+      const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toLowerCase() !== 'hidden' && !String(p.product_sku || '').startsWith('TOTAL'));
 
       document.getElementById('report-kpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ភ្ញៀវសរុប (Leads)</div><div class="kpi-value">${totalLeads}</div></div>
@@ -587,7 +863,6 @@
         <div class="kpi-card"><div class="kpi-label">ទំនិញជិតអស់/អស់ស្តុក</div><div class="kpi-value" style="color:var(--amber)">${lowStockItems.length}</div></div>
       `;
 
-      // Low Stock Table
       document.getElementById('lowStockBody').innerHTML = lowStockItems.length
         ? lowStockItems.map(p => {
           const qty = Number(p.stock_qty || 0);
@@ -604,7 +879,6 @@
 
       if (typeof Chart === 'undefined') return;
 
-      // Chart 1: Revenue vs Expenses by Month
       const monthMap = {};
       (DB.orders || []).forEach(o => {
         const m = String(o.order_date || '').slice(0, 7) || 'Unknown';
@@ -617,23 +891,19 @@
         monthMap[m].exp += Number(e.amount || 0);
       });
       const months = Object.keys(monthMap).sort();
-      const revData = months.map(m => monthMap[m].rev);
-      const expData = months.map(m => monthMap[m].exp);
-
       if (CHARTS.revExp) CHARTS.revExp.destroy();
       CHARTS.revExp = new Chart(document.getElementById('revExpChart'), {
         type: 'bar',
         data: {
           labels: months.length ? months : [CURRENT_MONTH],
           datasets: [
-            { label: 'ចំណូល ($)', data: revData.length ? revData : [0], backgroundColor: '#059669', borderRadius: 6 },
-            { label: 'ចំណាយ ($)', data: expData.length ? expData : [0], backgroundColor: '#dc2626', borderRadius: 6 }
+            { label: 'ចំណូល ($)', data: months.length ? months.map(m => monthMap[m].rev) : [0], backgroundColor: '#059669', borderRadius: 6 },
+            { label: 'ចំណាយ ($)', data: months.length ? months.map(m => monthMap[m].exp) : [0], backgroundColor: '#dc2626', borderRadius: 6 }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
       });
 
-      // Chart 2: Leads by Status
       const leadStatusMap = {};
       uniqueLeads.forEach(l => {
         const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase();
@@ -644,15 +914,11 @@
         type: 'doughnut',
         data: {
           labels: Object.keys(leadStatusMap),
-          datasets: [{
-            data: Object.values(leadStatusMap),
-            backgroundColor: ['#2563eb', '#d97706', '#059669', '#dc2626', '#64748b']
-          }]
+          datasets: [{ data: Object.values(leadStatusMap), backgroundColor: ['#2563eb', '#d97706', '#059669', '#dc2626', '#64748b'] }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
       });
 
-      // Chart 3: Expenses by Category
       const expCatMap = {};
       (DB.expenses || []).forEach(e => {
         const cat = String(e.category || 'ផ្សេងៗ');
@@ -663,10 +929,7 @@
         type: 'doughnut',
         data: {
           labels: Object.keys(expCatMap),
-          datasets: [{
-            data: Object.values(expCatMap),
-            backgroundColor: ['#dc2626', '#f59e0b', '#3b82f6', '#8b5cf6', '#10b981']
-          }]
+          datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626', '#f59e0b', '#3b82f6', '#8b5cf6', '#10b981'] }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
       });
@@ -680,18 +943,10 @@
         if (!matchDateFilter(l.last_chat_date, s.date)) return false;
         if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false;
         if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false;
-        if (q) {
-          const hay = `${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
-      return {
-        allFiltered,
-        total: allFiltered.length,
-        items: allFiltered.slice(0, s.limit),
-        hasMore: allFiltered.length > s.limit
-      };
+      return { allFiltered, total: allFiltered.length, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
     }
 
     function statusBadge(status) {
@@ -705,12 +960,9 @@
     function renderLeads() {
       const res = getFilteredLeads();
       document.getElementById('leadsCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ភ្ញៀវ`;
-
       const grid = document.getElementById('leadsGrid');
-      if (!res.items.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">គ្មានទិន្នន័យភ្ញៀវត្រូវនឹង Filter ទេ</div>`;
-      } else {
-        grid.innerHTML = res.items.map(l => `
+      grid.innerHTML = res.items.length
+        ? res.items.map(l => `
           <div class="lead-card">
             <div class="lead-top">
               <div>
@@ -727,20 +979,17 @@
               <button class="btn btn-danger-soft" onclick="updateLeadStatus('${l.customer_id}', 'LOST')">✕ មិនទិញ</button>
             </div>
           </div>
-        `).join('');
-      }
-
+        `).join('')
+        : `<div class="empty-state" style="grid-column:1/-1;">គ្មានទិន្នន័យភ្ញៀវត្រូវនឹង Filter ទេ</div>`;
       document.getElementById('leadsLoadMore').innerHTML = res.hasMore
         ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">បង្ហាញបន្ថែម (+20)</button>`
         : '';
     }
 
     function updateLeadStatus(id, newStatus) {
-      DB.leads.forEach(l => {
-        if (String(l.customer_id) === String(id)) l.lead_status = newStatus;
-      });
-      renderLeads();
-      renderReport();
+      DB.leads.forEach(l => { if (String(l.customer_id) === String(id)) l.lead_status = newStatus; });
+      renderLeads(); renderReport();
+      showToast(`បានប្តូរស្ថានភាពទៅ ${newStatus}`);
     }
 
     // 3. Orders
@@ -750,21 +999,11 @@
       const allFiltered = (DB.orders || []).filter(o => {
         if (!matchDateFilter(o.order_date, s.date)) return false;
         if (s.status !== 'ALL' && String(o.status || '').toUpperCase() !== s.status) return false;
-        if (q) {
-          const hay = `${o.order_id || ''} ${o.customer_name || ''} ${o.phone || ''} ${o.product_sku || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${o.order_id || ''} ${o.customer_name || ''} ${o.phone || ''} ${o.product_sku || ''}`.toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')));
-
       const totalRevenue = allFiltered.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
-      return {
-        allFiltered,
-        total: allFiltered.length,
-        totalRevenue,
-        items: allFiltered.slice(0, s.limit),
-        hasMore: allFiltered.length > s.limit
-      };
+      return { allFiltered, total: allFiltered.length, totalRevenue, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
     }
 
     function renderOrders() {
@@ -774,7 +1013,6 @@
         <div class="kpi-card"><div class="kpi-label">ទឹកប្រាក់លក់សរុប</div><div class="kpi-value" style="color:var(--green)">$${res.totalRevenue.toFixed(2)}</div></div>
       `;
       document.getElementById('ordersCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ការកុម្ម៉ង់`;
-
       document.getElementById('ordersBody').innerHTML = res.items.length
         ? res.items.map(o => `
           <tr>
@@ -788,13 +1026,12 @@
           </tr>
         `).join('')
         : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">គ្មានការកុម្ម៉ង់ត្រូវនឹង Filter ទេ</td></tr>`;
-
       document.getElementById('ordersLoadMore').innerHTML = res.hasMore
         ? `<button class="btn btn-primary" onclick="ERP_STATE.orders.limit += 20; renderOrders();">បង្ហាញបន្ថែម (+20)</button>`
         : '';
     }
 
-    // 4. Products (Load ទាំងអស់)
+    // 4. Products (Load ទាំងអស់ + Admin Edit)
     function getFilteredProducts() {
       const s = ERP_STATE.products;
       const q = s.search.toLowerCase().trim();
@@ -813,6 +1050,7 @@
 
     function renderProducts() {
       const items = getFilteredProducts();
+      const isAdmin = USER_ROLE === 'ADMIN';
       document.getElementById('productsCountText').textContent = `បង្ហាញ ${items.length} មុខទំនិញ (Load ទាំងអស់)`;
       document.getElementById('productsBody').innerHTML = items.length
         ? items.map(p => {
@@ -820,6 +1058,9 @@
           let stockTag = `<span class="badge badge-green">${qty}</span>`;
           if (qty === 0) stockTag = `<span class="badge badge-red">អស់ស្តុក (0)</span>`;
           else if (qty < 5) stockTag = `<span class="badge badge-amber">ជិតអស់ (${qty})</span>`;
+          const actionCell = isAdmin
+            ? `<td><button class="btn btn-sm" onclick="openEditStockModal('${p.product_sku}')">✏️ កែ</button></td>`
+            : '';
           return `
             <tr>
               <td><strong>${p.product_sku || ''}</strong></td>
@@ -829,10 +1070,11 @@
               <td><strong>$${Number(p.selling_price || 0).toFixed(2)}</strong></td>
               <td>${stockTag}</td>
               <td>${p.status || ''}</td>
+              ${actionCell}
             </tr>
           `;
         }).join('')
-        : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">គ្មានទំនិញត្រូវនឹង Filter ទេ</td></tr>`;
+        : `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center;color:var(--muted)">គ្មានទំនិញត្រូវនឹង Filter ទេ</td></tr>`;
     }
 
     // 5. Expenses (with Pagination +20)
@@ -846,15 +1088,8 @@
         if (q && !`${e.description || ''} ${e.category || ''}`.toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => new Date(String(b.expense_date || '').replace(' ', 'T')) - new Date(String(a.expense_date || '').replace(' ', 'T')));
-
       const totalExpense = allFiltered.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      return {
-        allFiltered,
-        total: allFiltered.length,
-        totalExpense,
-        items: allFiltered.slice(0, s.limit),
-        hasMore: allFiltered.length > s.limit
-      };
+      return { allFiltered, total: allFiltered.length, totalExpense, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
     }
 
     function renderExpenses() {
@@ -874,7 +1109,6 @@
           </tr>
         `).join('')
         : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">គ្មានការចំណាយត្រូវនឹង Filter ទេ</td></tr>`;
-
       document.getElementById('expensesLoadMore').innerHTML = res.hasMore
         ? `<button class="btn btn-primary" onclick="ERP_STATE.expenses.limit += 20; renderExpenses();">បង្ហាញបន្ថែម (+20)</button>`
         : '';
@@ -910,9 +1144,9 @@
       }
     }
 
-    // Export CSV (Excel Khmer UTF-8)
+    // Export CSV
     function exportToCSV(rows, filename) {
-      if (!rows || !rows.length) { alert('គ្មានទិន្នន័យសម្រាប់ទាញយកទេ!'); return; }
+      if (!rows || !rows.length) return showToast('គ្មានទិន្នន័យសម្រាប់ទាញយកទេ!', 'error');
       const headers = Object.keys(rows[0]);
       const csvRows = [
         headers.join(','),
