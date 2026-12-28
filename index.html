@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --primary: #2563eb;
@@ -144,6 +146,28 @@
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .kpi-value { font-size: 22px; font-weight: 700; }
 
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .chart-card.wide { grid-column: 1 / -1; }
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .chart-box { position: relative; height: 260px; width: 100%; }
+
     /* Status & Meta */
     .meta-row {
       display: flex;
@@ -216,7 +240,7 @@
     .load-more-wrap { text-align: center; margin-top: 18px; }
     .empty-state {
       text-align: center;
-      padding: 40px 20px;
+      padding: 36px 20px;
       color: var(--muted);
       background: var(--card);
       border: 1px solid var(--border);
@@ -246,23 +270,52 @@
   <main class="container">
     <!-- Tabs -->
     <nav class="tabs">
-      <button class="tab-btn" data-tab="report" onclick="switchTab('report')">📊 របាយការណ៍</button>
-      <button class="tab-btn active" data-tab="leads" onclick="switchTab('leads')">👥 ភ្ញៀវ (Leads)</button>
+      <button class="tab-btn active" data-tab="report" onclick="switchTab('report')">📊 របាយការណ៍</button>
+      <button class="tab-btn" data-tab="leads" onclick="switchTab('leads')">👥 ភ្ញៀវ (Leads)</button>
       <button class="tab-btn" data-tab="orders" onclick="switchTab('orders')">📦 ការកុម្ម៉ង់</button>
       <button class="tab-btn" data-tab="products" onclick="switchTab('products')">🏷️ ស្តុកទំនិញ</button>
       <button class="tab-btn" data-tab="expenses" onclick="switchTab('expenses')">💸 ចំណាយ</button>
     </nav>
 
     <!-- TAB 1: REPORT -->
-    <section id="tab-report" class="hidden">
+    <section id="tab-report">
       <div class="kpi-grid" id="report-kpis"></div>
-      <div class="empty-state">
-        📊 ទិន្នន័យសង្ខេបត្រូវបានគណនាដោយស្វ័យប្រវត្តិពី Tabs ទាំង ៤ (Leads, Orders, Products, Expenses)។
+
+      <div class="charts-grid">
+        <div class="chart-card wide">
+          <div class="chart-title">📈 ចំណូល ទល់នឹង ចំណាយ តាមខែ ($)</div>
+          <div class="chart-box"><canvas id="revExpChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">👥 សមាមាត្រស្ថានភាពភ្ញៀវ (Leads)</div>
+          <div class="chart-box"><canvas id="leadsChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">💸 សមាមាត្រប្រភេទចំណាយ (Expenses)</div>
+          <div class="chart-box"><canvas id="expensesChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">⚠️ បញ្ជីទំនិញជិតអស់ ឬអស់ស្តុក (&lt; 5)</div>
+        <div class="table-wrap" style="border:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>ឈ្មោះទំនិញ</th>
+                <th>តម្លៃលក់</th>
+                <th>ស្តុកនៅសល់</th>
+              </tr>
+            </thead>
+            <tbody id="lowStockBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <!-- TAB 2: LEADS -->
-    <section id="tab-leads">
+    <section id="tab-leads" class="hidden">
       <div class="filter-bar">
         <input type="text" id="leadSearch" placeholder="🔍 ស្វែងរកឈ្មោះភ្ញៀវ, ID, សារចុងក្រោយ..." oninput="ERP_STATE.leads.search = this.value; ERP_STATE.leads.limit = 20; renderLeads();" />
         <select id="leadDate" onchange="ERP_STATE.leads.date = this.value; ERP_STATE.leads.limit = 20; renderLeads();">
@@ -386,9 +439,9 @@
     <section id="tab-expenses" class="hidden">
       <div class="kpi-grid" id="expensesKpis"></div>
       <div class="filter-bar">
-        <input type="text" id="expSearch" placeholder="🔍 ស្វែងរកបរិយាយចំណាយ..." oninput="ERP_STATE.expenses.search = this.value; renderExpenses();" />
-        <input type="month" id="expMonth" onchange="ERP_STATE.expenses.month = this.value || 'ALL'; renderExpenses();" />
-        <select id="expCategory" onchange="ERP_STATE.expenses.category = this.value; renderExpenses();">
+        <input type="text" id="expSearch" placeholder="🔍 ស្វែងរកបរិយាយចំណាយ..." oninput="ERP_STATE.expenses.search = this.value; ERP_STATE.expenses.limit = 20; renderExpenses();" />
+        <input type="month" id="expMonth" onchange="ERP_STATE.expenses.month = this.value || 'ALL'; ERP_STATE.expenses.limit = 20; renderExpenses();" />
+        <select id="expCategory" onchange="ERP_STATE.expenses.category = this.value; ERP_STATE.expenses.limit = 20; renderExpenses();">
           <option value="ALL">ប្រភេទចំណាយ ទាំងអស់</option>
           <option value="Ads">Ads / Boost</option>
           <option value="Stock">ទិញទំនិញ</option>
@@ -396,10 +449,10 @@
           <option value="Operation">ប្រតិបត្តិការ</option>
         </select>
         <button class="btn" onclick="resetFilter('expenses')">↺ Reset</button>
-        <button class="btn" onclick="exportToCSV(getFilteredExpenses().items, 'SmartIdeas_Expenses')">📥 Excel</button>
+        <button class="btn" onclick="exportToCSV(getFilteredExpenses().allFiltered, 'SmartIdeas_Expenses')">📥 Excel</button>
       </div>
       <div class="meta-row">
-        <span id="expensesCountText">បង្ហាញ 0 ប្រតិបត្តិការចំណាយ</span>
+        <span id="expensesCountText">បង្ហាញ 0 / 0 ប្រតិបត្តិការចំណាយ</span>
       </div>
       <div class="table-wrap">
         <table>
@@ -414,6 +467,7 @@
           <tbody id="expensesBody"></tbody>
         </table>
       </div>
+      <div class="load-more-wrap" id="expensesLoadMore"></div>
     </section>
   </main>
 
@@ -430,31 +484,17 @@
       leads:    { date: '7d', status: 'ALL', staff: 'ALL', search: '', limit: 20 },
       orders:   { date: '7d', status: 'ALL', search: '', limit: 20 },
       products: { category: 'ALL', stock: 'ALL', search: '' },
-      expenses: { month: CURRENT_MONTH, category: 'ALL', search: '' }
+      expenses: { month: CURRENT_MONTH, category: 'ALL', search: '', limit: 20 }
     };
 
     let DB = { leads: [], orders: [], products: [], expenses: [] };
-
-    // ទិន្នន័យសាកល្បង (ប្រើតែពេល USE_MOCK_DATA = true ប៉ុណ្ណោះ)
-    function getMockData() {
-      const today = new Date().toISOString().slice(0, 10);
-      return {
-        leads: [
-          { customer_id: '27567604859521059', customer_name: 'Chea Phalla', last_note: 'ចង់បាន Free', last_chat_date: `${today} 10:30:00`, lead_status: 'NEW_INQUIRY', handled_by: 'BOT' }
-        ],
-        orders: [],
-        products: [],
-        expenses: []
-      };
-    }
+    let CHARTS = { revExp: null, leads: null, expenses: null };
 
     async function loadAllData() {
       const btn = document.getElementById('refreshBtn');
       if (btn) { btn.textContent = '⏳ កំពុងទាញ...'; btn.disabled = true; }
 
-      if (USE_MOCK_DATA) {
-        DB = getMockData();
-      } else {
+      if (!USE_MOCK_DATA) {
         try {
           const res = await fetch(API_BASE_URL);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -530,19 +570,106 @@
       });
     }
 
-    // 1. Report
+    // 1. Report & Charts
     function renderReport() {
-      const totalLeads = deduplicateLeads(DB.leads).length;
+      const uniqueLeads = deduplicateLeads(DB.leads);
+      const totalLeads = uniqueLeads.length;
       const totalRev = (DB.orders || []).reduce((s, o) => s + Number(o.total_amount || 0), 0);
       const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
-      const lowStock = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toLowerCase() !== 'hidden').length;
+      const netProfit = totalRev - totalExp;
+      const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toLowerCase() !== 'hidden');
 
       document.getElementById('report-kpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ភ្ញៀវសរុប (Leads)</div><div class="kpi-value">${totalLeads}</div></div>
         <div class="kpi-card"><div class="kpi-label">ចំណូលសរុប (Orders)</div><div class="kpi-value" style="color:var(--green)">$${totalRev.toFixed(2)}</div></div>
         <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (Expenses)</div><div class="kpi-value" style="color:var(--red)">$${totalExp.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ទំនិញជិតអស់/អស់ស្តុក</div><div class="kpi-value" style="color:var(--amber)">${lowStock}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ចំណេញ/ខាតដុល</div><div class="kpi-value" style="color:${netProfit >= 0 ? 'var(--green)' : 'var(--red)'}">$${netProfit.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ទំនិញជិតអស់/អស់ស្តុក</div><div class="kpi-value" style="color:var(--amber)">${lowStockItems.length}</div></div>
       `;
+
+      // Low Stock Table
+      document.getElementById('lowStockBody').innerHTML = lowStockItems.length
+        ? lowStockItems.map(p => {
+          const qty = Number(p.stock_qty || 0);
+          return `
+            <tr>
+              <td><strong>${p.product_sku || ''}</strong></td>
+              <td>${p.product_name || ''}</td>
+              <td>$${Number(p.selling_price || 0).toFixed(2)}</td>
+              <td>${qty === 0 ? '<span class="badge badge-red">អស់ស្តុក (0)</span>' : `<span class="badge badge-amber">ជិតអស់ (${qty})</span>`}</td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">ស្តុកទំនិញគ្រប់គ្រាន់ល្អទាំងអស់!</td></tr>`;
+
+      if (typeof Chart === 'undefined') return;
+
+      // Chart 1: Revenue vs Expenses by Month
+      const monthMap = {};
+      (DB.orders || []).forEach(o => {
+        const m = String(o.order_date || '').slice(0, 7) || 'Unknown';
+        monthMap[m] = monthMap[m] || { rev: 0, exp: 0 };
+        monthMap[m].rev += Number(o.total_amount || 0);
+      });
+      (DB.expenses || []).forEach(e => {
+        const m = String(e.expense_date || '').slice(0, 7) || 'Unknown';
+        monthMap[m] = monthMap[m] || { rev: 0, exp: 0 };
+        monthMap[m].exp += Number(e.amount || 0);
+      });
+      const months = Object.keys(monthMap).sort();
+      const revData = months.map(m => monthMap[m].rev);
+      const expData = months.map(m => monthMap[m].exp);
+
+      if (CHARTS.revExp) CHARTS.revExp.destroy();
+      CHARTS.revExp = new Chart(document.getElementById('revExpChart'), {
+        type: 'bar',
+        data: {
+          labels: months.length ? months : [CURRENT_MONTH],
+          datasets: [
+            { label: 'ចំណូល ($)', data: revData.length ? revData : [0], backgroundColor: '#059669', borderRadius: 6 },
+            { label: 'ចំណាយ ($)', data: expData.length ? expData : [0], backgroundColor: '#dc2626', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+      });
+
+      // Chart 2: Leads by Status
+      const leadStatusMap = {};
+      uniqueLeads.forEach(l => {
+        const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase();
+        leadStatusMap[st] = (leadStatusMap[st] || 0) + 1;
+      });
+      if (CHARTS.leads) CHARTS.leads.destroy();
+      CHARTS.leads = new Chart(document.getElementById('leadsChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(leadStatusMap),
+          datasets: [{
+            data: Object.values(leadStatusMap),
+            backgroundColor: ['#2563eb', '#d97706', '#059669', '#dc2626', '#64748b']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      // Chart 3: Expenses by Category
+      const expCatMap = {};
+      (DB.expenses || []).forEach(e => {
+        const cat = String(e.category || 'ផ្សេងៗ');
+        expCatMap[cat] = (expCatMap[cat] || 0) + Number(e.amount || 0);
+      });
+      if (CHARTS.expenses) CHARTS.expenses.destroy();
+      CHARTS.expenses = new Chart(document.getElementById('expensesChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(expCatMap),
+          datasets: [{
+            data: Object.values(expCatMap),
+            backgroundColor: ['#dc2626', '#f59e0b', '#3b82f6', '#8b5cf6', '#10b981']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
     }
 
     // 2. Leads
@@ -667,7 +794,7 @@
         : '';
     }
 
-    // 4. Products
+    // 4. Products (Load ទាំងអស់)
     function getFilteredProducts() {
       const s = ERP_STATE.products;
       const q = s.search.toLowerCase().trim();
@@ -708,19 +835,26 @@
         : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">គ្មានទំនិញត្រូវនឹង Filter ទេ</td></tr>`;
     }
 
-    // 5. Expenses
+    // 5. Expenses (with Pagination +20)
     function getFilteredExpenses() {
       const s = ERP_STATE.expenses;
       const q = s.search.toLowerCase().trim();
-      const items = (DB.expenses || []).filter(e => {
+      const allFiltered = (DB.expenses || []).filter(e => {
         const dt = String(e.expense_date || '');
         if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false;
         if (s.category !== 'ALL' && e.category !== s.category) return false;
         if (q && !`${e.description || ''} ${e.category || ''}`.toLowerCase().includes(q)) return false;
         return true;
-      });
-      const totalExpense = items.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      return { total: items.length, totalExpense, items };
+      }).sort((a, b) => new Date(String(b.expense_date || '').replace(' ', 'T')) - new Date(String(a.expense_date || '').replace(' ', 'T')));
+
+      const totalExpense = allFiltered.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      return {
+        allFiltered,
+        total: allFiltered.length,
+        totalExpense,
+        items: allFiltered.slice(0, s.limit),
+        hasMore: allFiltered.length > s.limit
+      };
     }
 
     function renderExpenses() {
@@ -729,7 +863,7 @@
         <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (${ERP_STATE.expenses.month})</div><div class="kpi-value" style="color:var(--red)">$${res.totalExpense.toFixed(2)}</div></div>
         <div class="kpi-card"><div class="kpi-label">ចំនួនប្រតិបត្តិការ</div><div class="kpi-value">${res.total}</div></div>
       `;
-      document.getElementById('expensesCountText').textContent = `បង្ហាញ ${res.total} ប្រតិបត្តិការចំណាយ`;
+      document.getElementById('expensesCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ប្រតិបត្តិការចំណាយ`;
       document.getElementById('expensesBody').innerHTML = res.items.length
         ? res.items.map(e => `
           <tr>
@@ -740,6 +874,10 @@
           </tr>
         `).join('')
         : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">គ្មានការចំណាយត្រូវនឹង Filter ទេ</td></tr>`;
+
+      document.getElementById('expensesLoadMore').innerHTML = res.hasMore
+        ? `<button class="btn btn-primary" onclick="ERP_STATE.expenses.limit += 20; renderExpenses();">បង្ហាញបន្ថែម (+20)</button>`
+        : '';
     }
 
     // Reset Filter
@@ -764,7 +902,7 @@
         document.getElementById('prodStock').value = 'ALL';
         renderProducts();
       } else if (tab === 'expenses') {
-        ERP_STATE.expenses = { month: CURRENT_MONTH, category: 'ALL', search: '' };
+        ERP_STATE.expenses = { month: CURRENT_MONTH, category: 'ALL', search: '', limit: 20 };
         document.getElementById('expSearch').value = '';
         document.getElementById('expMonth').value = CURRENT_MONTH;
         document.getElementById('expCategory').value = 'ALL';
