@@ -43,7 +43,6 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* Animations */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(14px); }
       to   { opacity: 1; transform: translateY(0); }
@@ -58,7 +57,6 @@
     }
     .tab-panel { animation: fadeSlideUp 0.28s ease; }
 
-    /* Header */
     .header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -83,7 +81,6 @@
     .brand-sub { font-size: 12px; color: var(--muted); }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Buttons */
     .btn {
       border: 1px solid var(--border);
       background: var(--card);
@@ -108,7 +105,6 @@
     .btn-danger-soft { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 
-    /* Container & Tabs */
     .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
     .tabs {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
@@ -121,7 +117,6 @@
     .tab-btn:hover { background: var(--soft); }
     .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
 
-    /* Filter Bar */
     .filter-bar {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
@@ -133,7 +128,6 @@
     .filter-bar input[type="text"] { flex: 1; min-width: 200px; }
     .filter-bar input:focus, .filter-bar select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
 
-    /* KPI Summary Cards */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;
     }
@@ -145,7 +139,6 @@
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .kpi-value { font-size: 22px; font-weight: 700; }
 
-    /* Charts & Pipeline Grid */
     .charts-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px;
     }
@@ -156,7 +149,6 @@
     .chart-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
     .chart-box { position: relative; height: 250px; width: 100%; }
 
-    /* Deals Pipeline Funnel */
     .funnel-wrap {
       display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0;
     }
@@ -169,13 +161,11 @@
     }
     .funnel-step:hover { transform: scale(1.03); filter: brightness(1.05); }
 
-    /* Team Performance Bars */
     .team-row { margin-bottom: 12px; }
     .team-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
     .team-track { background: var(--soft); border-radius: 999px; height: 10px; overflow: hidden; }
     .team-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
 
-    /* Upcoming Follow-ups List */
     .followup-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
     .followup-item {
       background: var(--soft); border-radius: 10px; padding: 10px 12px;
@@ -184,13 +174,11 @@
     .followup-name { font-weight: 700; }
     .followup-sub { font-size: 11px; color: var(--muted); }
 
-    /* Status & Meta */
     .meta-row {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 8px;
     }
 
-    /* Leads Cards */
     .leads-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
     }
@@ -215,7 +203,6 @@
     .lead-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .lead-actions .btn { justify-content: center; padding: 7px 6px; font-size: 12px; }
 
-    /* Floating Broadcast Bar */
     .floating-bar {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
       background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -224,7 +211,6 @@
       animation: fadeSlideUp 0.2s ease;
     }
 
-    /* Badge */
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-blue { background: #dbeafe; color: #1e40af; }
     .badge-green { background: #d1fae5; color: #065f46; }
@@ -232,7 +218,6 @@
     .badge-red { background: #fee2e2; color: #991b1b; }
     .badge-gray { background: #e2e8f0; color: #334155; }
 
-    /* Table */
     .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -240,7 +225,6 @@
     tbody tr:hover { background: var(--soft); }
     tr:last-child td { border-bottom: none; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(4px);
       display: grid; place-items: center; padding: 16px; z-index: 50;
@@ -262,7 +246,6 @@
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
-    /* Toast */
     .toast-container { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 80; }
     .toast {
       background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 12px;
@@ -308,7 +291,7 @@
       <button class="tab-btn" data-tab="expenses" onclick="switchTab('expenses')">💸 ចំណាយ</button>
     </nav>
 
-    <!-- TAB 1: REPORT (CRM Dashboard) -->
+    <!-- TAB 1: REPORT -->
     <section id="tab-report" class="tab-panel">
       <div class="kpi-grid" id="report-kpis"></div>
 
@@ -361,7 +344,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: LEADS (with 24h Select Multi Broadcast) -->
+    <!-- TAB 2: LEADS -->
     <section id="tab-leads" class="tab-panel hidden">
       <div class="filter-bar">
         <input type="text" id="leadSearch" autocomplete="off" placeholder="🔍 ស្វែងរកឈ្មោះភ្ញៀវ, ID, សារចុងក្រោយ..." oninput="ERP_STATE.leads.search = this.value; ERP_STATE.leads.limit = 20; renderLeads();" />
@@ -484,18 +467,31 @@
         <input type="month" id="expMonth" onchange="ERP_STATE.expenses.month = this.value || 'ALL'; ERP_STATE.expenses.limit = 20; renderExpenses();" />
         <select id="expCategory" onchange="ERP_STATE.expenses.category = this.value; ERP_STATE.expenses.limit = 20; renderExpenses();">
           <option value="ALL">ប្រភេទចំណាយ ទាំងអស់</option>
-          <option value="Ads">Ads / Boost</option>
+          <option value="Ads/Boost">Ads / Boost</option>
           <option value="Stock">Stock (ទិញទំនិញ)</option>
           <option value="Delivery">ដឹកជញ្ជូន</option>
           <option value="Operation">ប្រតិបត្តិការ</option>
+          <option value="Other">Other (ផ្សេងៗ)</option>
         </select>
         <button class="btn" onclick="resetFilter('expenses')">↺ Reset</button>
         <button class="btn" onclick="exportToCSV(getFilteredExpenses().allFiltered, 'SmartIdeas_Expenses')">📥 Excel</button>
+        <button class="btn btn-primary admin-only" onclick="openExpenseModal()">+ បញ្ចូលចំណាយ</button>
       </div>
-      <div class="meta-row"><span id="expensesCountText">បង្ហាញ 0 / 0 ប្រតិបត្តិការចំណាយ</span></div>
+      <div class="meta-row">
+        <span id="expensesCountText">បង្ហាញ 0 / 0 ប្រតិបត្តិការចំណាយ</span>
+        <span class="staff-expense-notice hidden" style="color:var(--amber);font-weight:600;">🔒 គណនីបុគ្គលិក៖ មើលបានតែប៉ុណ្ណោះ</span>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>កាលបរិច្ឆេទ</th><th>ប្រភេទ</th><th>បរិយាយ</th><th>ទឹកប្រាក់ ($)</th></tr></thead>
+          <thead>
+            <tr>
+              <th>កាលបរិច្ឆេទ</th>
+              <th>ប្រភេទ</th>
+              <th>បរិយាយ</th>
+              <th>ទឹកប្រាក់ ($)</th>
+              <th class="admin-only">សកម្មភាព</th>
+            </tr>
+          </thead>
           <tbody id="expensesBody"></tbody>
         </table>
       </div>
@@ -563,12 +559,46 @@
     </div>
   </div>
 
-  <!-- Admin PIN Login Modal (Verified via Google Sheet Users Tab) -->
+  <!-- Add / Edit Expense Modal -->
+  <div id="expenseModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h3 id="expenseModalTitle">💸 បញ្ចូលចំណាយថ្មី</h3>
+      <input type="hidden" id="expIdInput" />
+      <div class="form-group">
+        <label>កាលបរិច្ឆេទ</label>
+        <input type="date" id="expDateInput" />
+      </div>
+      <div class="form-group">
+        <label>ប្រភេទចំណាយ</label>
+        <select id="expCatInput">
+          <option value="Ads/Boost">Ads/Boost</option>
+          <option value="Stock">Stock (ទិញទំនិញ)</option>
+          <option value="Delivery">Delivery (ដឹកជញ្ជូន)</option>
+          <option value="Operation">Operation (ប្រតិបត្តិការ)</option>
+          <option value="Other">Other (ផ្សេងៗ)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>បរិយាយ (Note)</label>
+        <input type="text" id="expNoteInput" placeholder="ឧ. Boost Facebook Page Sound Card V8S" />
+      </div>
+      <div class="form-group">
+        <label>ទឹកប្រាក់ ($)</label>
+        <input type="number" id="expAmountInput" min="0.01" step="0.01" placeholder="ឧ. 15.00" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-primary" id="saveExpBtn" onclick="submitExpense()">💾 រក្សាទុក</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Login Modal -->
   <div id="pinModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal" style="max-width:360px;text-align:center;">
       <h3>🔐 បញ្ចូលលេខកូដ PIN (ADMIN)</h3>
       <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
-        ផ្ទៀងផ្ទាត់ផ្ទាល់ជាមួយ Google Sheet (Users) ដើម្បីបើកសិទ្ធិកែស្តុក និង Broadcast
+        ផ្ទៀងផ្ទាត់ផ្ទាល់ជាមួយ Google Sheet (Users) ដើម្បីបើកសិទ្ធិកែស្តុក, ចំណាយ និង Broadcast
       </p>
       <div class="form-group">
         <input
@@ -597,11 +627,13 @@
     const API_ACTION_URL    = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
     const API_BROADCAST_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-broadcast';
     const API_LOGIN_URL     = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-login';
+    const API_EXPENSE_URL   = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-expense-save';
 
     let USER_ROLE = sessionStorage.getItem('smartideas_role') === 'ADMIN' ? 'ADMIN' : 'STAFF';
     let USER_NAME = sessionStorage.getItem('smartideas_user') || 'Staff';
 
     const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
+    const TODAY_DATE = new Date().toISOString().slice(0, 10);
     const SELECTED_LEADS = new Set();
 
     const ERP_STATE = {
@@ -635,7 +667,6 @@
       renderReport();
     }
 
-    // Admin PIN Auth (Connected to Google Sheet Users Tab via n8n)
     function handleAdminAuth() {
       if (USER_ROLE === 'ADMIN') {
         sessionStorage.removeItem('smartideas_role');
@@ -700,9 +731,11 @@
       }
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', role !== 'ADMIN'));
       document.getElementById('staffNotice').classList.toggle('hidden', role === 'ADMIN');
+      document.querySelectorAll('.staff-expense-notice').forEach(el => el.classList.toggle('hidden', role === 'ADMIN'));
       if (role !== 'ADMIN') clearSelectedLeads();
       renderLeads();
       renderProducts();
+      renderExpenses();
     }
 
     function isWithin24Hours(dateStr) {
@@ -750,7 +783,7 @@
     }
 
     function closeModals() {
-      ['broadcastModal', 'purchaseModal', 'editStockModal', 'pinModal'].forEach(id => {
+      ['broadcastModal', 'purchaseModal', 'editStockModal', 'expenseModal', 'pinModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -883,6 +916,71 @@
       finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; }
     }
 
+    // Add / Edit Expense
+    function openExpenseModal(expId = '') {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
+      const titleEl = document.getElementById('expenseModalTitle');
+      if (expId) {
+        const exp = (DB.expenses || []).find(e => String(e.expense_id || '') === String(expId));
+        if (!exp) return;
+        titleEl.textContent = '✏️ កែប្រែចំណាយ';
+        document.getElementById('expIdInput').value = exp.expense_id;
+        document.getElementById('expDateInput').value = String(exp.date_only || String(exp.expense_date || '').slice(0, 10) || TODAY_DATE);
+        document.getElementById('expCatInput').value = exp.category || 'Other';
+        document.getElementById('expNoteInput').value = exp.note || exp.description || '';
+        document.getElementById('expAmountInput').value = Number(exp.amount || 0);
+      } else {
+        titleEl.textContent = '💸 បញ្ចូលចំណាយថ្មី';
+        document.getElementById('expIdInput').value = '';
+        document.getElementById('expDateInput').value = TODAY_DATE;
+        document.getElementById('expCatInput').value = 'Ads/Boost';
+        document.getElementById('expNoteInput').value = '';
+        document.getElementById('expAmountInput').value = '';
+      }
+      document.getElementById('expenseModal').classList.remove('hidden');
+    }
+
+    async function submitExpense() {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
+      const expense_id = document.getElementById('expIdInput').value.trim();
+      const date_only = document.getElementById('expDateInput').value || TODAY_DATE;
+      const category = document.getElementById('expCatInput').value;
+      const note = document.getElementById('expNoteInput').value.trim();
+      const amount = Number(document.getElementById('expAmountInput').value || 0);
+
+      if (!amount || amount <= 0) return showToast('សូមបញ្ចូលទឹកប្រាក់ឱ្យធំជាង 0!', 'error');
+
+      const btn = document.getElementById('saveExpBtn');
+      btn.textContent = '⏳ កំពុងរក្សាទុក...'; btn.disabled = true;
+
+      try {
+        const res = await fetch(API_EXPENSE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_role: USER_ROLE,
+            action: expense_id ? 'UPDATE' : 'CREATE',
+            expense_id: expense_id || undefined,
+            date_only,
+            expense_date: `${date_only} 12:00:00`,
+            category,
+            note,
+            amount,
+            created_by: USER_NAME || 'Owner'
+          })
+        });
+        const out = await res.json();
+        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        closeModals();
+        showToast(expense_id ? '✅ កែប្រែចំណាយជោគជ័យ!' : '✅ បញ្ចូលចំណាយជោគជ័យ!');
+        await loadAllData();
+      } catch (err) {
+        showToast('រក្សាទុកចំណាយមិនបាន៖ ' + err.message, 'error');
+      } finally {
+        btn.textContent = '💾 រក្សាទុក'; btn.disabled = false;
+      }
+    }
+
     // Helpers
     function matchDateFilter(dateStr, filterType) {
       if (!dateStr || filterType === 'ALL') return true;
@@ -921,7 +1019,7 @@
       return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
     }
 
-    // 1. Report + Pipeline + Team + Upcoming Follow-ups + 4 Charts
+    // 1. Report
     function renderReport() {
       const uniqueLeads = deduplicateLeads(DB.leads);
       const totalLeads = uniqueLeads.length;
@@ -938,7 +1036,6 @@
         <div class="kpi-card"><div class="kpi-label">ទំនិញជិតអស់/អស់ស្តុក</div><div class="kpi-value" style="color:var(--amber)">${lowStockItems.length}</div></div>
       `;
 
-      // Funnel Pipeline
       const cntNew = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'NEW_INQUIRY').length;
       const cntFol = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'FOLLOW_UP').length;
       const cntHot = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'HOT_LEAD').length;
@@ -951,7 +1048,6 @@
         { label: 'Won / Orders', count: cntWon, w: '44%', bg: 'linear-gradient(90deg,#dc2626,#ef4444)' }
       ].map(s => `<div class="funnel-step" style="width:${s.w};background:${s.bg};"><span>${s.label}</span><span>${s.count}</span></div>`).join('');
 
-      // Upcoming Follow-ups (24h)
       const upList = uniqueLeads.filter(l => isWithin24Hours(l.last_chat_date) && !['PURCHASED','LOST'].includes(String(l.lead_status || '').toUpperCase())).slice(0, 6);
       document.getElementById('upcomingFollowups').innerHTML = upList.length
         ? upList.map(l => `
@@ -965,7 +1061,6 @@
         `).join('')
         : `<div style="text-align:center;color:var(--muted);padding:24px;">គ្មានភ្ញៀវក្នុង 24h ត្រូវតាមដានបន្ទាន់ទេ!</div>`;
 
-      // Team Performance
       const botCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'BOT').length;
       const humCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'HUMAN').length;
       const maxTeam = Math.max(botCnt, humCnt, 1);
@@ -980,7 +1075,6 @@
         </div>
       `;
 
-      // Low Stock Table
       document.getElementById('lowStockBody').innerHTML = lowStockItems.length
         ? lowStockItems.map(p => {
           const qty = Number(p.stock_qty || 0);
@@ -991,7 +1085,6 @@
       if (typeof Chart === 'undefined') return;
       const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569';
 
-      // Chart 1: Revenue vs Expenses
       const monthMap = {};
       (DB.orders || []).forEach(o => {
         const m = String(o.order_date || '').slice(0, 7) || 'Unknown';
@@ -1021,7 +1114,6 @@
         }
       });
 
-      // Chart 2: Leads by Status
       const leadStatusMap = {};
       uniqueLeads.forEach(l => {
         const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase();
@@ -1034,7 +1126,6 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } }
       });
 
-      // Chart 3: Expenses by Category
       const expCatMap = {};
       (DB.expenses || []).forEach(e => {
         const cat = String(e.category || 'ផ្សេងៗ');
@@ -1047,7 +1138,6 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } }
       });
 
-      // Chart 4: Top Selling SKUs
       const skuMap = {};
       (DB.orders || []).forEach(o => {
         const sku = String(o.product_sku || '').trim();
@@ -1205,23 +1295,33 @@
     function getFilteredExpenses() {
       const s = ERP_STATE.expenses; const q = s.search.toLowerCase().trim();
       const allFiltered = (DB.expenses || []).filter(e => {
-        const dt = String(e.expense_date || '');
+        const dt = String(e.expense_date || e.date_only || '');
         if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false;
         if (s.category !== 'ALL' && e.category !== s.category) return false;
-        if (q && !`${e.description || ''} ${e.category || ''}`.toLowerCase().includes(q)) return false;
+        const noteText = `${e.note || ''} ${e.description || ''} ${e.category || ''}`.toLowerCase();
+        if (q && !noteText.includes(q)) return false;
         return true;
-      }).sort((a, b) => new Date(String(b.expense_date || '').replace(' ', 'T')) - new Date(String(a.expense_date || '').replace(' ', 'T')));
+      }).sort((a, b) => new Date(String(b.expense_date || b.date_only || '').replace(' ', 'T')) - new Date(String(a.expense_date || a.date_only || '').replace(' ', 'T')));
       return { allFiltered, total: allFiltered.length, totalExpense: allFiltered.reduce((sum, e) => sum + Number(e.amount || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
     }
     function renderExpenses() {
       const res = getFilteredExpenses();
+      const isAdmin = USER_ROLE === 'ADMIN';
       document.getElementById('expensesKpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (${ERP_STATE.expenses.month})</div><div class="kpi-value" style="color:var(--red)">$${res.totalExpense.toFixed(2)}</div></div>
         <div class="kpi-card"><div class="kpi-label">ចំនួនប្រតិបត្តិការ</div><div class="kpi-value">${res.total}</div></div>`;
       document.getElementById('expensesCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ប្រតិបត្តិការចំណាយ`;
       document.getElementById('expensesBody').innerHTML = res.items.length
-        ? res.items.map(e => `<tr><td>${e.expense_date || ''}</td><td><span class="badge badge-gray">${e.category || ''}</span></td><td>${e.description || ''}</td><td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td></tr>`).join('')
-        : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">គ្មានការចំណាយត្រូវនឹង Filter ទេ</td></tr>`;
+        ? res.items.map(e => `
+          <tr>
+            <td>${e.expense_date || e.date_only || ''}</td>
+            <td><span class="badge badge-gray">${e.category || ''}</span></td>
+            <td>${e.note || e.description || ''}</td>
+            <td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td>
+            ${isAdmin ? `<td><button class="btn btn-sm" onclick="openExpenseModal('${e.expense_id || ''}')">✏️ កែ</button></td>` : ''}
+          </tr>
+        `).join('')
+        : `<tr><td colspan="${isAdmin ? 5 : 4}" style="text-align:center;color:var(--muted)">គ្មានការចំណាយត្រូវនឹង Filter ទេ</td></tr>`;
       document.getElementById('expensesLoadMore').innerHTML = res.hasMore
         ? `<button class="btn btn-primary" onclick="ERP_STATE.expenses.limit += 20; renderExpenses();">បង្ហាញបន្ថែម (+20)</button>` : '';
     }
