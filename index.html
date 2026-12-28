@@ -14,13 +14,24 @@
       --primary-dark: #1d4ed8;
       --bg: #f4f6fb;
       --card: #ffffff;
+      --soft: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --green: #059669;
       --amber: #d97706;
       --red: #dc2626;
+      --purple: #7c3aed;
       --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --card: #131c31;
+      --soft: #1a2640;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #233252;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +39,8 @@
       font-family: 'Kantumruy Pro', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 48px;
+      padding-bottom: 84px;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     /* Animations */
@@ -59,14 +71,13 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      backdrop-filter: blur(8px);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
       width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
       display: grid; place-items: center; font-weight: 700; font-size: 16px;
-      box-shadow: 0 4px 10px rgba(37,99,235,0.25);
+      box-shadow: 0 4px 12px rgba(37,99,235,0.3);
     }
     .brand-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
     .brand-sub { font-size: 12px; color: var(--muted); }
@@ -88,7 +99,7 @@
       gap: 6px;
       transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.15s ease;
     }
-    .btn:hover { background: #f8fafc; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,0.06); }
+    .btn:hover { background: var(--soft); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,0.08); }
     .btn:active { transform: translateY(0) scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-dark); }
@@ -100,149 +111,121 @@
     /* Container & Tabs */
     .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
     .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
     }
     .tab-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
+      border: 1px solid transparent; background: transparent; color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-family: inherit; font-size: 14px;
+      font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
     }
-    .tab-btn:hover { background: #e2e8f0; }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(37,99,235,0.28);
-    }
+    .tab-btn:hover { background: var(--soft); }
+    .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.28); }
 
     /* Filter Bar */
     .filter-bar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
     }
-    .filter-bar input,
-    .filter-bar select {
-      font-family: inherit;
-      font-size: 13px;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    .filter-bar input, .filter-bar select {
+      font-family: inherit; font-size: 13px; padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--card); color: var(--text); outline: none;
     }
-    .filter-bar input[type="text"] { flex: 1; min-width: 220px; }
-    .filter-bar input:focus,
-    .filter-bar select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
-    }
+    .filter-bar input[type="text"] { flex: 1; min-width: 200px; }
+    .filter-bar input:focus, .filter-bar select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
 
     /* KPI Summary Cards */
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;
     }
     .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,23,42,0.07); }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,23,42,0.08); }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .kpi-value { font-size: 22px; font-weight: 700; }
 
-    /* Charts Grid */
+    /* Charts & Pipeline Grid */
     .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px;
     }
     .chart-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
     }
     .chart-card.wide { grid-column: 1 / -1; }
-    .chart-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
-    .chart-box { position: relative; height: 260px; width: 100%; }
+    .chart-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+    .chart-box { position: relative; height: 250px; width: 100%; }
+
+    /* Deals Pipeline Funnel */
+    .funnel-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0;
+    }
+    .funnel-step {
+      color: #fff; font-weight: 700; font-size: 13px;
+      padding: 10px 18px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.12);
+    }
+    .funnel-step:hover { transform: scale(1.03); filter: brightness(1.05); }
+
+    /* Team Performance Bars */
+    .team-row { margin-bottom: 12px; }
+    .team-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .team-track { background: var(--soft); border-radius: 999px; height: 10px; overflow: hidden; }
+    .team-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+    /* Upcoming Follow-ups List */
+    .followup-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+    .followup-item {
+      background: var(--soft); border-radius: 10px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
+    }
+    .followup-name { font-weight: 700; }
+    .followup-sub { font-size: 11px; color: var(--muted); }
 
     /* Status & Meta */
     .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-size: 13px;
-      color: var(--muted);
-      flex-wrap: wrap;
-      gap: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 8px;
     }
 
-    /* Cards Grid (Leads) */
+    /* Leads Cards */
     .leads-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 14px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
     }
     .lead-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .lead-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,23,42,0.08); }
+    .lead-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
     .lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .lead-select-wrap { display: flex; align-items: flex-start; gap: 9px; }
+    .lead-checkbox { width: 17px; height: 17px; margin-top: 3px; cursor: pointer; accent-color: var(--primary); }
     .lead-name { font-weight: 700; font-size: 15px; }
     .lead-id { font-size: 11px; color: var(--muted); }
+    .lead-badges { display: flex; flex-wrap: wrap; gap: 5px; }
     .lead-note {
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 13px;
-      color: #334155;
-      min-height: 44px;
+      background: var(--soft); border-radius: 10px; padding: 10px; font-size: 13px;
+      color: var(--text); min-height: 44px;
     }
     .lead-time { font-size: 12px; color: var(--muted); }
     .lead-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .lead-actions .btn { justify-content: center; padding: 7px 6px; font-size: 12px; }
 
-    /* Badge */
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
+    /* Floating Broadcast Bar */
+    .floating-bar {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      display: flex; align-items: center; gap: 14px; z-index: 40;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.35);
+      animation: fadeSlideUp 0.2s ease;
     }
+
+    /* Badge */
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-blue { background: #dbeafe; color: #1e40af; }
     .badge-green { background: #d1fae5; color: #065f46; }
     .badge-amber { background: #fef3c7; color: #92400e; }
@@ -250,90 +233,50 @@
     .badge-gray { background: #e2e8f0; color: #334155; }
 
     /* Table */
-    .table-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow-x: auto;
-    }
+    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: #f8fafc; font-weight: 700; color: #334155; }
-    tbody tr { transition: background 0.14s ease; }
-    tbody tr:hover { background: #f8fafc; }
+    th { background: var(--soft); font-weight: 700; color: var(--text); }
+    tbody tr:hover { background: var(--soft); }
     tr:last-child td { border-bottom: none; }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(4px);
-      display: grid;
-      place-items: center;
-      padding: 16px;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(4px);
+      display: grid; place-items: center; padding: 16px; z-index: 50;
     }
     .modal {
-      background: var(--card);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 440px;
-      padding: 20px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
-      animation: modalPop 0.22s ease;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 480px; padding: 20px;
+      box-shadow: 0 20px 45px rgba(15,23,42,0.28); animation: modalPop 0.22s ease;
     }
     .modal h3 { font-size: 17px; margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      outline: none;
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; font-family: inherit; font-size: 14px; padding: 9px 12px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+      color: var(--text); outline: none;
     }
-    .form-group input:focus,
-    .form-group select:focus { border-color: var(--primary); }
+    .form-group textarea { min-height: 110px; resize: vertical; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     /* Toast */
-    .toast-container {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 80;
-    }
+    .toast-container { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 80; }
     .toast {
-      background: #0f172a;
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.22);
       animation: toastIn 0.22s ease;
     }
     .toast.success { background: var(--green); }
     .toast.error { background: var(--red); }
 
-    /* Pagination */
     .load-more-wrap { text-align: center; margin-top: 18px; }
     .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      text-align: center; padding: 36px 20px; color: var(--muted);
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     }
-
     .hidden { display: none !important; }
   </style>
 </head>
@@ -349,7 +292,8 @@
       </div>
     </div>
     <div class="header-actions">
-      <select id="roleSwitcher" class="btn" onchange="switchRole(this.value)" title="តេស្តសិទ្ធិ ADMIN / STAFF">
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+      <select id="roleSwitcher" class="btn" onchange="switchRole(this.value)">
         <option value="ADMIN">🔑 ADMIN (ម្ចាស់ហាង)</option>
         <option value="STAFF">👤 STAFF (បុគ្គលិក)</option>
       </select>
@@ -367,9 +311,20 @@
       <button class="tab-btn" data-tab="expenses" onclick="switchTab('expenses')">💸 ចំណាយ</button>
     </nav>
 
-    <!-- TAB 1: REPORT -->
+    <!-- TAB 1: REPORT (CRM Dashboard) -->
     <section id="tab-report" class="tab-panel">
       <div class="kpi-grid" id="report-kpis"></div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">🔻 Deals Pipeline (អត្រាបំប្លែងភ្ញៀវ)</div>
+          <div class="funnel-wrap" id="pipelineFunnel"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">⏰ ភ្ញៀវត្រូវតាមដានបន្ទាន់ (ក្នុង 24h)</div>
+          <div class="followup-list" id="upcomingFollowups"></div>
+        </div>
+      </div>
 
       <div class="charts-grid">
         <div class="chart-card wide">
@@ -386,25 +341,26 @@
         </div>
       </div>
 
-      <div class="chart-card">
-        <div class="chart-title">⚠️ បញ្ជីទំនិញជិតអស់ ឬអស់ស្តុក (&lt; 5)</div>
-        <div class="table-wrap" style="border:none;">
-          <table>
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>ឈ្មោះទំនិញ</th>
-                <th>តម្លៃលក់</th>
-                <th>ស្តុកនៅសល់</th>
-              </tr>
-            </thead>
-            <tbody id="lowStockBody"></tbody>
-          </table>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">🏆 Team Performance (AI Bot vs បុគ្គលិក)</div>
+          <div id="teamPerformance"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">⚠️ ទំនិញជិតអស់ ឬអស់ស្តុក (&lt; 5)</div>
+          <div class="table-wrap" style="border:none;">
+            <table style="min-width:100%;">
+              <thead>
+                <tr><th>SKU</th><th>ឈ្មោះទំនិញ</th><th>ស្តុក</th></tr>
+              </thead>
+              <tbody id="lowStockBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: LEADS -->
+    <!-- TAB 2: LEADS (with 24h Select Multi Broadcast) -->
     <section id="tab-leads" class="tab-panel hidden">
       <div class="filter-bar">
         <input type="text" id="leadSearch" placeholder="🔍 ស្វែងរកឈ្មោះភ្ញៀវ, ID, សារចុងក្រោយ..." oninput="ERP_STATE.leads.search = this.value; ERP_STATE.leads.limit = 20; renderLeads();" />
@@ -423,6 +379,13 @@
           <option value="PURCHASED">PURCHASED (Sold)</option>
           <option value="LOST">LOST (មិនទិញ)</option>
         </select>
+        <select id="leadFollowUp" onchange="ERP_STATE.leads.followUp = this.value; ERP_STATE.leads.limit = 20; renderLeads();">
+          <option value="ALL">ការតាមដាន ទាំងអស់</option>
+          <option value="0">មិនទាន់ផ្ញើ (0)</option>
+          <option value="1">បានផ្ញើ ១ ដង (#1)</option>
+          <option value="2">បានផ្ញើ ២ ដង (#2)</option>
+          <option value="3+">បានផ្ញើ ៣ ដង+ (#3+)</option>
+        </select>
         <select id="leadStaff" onchange="ERP_STATE.leads.staff = this.value; ERP_STATE.leads.limit = 20; renderLeads();">
           <option value="ALL">អ្នកឆ្លើយ ទាំងអស់</option>
           <option value="BOT">AI Bot</option>
@@ -433,7 +396,10 @@
       </div>
       <div class="meta-row">
         <span id="leadsCountText">បង្ហាញ 0 / 0 ភ្ញៀវ</span>
-        <span>* បានលុបកាតស្ទួនតាម customer_id ស្វ័យប្រវត្តិ</span>
+        <span class="admin-only">
+          <button class="btn btn-sm" onclick="selectAll24h()">☑️ ជ្រើសទាំងអស់ (ក្នុង 24h)</button>
+          <button class="btn btn-sm" onclick="clearSelectedLeads()">✕ ដោះចេញ</button>
+        </span>
       </div>
       <div class="leads-grid" id="leadsGrid"></div>
       <div class="load-more-wrap" id="leadsLoadMore"></div>
@@ -461,21 +427,11 @@
         <button class="btn" onclick="resetFilter('orders')">↺ Reset</button>
         <button class="btn" onclick="exportToCSV(getFilteredOrders().allFiltered, 'SmartIdeas_Orders')">📥 Excel</button>
       </div>
-      <div class="meta-row">
-        <span id="ordersCountText">បង្ហាញ 0 / 0 ការកុម្ម៉ង់</span>
-      </div>
+      <div class="meta-row"><span id="ordersCountText">បង្ហាញ 0 / 0 ការកុម្ម៉ង់</span></div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>កាលបរិច្ឆេទ</th>
-              <th>អតិថិជន</th>
-              <th>ទំនិញ (SKU)</th>
-              <th>ចំនួន</th>
-              <th>សរុប ($)</th>
-              <th>ស្ថានភាព</th>
-            </tr>
+            <tr><th>Order ID</th><th>កាលបរិច្ឆេទ</th><th>អតិថិជន</th><th>ទំនិញ (SKU)</th><th>ចំនួន</th><th>សរុប ($)</th><th>ស្ថានភាព</th></tr>
           </thead>
           <tbody id="ordersBody"></tbody>
         </table>
@@ -507,21 +463,12 @@
       </div>
       <div class="meta-row">
         <span id="productsCountText">បង្ហាញ 0 មុខទំនិញ</span>
-        <span id="staffNotice" class="hidden" style="color:var(--amber);font-weight:600;">🔒 គណនីបុគ្គលិក៖ មើលបានតែប៉ុណ្ណោះ (មិនអាចកែស្តុកបានទេ)</span>
+        <span id="staffNotice" class="hidden" style="color:var(--amber);font-weight:600;">🔒 គណនីបុគ្គលិក៖ មើលបានតែប៉ុណ្ណោះ</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>SKU</th>
-              <th>ឈ្មោះទំនិញ</th>
-              <th>ប្រភេទ</th>
-              <th>តម្លៃដើម</th>
-              <th>តម្លៃលក់</th>
-              <th>ស្តុក</th>
-              <th>ស្ថានភាព</th>
-              <th class="admin-only">សកម្មភាព</th>
-            </tr>
+            <tr><th>SKU</th><th>ឈ្មោះទំនិញ</th><th>ប្រភេទ</th><th>តម្លៃដើម</th><th>តម្លៃលក់</th><th>ស្តុក</th><th>ស្ថានភាព</th><th class="admin-only">សកម្មភាព</th></tr>
           </thead>
           <tbody id="productsBody"></tbody>
         </table>
@@ -544,19 +491,10 @@
         <button class="btn" onclick="resetFilter('expenses')">↺ Reset</button>
         <button class="btn" onclick="exportToCSV(getFilteredExpenses().allFiltered, 'SmartIdeas_Expenses')">📥 Excel</button>
       </div>
-      <div class="meta-row">
-        <span id="expensesCountText">បង្ហាញ 0 / 0 ប្រតិបត្តិការចំណាយ</span>
-      </div>
+      <div class="meta-row"><span id="expensesCountText">បង្ហាញ 0 / 0 ប្រតិបត្តិការចំណាយ</span></div>
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>កាលបរិច្ឆេទ</th>
-              <th>ប្រភេទ</th>
-              <th>បរិយាយ</th>
-              <th>ទឹកប្រាក់ ($)</th>
-            </tr>
-          </thead>
+          <thead><tr><th>កាលបរិច្ឆេទ</th><th>ប្រភេទ</th><th>បរិយាយ</th><th>ទឹកប្រាក់ ($)</th></tr></thead>
           <tbody id="expensesBody"></tbody>
         </table>
       </div>
@@ -564,26 +502,45 @@
     </section>
   </main>
 
-  <!-- Purchase / Stock In Modal -->
+  <!-- Floating Broadcast Bar -->
+  <div id="broadcastBar" class="floating-bar hidden">
+    <span id="selectedCountText">បានជ្រើស 0 នាក់</span>
+    <button class="btn btn-primary btn-sm" onclick="openBroadcastModal()">📢 ផ្ញើសារ Follow-up</button>
+    <button class="btn btn-sm" style="background:transparent;color:#fff;border-color:#475569;" onclick="clearSelectedLeads()">✕</button>
+  </div>
+
+  <!-- Broadcast Modal -->
+  <div id="broadcastModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <h3>📢 ផ្ញើសារ Follow-up (Safe 24h)</h3>
+      <div class="form-group">
+        <label>ជ្រើស Script ស្រាប់ៗ (Quick Template)</label>
+        <select id="msgTemplate" onchange="applyTemplate(this.value)">
+          <option value="">-- ជ្រើសរើស Script គំរូ --</option>
+          <option value="close">🔥 បិទការលក់ (ក្នុង 24h)</option>
+          <option value="care3d">💚 ថែទាំក្រោយទិញ ៣ ថ្ងៃ</option>
+          <option value="upsell">🎁 ប្រូម៉ូសិនគ្រឿងបន្លាស់ (ភ្ញៀវចាស់)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>សារផ្ញើចេញ (ប្រើ <code>{{name}}</code> ដើម្បីជំនួសឈ្មោះភ្ញៀវស្វ័យប្រវត្តិ)</label>
+        <textarea id="broadcastMessage" placeholder="សួស្តីបង {{name}}! ..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-primary" id="sendBroadcastBtn" onclick="submitBroadcast()">🚀 ផ្ញើសារឥឡូវ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase Modal -->
   <div id="purchaseModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal">
       <h3>📦 ទិញទំនិញចូលស្តុក (Stock In)</h3>
-      <div class="form-group">
-        <label>ជ្រើសរើសទំនិញ (SKU)</label>
-        <select id="purSku"></select>
-      </div>
-      <div class="form-group">
-        <label>ចំនួនទិញចូល</label>
-        <input type="number" id="purQty" min="1" value="1" />
-      </div>
-      <div class="form-group">
-        <label>តម្លៃទិញសរុប ($) — នឹងកត់ចូល Expenses ស្វ័យប្រវត្តិ</label>
-        <input type="number" id="purCost" min="0" step="0.01" placeholder="ឧ. 250.00" />
-      </div>
-      <div class="form-group">
-        <label>ចំណាំ (Note)</label>
-        <input type="text" id="purNote" placeholder="ឧ. ទិញបន្ថែមពីអ្នកផ្គត់ផ្គង់" />
-      </div>
+      <div class="form-group"><label>ជ្រើសរើសទំនិញ (SKU)</label><select id="purSku"></select></div>
+      <div class="form-group"><label>ចំនួនទិញចូល</label><input type="number" id="purQty" min="1" value="1" /></div>
+      <div class="form-group"><label>តម្លៃទិញសរុប ($)</label><input type="number" id="purCost" min="0" step="0.01" placeholder="ឧ. 250.00" /></div>
+      <div class="form-group"><label>ចំណាំ (Note)</label><input type="text" id="purNote" placeholder="ឧ. ទិញបន្ថែមពីអ្នកផ្គត់ផ្គង់" /></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModals()">បោះបង់</button>
         <button class="btn btn-primary" id="savePurBtn" onclick="submitPurchase()">💾 រក្សាទុក</button>
@@ -595,18 +552,9 @@
   <div id="editStockModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal">
       <h3>✏️ កែប្រែស្តុក និងតម្លៃ</h3>
-      <div class="form-group">
-        <label>ទំនិញ (SKU)</label>
-        <input type="text" id="editSku" disabled />
-      </div>
-      <div class="form-group">
-        <label>ចំនួនស្តុកជាក់ស្តែង (stock_qty)</label>
-        <input type="number" id="editStockQty" min="0" />
-      </div>
-      <div class="form-group">
-        <label>តម្លៃលក់ ($) (selling_price)</label>
-        <input type="number" id="editSellPrice" min="0" step="0.01" />
-      </div>
+      <div class="form-group"><label>ទំនិញ (SKU)</label><input type="text" id="editSku" disabled /></div>
+      <div class="form-group"><label>ចំនួនស្តុកជាក់ស្តែង (stock_qty)</label><input type="number" id="editStockQty" min="0" /></div>
+      <div class="form-group"><label>តម្លៃលក់ ($) (selling_price)</label><input type="number" id="editSellPrice" min="0" step="0.01" /></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModals()">បោះបង់</button>
         <button class="btn btn-primary" id="saveEditBtn" onclick="submitEditStock()">💾 រក្សាទុក</button>
@@ -614,21 +562,22 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
     // =========================================================
     // ការកំណត់ API (n8n Self-hosted VPS របស់បង)
     // =========================================================
-    const API_GET_URL    = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
-    const API_ACTION_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
+    const API_GET_URL       = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
+    const API_ACTION_URL    = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
+    const API_BROADCAST_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-broadcast';
 
-    let USER_ROLE = 'ADMIN'; // ADMIN ឬ STAFF
+    let USER_ROLE = 'ADMIN';
     const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
+    const SELECTED_LEADS = new Set();
 
     const ERP_STATE = {
-      leads:    { date: '7d', status: 'ALL', staff: 'ALL', search: '', limit: 20 },
+      leads:    { date: '7d', status: 'ALL', followUp: 'ALL', staff: 'ALL', search: '', limit: 20 },
       orders:   { date: '7d', status: 'ALL', search: '', limit: 20 },
       products: { category: 'ALL', stock: 'ALL', search: '' },
       expenses: { month: CURRENT_MONTH, category: 'ALL', search: '', limit: 20 }
@@ -637,34 +586,49 @@
     let DB = { leads: [], orders: [], products: [], expenses: [] };
     let CHARTS = { revExp: null, leads: null, expenses: null };
 
-    // Toast Notification
+    const MSG_TEMPLATES = {
+      close: 'សួស្តីបង {{name}}! ឈុតប្រូម៉ូសិន Sound Card ដែលបងសួរមិញ នៅសល់តែ ២ ឈុតចុងក្រោយទេ ថ្ងៃនេះហ្រ្វីដឹកជញ្ជូនជូនបង ២៥ ខេត្តក្រុង។ តើបងចង់ឱ្យប្អូនរៀបចំផ្ញើជូននៅម្តុំណាដែរ?',
+      care3d: 'សួស្តីបង {{name}}! តើឈុត Sound Card ដែលបងបានទិញប្រើស្រួលអត់បង? បើមានបញ្ហាតភ្ជាប់ទូរស័ព្ទ ឬចង់សួររបៀបប្រើប្រាស់ ប្អូនរីករាយជួយជូនបងគ្រប់ពេល!',
+      upsell: 'សួស្តីបង {{name}}! អរគុណដែលធ្លាប់គាំទ្រ SmartIdeas! ឥឡូវហាងមាន OTG, ជើងទម្រ Mic និងកាសពិសេស បញ្ចុះតម្លៃ 15% សម្រាប់ភ្ញៀវចាស់។ បើបងចាប់អារម្មណ៍ ប្អូនផ្ញើរូបជូនមើលណា!'
+    };
+
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toastContainer');
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3400);
     }
 
-    // Role Switcher
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      renderReport();
+    }
+
     function switchRole(role) {
       USER_ROLE = role;
       document.getElementById('roleLabel').textContent = role === 'ADMIN'
-        ? 'ម្ចាស់ហាង (Admin) • ADMIN'
-        : 'បុគ្គលិក (Staff) • មើលបានតែប៉ុណ្ណោះ';
-      document.querySelectorAll('.admin-only').forEach(el => {
-        el.classList.toggle('hidden', role !== 'ADMIN');
-      });
+        ? 'ម្ចាស់ហាង (Admin) • ADMIN' : 'បុគ្គលិក (Staff) • មើលបានតែប៉ុណ្ណោះ';
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', role !== 'ADMIN'));
       document.getElementById('staffNotice').classList.toggle('hidden', role === 'ADMIN');
+      if (role !== 'ADMIN') clearSelectedLeads();
+      renderLeads();
       renderProducts();
-      showToast(role === 'ADMIN' ? 'ប្តូរទៅសិទ្ធិ ADMIN' : 'ប្តូរទៅសិទ្ធិ STAFF (Read-Only)', 'success');
+    }
+
+    function isWithin24Hours(dateStr) {
+      if (!dateStr) return false;
+      const d = new Date(String(dateStr).replace(' ', 'T'));
+      if (isNaN(d)) return false;
+      const diffHours = (Date.now() - d.getTime()) / (1000 * 60 * 60);
+      return diffHours >= 0 && diffHours <= 24;
     }
 
     async function loadAllData() {
       const btn = document.getElementById('refreshBtn');
-      if (btn) { btn.textContent = '⏳ កំពុងទាញ...'; btn.disabled = true; }
-
+      btn.textContent = '⏳ កំពុងទាញ...'; btn.disabled = true;
       try {
         const res = await fetch(API_GET_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -678,57 +642,104 @@
       } catch (err) {
         showToast('មិនអាចទាញទិន្នន័យបានទេ៖ ' + err.message, 'error');
       }
-
-      if (btn) { btn.textContent = '🔄 Refresh'; btn.disabled = false; }
+      btn.textContent = '🔄 Refresh'; btn.disabled = false;
       renderAll();
     }
 
     function renderAll() {
-      renderReport();
-      renderLeads();
-      renderOrders();
-      renderProducts();
-      renderExpenses();
+      renderReport(); renderLeads(); renderOrders(); renderProducts(); renderExpenses();
     }
 
-    // Tabs
     function switchTab(tabName) {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
-      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       ['report', 'leads', 'orders', 'products', 'expenses'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         if (t === tabName) {
           panel.classList.remove('hidden');
-          // Retrigger animation
-          panel.style.animation = 'none';
-          panel.offsetHeight;
-          panel.style.animation = null;
-        } else {
-          panel.classList.add('hidden');
-        }
+          panel.style.animation = 'none'; panel.offsetHeight; panel.style.animation = null;
+        } else { panel.classList.add('hidden'); }
       });
+      updateBroadcastBar();
     }
 
-    // Modals (Purchase & Edit Stock)
     function closeModals() {
-      document.getElementById('purchaseModal').classList.add('hidden');
-      document.getElementById('editStockModal').classList.add('hidden');
+      ['broadcastModal', 'purchaseModal', 'editStockModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
     }
 
+    // Broadcast Functions
+    function toggleSelectLead(id, checked) {
+      if (checked) SELECTED_LEADS.add(String(id)); else SELECTED_LEADS.delete(String(id));
+      updateBroadcastBar();
+      renderLeads();
+    }
+    function selectAll24h() {
+      getFilteredLeads().allFiltered.forEach(l => {
+        if (isWithin24Hours(l.last_chat_date)) SELECTED_LEADS.add(String(l.customer_id));
+      });
+      updateBroadcastBar(); renderLeads();
+    }
+    function clearSelectedLeads() {
+      SELECTED_LEADS.clear(); updateBroadcastBar(); renderLeads();
+    }
+    function updateBroadcastBar() {
+      const onLeadsTab = !document.getElementById('tab-leads').classList.contains('hidden');
+      const show = USER_ROLE === 'ADMIN' && onLeadsTab && SELECTED_LEADS.size > 0;
+      document.getElementById('broadcastBar').classList.toggle('hidden', !show);
+      document.getElementById('selectedCountText').textContent = `បានជ្រើស ${SELECTED_LEADS.size} នាក់`;
+    }
+    function openBroadcastModal() {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
+      document.getElementById('msgTemplate').value = '';
+      document.getElementById('broadcastModal').classList.remove('hidden');
+    }
+    function applyTemplate(key) {
+      if (MSG_TEMPLATES[key]) document.getElementById('broadcastMessage').value = MSG_TEMPLATES[key];
+    }
+    async function submitBroadcast() {
+      const message = document.getElementById('broadcastMessage').value.trim();
+      if (!message) return showToast('សូមវាយសារជាមុនសិន!', 'error');
+      const uniqueLeads = deduplicateLeads(DB.leads);
+      const recipients = uniqueLeads
+        .filter(l => SELECTED_LEADS.has(String(l.customer_id)))
+        .map(l => ({
+          customer_id: l.customer_id,
+          customer_name: l.customer_name || 'បង',
+          follow_up_count: Number(l.follow_up_count || 0)
+        }));
+      if (!recipients.length) return showToast('គ្មានភ្ញៀវដែលបានជ្រើសទេ!', 'error');
+
+      const btn = document.getElementById('sendBroadcastBtn');
+      btn.textContent = '⏳ កំពុងផ្ញើ...'; btn.disabled = true;
+      try {
+        const res = await fetch(API_BROADCAST_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_role: USER_ROLE, message, recipients })
+        });
+        const out = await res.json();
+        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        closeModals();
+        clearSelectedLeads();
+        showToast(`✅ បានបញ្ជូនសារទៅ ${recipients.length} នាក់ជោគជ័យ!`);
+        await loadAllData();
+      } catch (err) {
+        showToast('ផ្ញើសារមិនបាន៖ ' + err.message, 'error');
+      } finally {
+        btn.textContent = '🚀 ផ្ញើសារឥឡូវ'; btn.disabled = false;
+      }
+    }
+
+    // Stock Purchase / Edit
     function openPurchaseModal() {
       if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
-      const sel = document.getElementById('purSku');
-      sel.innerHTML = (DB.products || [])
+      document.getElementById('purSku').innerHTML = (DB.products || [])
         .filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL'))
-        .map(p => `<option value="${p.product_sku}">${p.product_sku} — ${p.product_name || ''} (សល់ ${p.stock_qty || 0})</option>`)
-        .join('');
+        .map(p => `<option value="${p.product_sku}">${p.product_sku} — ${p.product_name || ''} (សល់ ${p.stock_qty || 0})</option>`).join('');
       document.getElementById('purQty').value = 1;
       document.getElementById('purCost').value = '';
       document.getElementById('purNote').value = '';
       document.getElementById('purchaseModal').classList.remove('hidden');
     }
-
     async function submitPurchase() {
       const sku = document.getElementById('purSku').value;
       const qty = Number(document.getElementById('purQty').value || 0);
@@ -736,37 +747,24 @@
       const note = document.getElementById('purNote').value.trim();
       const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku));
       if (!sku || qty <= 0) return showToast('សូមជ្រើស SKU និងចំនួន > 0', 'error');
-
-      const newStock = Number(prod?.stock_qty || 0) + qty;
       const btn = document.getElementById('savePurBtn');
       btn.textContent = '⏳ កំពុងរក្សាទុក...'; btn.disabled = true;
-
       try {
         const res = await fetch(API_ACTION_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            user_role: USER_ROLE,
-            action: 'purchase',
-            product_sku: sku,
-            qty,
-            new_stock: newStock,
-            total_cost: cost,
+            user_role: USER_ROLE, action: 'purchase', product_sku: sku,
+            qty, new_stock: Number(prod?.stock_qty || 0) + qty, total_cost: cost,
             note: note || `ទិញចូល ${sku} x${qty}`
           })
         });
         const out = await res.json();
         if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
-        closeModals();
-        showToast('✅ បញ្ចូលស្តុក និងកត់ចំណាយជោគជ័យ!');
-        await loadAllData();
-      } catch (err) {
-        showToast('រក្សាទុកមិនបាន៖ ' + err.message, 'error');
-      } finally {
-        btn.textContent = '💾 រក្សាទុក'; btn.disabled = false;
-      }
+        closeModals(); showToast('✅ បញ្ចូលស្តុក និងកត់ចំណាយជោគជ័យ!'); await loadAllData();
+      } catch (err) { showToast('រក្សាទុកមិនបាន៖ ' + err.message, 'error'); }
+      finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; }
     }
-
     function openEditStockModal(sku) {
       if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
       const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku));
@@ -776,59 +774,40 @@
       document.getElementById('editSellPrice').value = Number(prod.selling_price || 0);
       document.getElementById('editStockModal').classList.remove('hidden');
     }
-
     async function submitEditStock() {
       const sku = document.getElementById('editSku').value;
       const newStock = Number(document.getElementById('editStockQty').value || 0);
       const sellPrice = Number(document.getElementById('editSellPrice').value || 0);
       const btn = document.getElementById('saveEditBtn');
       btn.textContent = '⏳ កំពុងរក្សាទុក...'; btn.disabled = true;
-
       try {
         const res = await fetch(API_ACTION_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_role: USER_ROLE,
-            action: 'edit_stock',
-            product_sku: sku,
-            new_stock: newStock,
-            selling_price: sellPrice
-          })
+          body: JSON.stringify({ user_role: USER_ROLE, action: 'edit_stock', product_sku: sku, new_stock: newStock, selling_price: sellPrice })
         });
         const out = await res.json();
         if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
-        closeModals();
-        showToast('✅ កែប្រែស្តុកជោគជ័យ!');
-        await loadAllData();
-      } catch (err) {
-        showToast('កែប្រែមិនបាន៖ ' + err.message, 'error');
-      } finally {
-        btn.textContent = '💾 រក្សាទុក'; btn.disabled = false;
-      }
+        closeModals(); showToast('✅ កែប្រែស្តុកជោគជ័យ!'); await loadAllData();
+      } catch (err) { showToast('កែប្រែមិនបាន៖ ' + err.message, 'error'); }
+      finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; }
     }
 
-    // Date Helper
+    // Helpers
     function matchDateFilter(dateStr, filterType) {
       if (!dateStr || filterType === 'ALL') return true;
       const d = new Date(String(dateStr).replace(' ', 'T'));
       if (isNaN(d)) return true;
-
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const itemStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const diffDays = Math.floor((todayStart - itemStart) / (1000 * 60 * 60 * 24));
-
       if (filterType === 'today') return diffDays === 0;
       if (filterType === 'yesterday') return diffDays === 1;
       if (filterType === '7d') return diffDays >= 0 && diffDays <= 7;
-      if (filterType === 'month') {
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      }
+      if (filterType === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
       return true;
     }
-
-    // Deduplicate Leads
     function deduplicateLeads(rawLeads) {
       const map = new Map();
       (rawLeads || []).forEach(item => {
@@ -839,14 +818,20 @@
         const prevTime = prev ? (new Date(String(prev.last_chat_date || '').replace(' ', 'T')).getTime() || 0) : -1;
         if (!prev || currTime >= prevTime) map.set(id, item);
       });
-      return Array.from(map.values()).sort((a, b) => {
-        const ta = new Date(String(a.last_chat_date || '').replace(' ', 'T')).getTime() || 0;
-        const tb = new Date(String(b.last_chat_date || '').replace(' ', 'T')).getTime() || 0;
-        return tb - ta;
-      });
+      return Array.from(map.values()).sort((a, b) =>
+        (new Date(String(b.last_chat_date || '').replace(' ', 'T')).getTime() || 0) -
+        (new Date(String(a.last_chat_date || '').replace(' ', 'T')).getTime() || 0)
+      );
+    }
+    function statusBadge(status) {
+      const st = String(status || '').toUpperCase();
+      if (['PURCHASED','PAID','SHIPPED'].includes(st)) return `<span class="badge badge-green">${st}</span>`;
+      if (['HOT_LEAD','FOLLOW_UP','PENDING'].includes(st)) return `<span class="badge badge-amber">${st}</span>`;
+      if (['LOST','CANCELLED'].includes(st)) return `<span class="badge badge-red">${st}</span>`;
+      return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
     }
 
-    // 1. Report & Charts
+    // 1. Report + Pipeline + Team + Upcoming Follow-ups
     function renderReport() {
       const uniqueLeads = deduplicateLeads(DB.leads);
       const totalLeads = uniqueLeads.length;
@@ -863,21 +848,58 @@
         <div class="kpi-card"><div class="kpi-label">ទំនិញជិតអស់/អស់ស្តុក</div><div class="kpi-value" style="color:var(--amber)">${lowStockItems.length}</div></div>
       `;
 
+      // Funnel Pipeline
+      const cntNew = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'NEW_INQUIRY').length;
+      const cntFol = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'FOLLOW_UP').length;
+      const cntHot = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'HOT_LEAD').length;
+      const cntWon = Math.max(uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'PURCHASED').length, (DB.orders || []).length);
+      document.getElementById('pipelineFunnel').innerHTML = [
+        { label: 'Leads សរុប', count: totalLeads, w: '100%', bg: 'linear-gradient(90deg,#2563eb,#3b82f6)' },
+        { label: 'NEW_INQUIRY', count: cntNew, w: '86%', bg: 'linear-gradient(90deg,#7c3aed,#8b5cf6)' },
+        { label: 'FOLLOW_UP', count: cntFol, w: '72%', bg: 'linear-gradient(90deg,#059669,#10b981)' },
+        { label: 'HOT_LEAD', count: cntHot, w: '58%', bg: 'linear-gradient(90deg,#d97706,#f59e0b)' },
+        { label: 'Won / Orders', count: cntWon, w: '44%', bg: 'linear-gradient(90deg,#dc2626,#ef4444)' }
+      ].map(s => `<div class="funnel-step" style="width:${s.w};background:${s.bg};"><span>${s.label}</span><span>${s.count}</span></div>`).join('');
+
+      // Upcoming Follow-ups (24h)
+      const upList = uniqueLeads.filter(l => isWithin24Hours(l.last_chat_date) && !['PURCHASED','LOST'].includes(String(l.lead_status || '').toUpperCase())).slice(0, 6);
+      document.getElementById('upcomingFollowups').innerHTML = upList.length
+        ? upList.map(l => `
+          <div class="followup-item">
+            <div>
+              <div class="followup-name">${l.customer_name || 'ភ្ញៀវ'}</div>
+              <div class="followup-sub">🕒 ${l.last_chat_date}</div>
+            </div>
+            ${statusBadge(l.lead_status)}
+          </div>
+        `).join('')
+        : `<div style="text-align:center;color:var(--muted);padding:24px;">គ្មានភ្ញៀវក្នុង 24h ត្រូវតាមដានបន្ទាន់ទេ!</div>`;
+
+      // Team Performance
+      const botCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'BOT').length;
+      const humCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'HUMAN').length;
+      const maxTeam = Math.max(botCnt, humCnt, 1);
+      document.getElementById('teamPerformance').innerHTML = `
+        <div class="team-row">
+          <div class="team-meta"><span>🤖 AI Bot</span><span>${botCnt} ភ្ញៀវ</span></div>
+          <div class="team-track"><div class="team-fill" style="width:${(botCnt/maxTeam)*100}%;background:#2563eb;"></div></div>
+        </div>
+        <div class="team-row">
+          <div class="team-meta"><span>👤 បុគ្គលិក Page</span><span>${humCnt} ភ្ញៀវ</span></div>
+          <div class="team-track"><div class="team-fill" style="width:${(humCnt/maxTeam)*100}%;background:#059669;"></div></div>
+        </div>
+      `;
+
+      // Low Stock Table
       document.getElementById('lowStockBody').innerHTML = lowStockItems.length
         ? lowStockItems.map(p => {
           const qty = Number(p.stock_qty || 0);
-          return `
-            <tr>
-              <td><strong>${p.product_sku || ''}</strong></td>
-              <td>${p.product_name || ''}</td>
-              <td>$${Number(p.selling_price || 0).toFixed(2)}</td>
-              <td>${qty === 0 ? '<span class="badge badge-red">អស់ស្តុក (0)</span>' : `<span class="badge badge-amber">ជិតអស់ (${qty})</span>`}</td>
-            </tr>
-          `;
+          return `<tr><td><strong>${p.product_sku}</strong></td><td>${p.product_name || ''}</td><td>${qty === 0 ? '<span class="badge badge-red">0</span>' : `<span class="badge badge-amber">${qty}</span>`}</td></tr>`;
         }).join('')
-        : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">ស្តុកទំនិញគ្រប់គ្រាន់ល្អទាំងអស់!</td></tr>`;
+        : `<tr><td colspan="3" style="text-align:center;color:var(--muted)">ស្តុកគ្រប់គ្រាន់ល្អទាំងអស់!</td></tr>`;
 
       if (typeof Chart === 'undefined') return;
+      const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569';
 
       const monthMap = {};
       (DB.orders || []).forEach(o => {
@@ -901,7 +923,11 @@
             { label: 'ចំណាយ ($)', data: months.length ? months.map(m => monthMap[m].exp) : [0], backgroundColor: '#dc2626', borderRadius: 6 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { color: tickColor } } },
+          scales: { x: { ticks: { color: tickColor } }, y: { ticks: { color: tickColor } } }
+        }
       });
 
       const leadStatusMap = {};
@@ -912,11 +938,8 @@
       if (CHARTS.leads) CHARTS.leads.destroy();
       CHARTS.leads = new Chart(document.getElementById('leadsChart'), {
         type: 'doughnut',
-        data: {
-          labels: Object.keys(leadStatusMap),
-          datasets: [{ data: Object.values(leadStatusMap), backgroundColor: ['#2563eb', '#d97706', '#059669', '#dc2626', '#64748b'] }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        data: { labels: Object.keys(leadStatusMap), datasets: [{ data: Object.values(leadStatusMap), backgroundColor: ['#2563eb','#d97706','#059669','#dc2626','#7c3aed'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } }
       });
 
       const expCatMap = {};
@@ -927,11 +950,8 @@
       if (CHARTS.expenses) CHARTS.expenses.destroy();
       CHARTS.expenses = new Chart(document.getElementById('expensesChart'), {
         type: 'doughnut',
-        data: {
-          labels: Object.keys(expCatMap),
-          datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626', '#f59e0b', '#3b82f6', '#8b5cf6', '#10b981'] }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        data: { labels: Object.keys(expCatMap), datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626','#f59e0b','#3b82f6','#8b5cf6','#10b981'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } }
       });
     }
 
@@ -943,101 +963,96 @@
         if (!matchDateFilter(l.last_chat_date, s.date)) return false;
         if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false;
         if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false;
+        const fc = Number(l.follow_up_count || 0);
+        if (s.followUp === '0' && fc !== 0) return false;
+        if (s.followUp === '1' && fc !== 1) return false;
+        if (s.followUp === '2' && fc !== 2) return false;
+        if (s.followUp === '3+' && fc < 3) return false;
         if (q && !`${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase().includes(q)) return false;
         return true;
       });
       return { allFiltered, total: allFiltered.length, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
     }
-
-    function statusBadge(status) {
-      const st = String(status || '').toUpperCase();
-      if (st === 'PURCHASED' || st === 'PAID' || st === 'SHIPPED') return `<span class="badge badge-green">${st}</span>`;
-      if (st === 'HOT_LEAD' || st === 'FOLLOW_UP' || st === 'PENDING') return `<span class="badge badge-amber">${st}</span>`;
-      if (st === 'LOST' || st === 'CANCELLED') return `<span class="badge badge-red">${st}</span>`;
-      return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
-    }
-
     function renderLeads() {
       const res = getFilteredLeads();
+      const isAdmin = USER_ROLE === 'ADMIN';
       document.getElementById('leadsCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ភ្ញៀវ`;
-      const grid = document.getElementById('leadsGrid');
-      grid.innerHTML = res.items.length
-        ? res.items.map(l => `
-          <div class="lead-card">
-            <div class="lead-top">
-              <div>
-                <div class="lead-name">${l.customer_name || 'ភ្ញៀវ'}</div>
-                <div class="lead-id">${l.customer_id}</div>
+      document.getElementById('leadsGrid').innerHTML = res.items.length
+        ? res.items.map(l => {
+          const in24 = isWithin24Hours(l.last_chat_date);
+          const fc = Number(l.follow_up_count || 0);
+          const isSel = SELECTED_LEADS.has(String(l.customer_id));
+          let fcBadge = '';
+          if (fc === 1) fcBadge = `<span class="badge badge-blue">📨 ផ្ញើរួច #1</span>`;
+          else if (fc === 2) fcBadge = `<span class="badge badge-amber">📨 ផ្ញើរួច #2</span>`;
+          else if (fc >= 3) fcBadge = `<span class="badge badge-red">⚠️ ផ្ញើ #${fc}</span>`;
+          const cb = isAdmin
+            ? `<input type="checkbox" class="lead-checkbox" ${in24 ? '' : 'disabled title="លើស 24 ម៉ោង"'} ${isSel ? 'checked' : ''} onchange="toggleSelectLead('${l.customer_id}', this.checked)" />`
+            : '';
+          return `
+            <div class="lead-card ${isSel ? 'selected' : ''}">
+              <div class="lead-top">
+                <div class="lead-select-wrap">
+                  ${cb}
+                  <div>
+                    <div class="lead-name">${l.customer_name || 'ភ្ញៀវ'}</div>
+                    <div class="lead-id">${l.customer_id}</div>
+                  </div>
+                </div>
+                ${statusBadge(l.lead_status)}
               </div>
-              ${statusBadge(l.lead_status)}
+              <div class="lead-badges">
+                ${in24 ? '<span class="badge badge-green">🟢 ក្នុង 24h</span>' : '<span class="badge badge-gray">⚪ លើស 24h</span>'}
+                ${fcBadge}
+              </div>
+              <div class="lead-note">${l.last_note || '—'}</div>
+              <div class="lead-time">🕒 ${l.last_chat_date || '—'} ${l.last_follow_up_date ? `• ផ្ញើចុងក្រោយ: ${l.last_follow_up_date}` : ''}</div>
+              <div class="lead-actions">
+                <button class="btn btn-success" onclick="updateLeadStatus('${l.customer_id}', 'PURCHASED')">✅ Sold</button>
+                <button class="btn btn-warning" onclick="updateLeadStatus('${l.customer_id}', 'FOLLOW_UP')">📞 Follow Up</button>
+                <button class="btn btn-danger-soft" onclick="updateLeadStatus('${l.customer_id}', 'LOST')">✕ មិនទិញ</button>
+              </div>
             </div>
-            <div class="lead-note">${l.last_note || '—'}</div>
-            <div class="lead-time">🕒 ${l.last_chat_date || '—'}</div>
-            <div class="lead-actions">
-              <button class="btn btn-success" onclick="updateLeadStatus('${l.customer_id}', 'PURCHASED')">✅ Sold</button>
-              <button class="btn btn-warning" onclick="updateLeadStatus('${l.customer_id}', 'FOLLOW_UP')">📞 Follow Up</button>
-              <button class="btn btn-danger-soft" onclick="updateLeadStatus('${l.customer_id}', 'LOST')">✕ មិនទិញ</button>
-            </div>
-          </div>
-        `).join('')
+          `;
+        }).join('')
         : `<div class="empty-state" style="grid-column:1/-1;">គ្មានទិន្នន័យភ្ញៀវត្រូវនឹង Filter ទេ</div>`;
       document.getElementById('leadsLoadMore').innerHTML = res.hasMore
-        ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">បង្ហាញបន្ថែម (+20)</button>`
-        : '';
+        ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">បង្ហាញបន្ថែម (+20)</button>` : '';
     }
-
     function updateLeadStatus(id, newStatus) {
       DB.leads.forEach(l => { if (String(l.customer_id) === String(id)) l.lead_status = newStatus; });
-      renderLeads(); renderReport();
-      showToast(`បានប្តូរស្ថានភាពទៅ ${newStatus}`);
+      renderLeads(); renderReport(); showToast(`បានប្តូរស្ថានភាពទៅ ${newStatus}`);
     }
 
     // 3. Orders
     function getFilteredOrders() {
-      const s = ERP_STATE.orders;
-      const q = s.search.toLowerCase().trim();
+      const s = ERP_STATE.orders; const q = s.search.toLowerCase().trim();
       const allFiltered = (DB.orders || []).filter(o => {
         if (!matchDateFilter(o.order_date, s.date)) return false;
         if (s.status !== 'ALL' && String(o.status || '').toUpperCase() !== s.status) return false;
         if (q && !`${o.order_id || ''} ${o.customer_name || ''} ${o.phone || ''} ${o.product_sku || ''}`.toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')));
-      const totalRevenue = allFiltered.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
-      return { allFiltered, total: allFiltered.length, totalRevenue, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
+      return { allFiltered, total: allFiltered.length, totalRevenue: allFiltered.reduce((sum, o) => sum + Number(o.total_amount || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
     }
-
     function renderOrders() {
       const res = getFilteredOrders();
       document.getElementById('ordersKpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ចំនួនការកុម្ម៉ង់</div><div class="kpi-value">${res.total}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ទឹកប្រាក់លក់សរុប</div><div class="kpi-value" style="color:var(--green)">$${res.totalRevenue.toFixed(2)}</div></div>
-      `;
+        <div class="kpi-card"><div class="kpi-label">ទឹកប្រាក់លក់សរុប</div><div class="kpi-value" style="color:var(--green)">$${res.totalRevenue.toFixed(2)}</div></div>`;
       document.getElementById('ordersCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ការកុម្ម៉ង់`;
       document.getElementById('ordersBody').innerHTML = res.items.length
-        ? res.items.map(o => `
-          <tr>
-            <td><strong>${o.order_id || ''}</strong></td>
-            <td>${o.order_date || ''}</td>
-            <td>${o.customer_name || ''}<br><small style="color:var(--muted)">${o.phone || ''}</small></td>
-            <td>${o.product_sku || ''}</td>
-            <td>${o.quantity || 0}</td>
-            <td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td>
-            <td>${statusBadge(o.status)}</td>
-          </tr>
-        `).join('')
+        ? res.items.map(o => `<tr><td><strong>${o.order_id || ''}</strong></td><td>${o.order_date || ''}</td><td>${o.customer_name || ''}<br><small style="color:var(--muted)">${o.phone || ''}</small></td><td>${o.product_sku || ''}</td><td>${o.quantity || 0}</td><td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td><td>${statusBadge(o.status)}</td></tr>`).join('')
         : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">គ្មានការកុម្ម៉ង់ត្រូវនឹង Filter ទេ</td></tr>`;
       document.getElementById('ordersLoadMore').innerHTML = res.hasMore
-        ? `<button class="btn btn-primary" onclick="ERP_STATE.orders.limit += 20; renderOrders();">បង្ហាញបន្ថែម (+20)</button>`
-        : '';
+        ? `<button class="btn btn-primary" onclick="ERP_STATE.orders.limit += 20; renderOrders();">បង្ហាញបន្ថែម (+20)</button>` : '';
     }
 
-    // 4. Products (Load ទាំងអស់ + Admin Edit)
+    // 4. Products
     function getFilteredProducts() {
-      const s = ERP_STATE.products;
-      const q = s.search.toLowerCase().trim();
+      const s = ERP_STATE.products; const q = s.search.toLowerCase().trim();
       return (DB.products || []).filter(p => {
-        const qty = Number(p.stock_qty || 0);
-        const isHidden = String(p.status || '').toLowerCase() === 'hidden';
+        const qty = Number(p.stock_qty || 0); const isHidden = String(p.status || '').toLowerCase() === 'hidden';
         if (s.category !== 'ALL' && p.category !== s.category) return false;
         if (s.stock === 'OK' && (qty < 5 || isHidden)) return false;
         if (s.stock === 'LOW' && (qty <= 0 || qty >= 5 || isHidden)) return false;
@@ -1047,10 +1062,8 @@
         return true;
       });
     }
-
     function renderProducts() {
-      const items = getFilteredProducts();
-      const isAdmin = USER_ROLE === 'ADMIN';
+      const items = getFilteredProducts(); const isAdmin = USER_ROLE === 'ADMIN';
       document.getElementById('productsCountText').textContent = `បង្ហាញ ${items.length} មុខទំនិញ (Load ទាំងអស់)`;
       document.getElementById('productsBody').innerHTML = items.length
         ? items.map(p => {
@@ -1058,29 +1071,14 @@
           let stockTag = `<span class="badge badge-green">${qty}</span>`;
           if (qty === 0) stockTag = `<span class="badge badge-red">អស់ស្តុក (0)</span>`;
           else if (qty < 5) stockTag = `<span class="badge badge-amber">ជិតអស់ (${qty})</span>`;
-          const actionCell = isAdmin
-            ? `<td><button class="btn btn-sm" onclick="openEditStockModal('${p.product_sku}')">✏️ កែ</button></td>`
-            : '';
-          return `
-            <tr>
-              <td><strong>${p.product_sku || ''}</strong></td>
-              <td>${p.product_name || ''}</td>
-              <td>${p.category || ''}</td>
-              <td>$${Number(p.cost_price || 0).toFixed(2)}</td>
-              <td><strong>$${Number(p.selling_price || 0).toFixed(2)}</strong></td>
-              <td>${stockTag}</td>
-              <td>${p.status || ''}</td>
-              ${actionCell}
-            </tr>
-          `;
+          return `<tr><td><strong>${p.product_sku || ''}</strong></td><td>${p.product_name || ''}</td><td>${p.category || ''}</td><td>$${Number(p.cost_price || 0).toFixed(2)}</td><td><strong>$${Number(p.selling_price || 0).toFixed(2)}</strong></td><td>${stockTag}</td><td>${p.status || ''}</td>${isAdmin ? `<td><button class="btn btn-sm" onclick="openEditStockModal('${p.product_sku}')">✏️ កែ</button></td>` : ''}</tr>`;
         }).join('')
         : `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center;color:var(--muted)">គ្មានទំនិញត្រូវនឹង Filter ទេ</td></tr>`;
     }
 
-    // 5. Expenses (with Pagination +20)
+    // 5. Expenses
     function getFilteredExpenses() {
-      const s = ERP_STATE.expenses;
-      const q = s.search.toLowerCase().trim();
+      const s = ERP_STATE.expenses; const q = s.search.toLowerCase().trim();
       const allFiltered = (DB.expenses || []).filter(e => {
         const dt = String(e.expense_date || '');
         if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false;
@@ -1088,39 +1086,28 @@
         if (q && !`${e.description || ''} ${e.category || ''}`.toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => new Date(String(b.expense_date || '').replace(' ', 'T')) - new Date(String(a.expense_date || '').replace(' ', 'T')));
-      const totalExpense = allFiltered.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      return { allFiltered, total: allFiltered.length, totalExpense, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
+      return { allFiltered, total: allFiltered.length, totalExpense: allFiltered.reduce((sum, e) => sum + Number(e.amount || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
     }
-
     function renderExpenses() {
       const res = getFilteredExpenses();
       document.getElementById('expensesKpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (${ERP_STATE.expenses.month})</div><div class="kpi-value" style="color:var(--red)">$${res.totalExpense.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ចំនួនប្រតិបត្តិការ</div><div class="kpi-value">${res.total}</div></div>
-      `;
+        <div class="kpi-card"><div class="kpi-label">ចំនួនប្រតិបត្តិការ</div><div class="kpi-value">${res.total}</div></div>`;
       document.getElementById('expensesCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ប្រតិបត្តិការចំណាយ`;
       document.getElementById('expensesBody').innerHTML = res.items.length
-        ? res.items.map(e => `
-          <tr>
-            <td>${e.expense_date || ''}</td>
-            <td><span class="badge badge-gray">${e.category || ''}</span></td>
-            <td>${e.description || ''}</td>
-            <td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td>
-          </tr>
-        `).join('')
+        ? res.items.map(e => `<tr><td>${e.expense_date || ''}</td><td><span class="badge badge-gray">${e.category || ''}</span></td><td>${e.description || ''}</td><td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td></tr>`).join('')
         : `<tr><td colspan="4" style="text-align:center;color:var(--muted)">គ្មានការចំណាយត្រូវនឹង Filter ទេ</td></tr>`;
       document.getElementById('expensesLoadMore').innerHTML = res.hasMore
-        ? `<button class="btn btn-primary" onclick="ERP_STATE.expenses.limit += 20; renderExpenses();">បង្ហាញបន្ថែម (+20)</button>`
-        : '';
+        ? `<button class="btn btn-primary" onclick="ERP_STATE.expenses.limit += 20; renderExpenses();">បង្ហាញបន្ថែម (+20)</button>` : '';
     }
 
-    // Reset Filter
     function resetFilter(tab) {
       if (tab === 'leads') {
-        ERP_STATE.leads = { date: '7d', status: 'ALL', staff: 'ALL', search: '', limit: 20 };
-        document.getElementById('leadSearch').value = '';
+        ERP_STATE.leads = { date: '7d', status: 'ALL', followUp: 'ALL', staff: 'ALL', search: '', limit: 20 };
+        ['leadSearch'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('leadDate').value = '7d';
         document.getElementById('leadStatus').value = 'ALL';
+        document.getElementById('leadFollowUp').value = 'ALL';
         document.getElementById('leadStaff').value = 'ALL';
         renderLeads();
       } else if (tab === 'orders') {
@@ -1144,14 +1131,10 @@
       }
     }
 
-    // Export CSV
     function exportToCSV(rows, filename) {
       if (!rows || !rows.length) return showToast('គ្មានទិន្នន័យសម្រាប់ទាញយកទេ!', 'error');
       const headers = Object.keys(rows[0]);
-      const csvRows = [
-        headers.join(','),
-        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
-      ];
+      const csvRows = [headers.join(','), ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))];
       const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
@@ -1159,7 +1142,6 @@
       link.click();
     }
 
-    // Init
     document.getElementById('expMonth').value = CURRENT_MONTH;
     loadAllData();
   </script>
