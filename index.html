@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --primary: #2563eb;
@@ -269,7 +270,7 @@
 
     /* Standard Receipt Styles */
     .rcpt {
-      background: #fff;
+      background: #ffffff;
       color: #0f172a;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -829,7 +830,7 @@
         <button class="btn btn-sm" onclick="closeModals()">បិទ</button>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-sm" onclick="printInvoice()">🖨️ Print</button>
-          <button class="btn btn-sm btn-primary" onclick="copyInvoiceImage()">🖼️ Copy រូប</button>
+          <button class="btn btn-sm btn-primary" id="copyImgBtn" onclick="copyInvoiceImage()">🖼️ Copy រូប</button>
         </div>
       </div>
     </div>
@@ -1700,59 +1701,28 @@
       const receiptEl = box ? box.querySelector('.rcpt') : null;
       if (!receiptEl) return copyInvoiceText();
 
-      const orderNo = (LAST_INVOICE_TEXT.match(/ORD-[\d-]+/) || ['Receipt'])[0];
-      const custLine = (LAST_INVOICE_TEXT.match(/អតិថិជន\s*:\s*(.+)/) || ['', ''])[1].trim();
-      const totalLine = (LAST_INVOICE_TEXT.match(/សរុបត្រូវបង់\s*:\s*(\$[\d.]+)/) || ['', ''])[1].trim();
-      const payLine = (LAST_INVOICE_TEXT.match(/ទូទាត់តាម\s*:\s*(\w+)/) || ['', 'COD'])[1].trim();
-
-      const esc = (s = '') => String(s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-      const svg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="440" viewBox="0 0 520 440">
-  <rect width="520" height="440" rx="20" fill="#ffffff"/>
-  <rect x="16" y="16" width="488" height="408" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="260" y="62" text-anchor="middle" font-family="Kantumruy Pro, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a">SMARTIDEAS CAMBODIA</text>
-  <text x="260" y="88" text-anchor="middle" font-family="Kantumruy Pro, Arial, sans-serif" font-size="13" fill="#64748b">OFFICIAL RECEIPT / វិក្កយបត្រ</text>
-  <line x1="36" y1="108" x2="484" y2="108" stroke="#94a3b8" stroke-dasharray="6,6"/>
-  <text x="36" y="142" font-family="Kantumruy Pro, Arial, sans-serif" font-size="15" fill="#475569">No:</text>
-  <text x="484" y="142" text-anchor="end" font-family="Kantumruy Pro, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">${esc(orderNo)}</text>
-  <text x="36" y="174" font-family="Kantumruy Pro, Arial, sans-serif" font-size="15" fill="#475569">Customer:</text>
-  <text x="484" y="174" text-anchor="end" font-family="Kantumruy Pro, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">${esc(custLine)}</text>
-  <text x="36" y="206" font-family="Kantumruy Pro, Arial, sans-serif" font-size="15" fill="#475569">Payment:</text>
-  <text x="484" y="206" text-anchor="end" font-family="Kantumruy Pro, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">${esc(payLine)}</text>
-  <rect x="36" y="236" width="448" height="62" rx="12" fill="#0f172a"/>
-  <text x="56" y="274" font-family="Kantumruy Pro, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">TOTAL</text>
-  <text x="464" y="274" text-anchor="end" font-family="Kantumruy Pro, Arial, sans-serif" font-size="22" font-weight="700" fill="#34d399">${esc(totalLine)}</text>
-  <text x="260" y="346" text-anchor="middle" font-family="Kantumruy Pro, Arial, sans-serif" font-size="14" fill="#475569">សូមរក្សាវិក្កយបត្រនេះសម្រាប់ផ្ទៀងផ្ទាត់ការដឹកជញ្ជូន</text>
-  <text x="260" y="382" text-anchor="middle" font-family="Kantumruy Pro, Arial, sans-serif" font-size="16" font-weight="700" fill="#059669">សូមអរគុណដែលបានគាំទ្រ SmartIdeas!</text>
-</svg>`;
+      const btn = document.getElementById('copyImgBtn');
+      const prevText = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = '⏳...'; btn.disabled = true; }
 
       try {
-        if (navigator.clipboard && window.ClipboardItem) {
-          const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-          const url = URL.createObjectURL(svgBlob);
-          const img = new Image();
-          await new Promise((resolve, reject) => {
-            img.onload = resolve;
-            img.onerror = reject;
-            img.src = url;
+        if (typeof html2canvas === 'function' && navigator.clipboard && window.ClipboardItem) {
+          const canvas = await html2canvas(receiptEl, {
+            scale: 3,
+            backgroundColor: '#ffffff',
+            useCORS: true
           });
-          const canvas = document.createElement('canvas');
-          canvas.width = 520;
-          canvas.height = 440;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          URL.revokeObjectURL(url);
-
           const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-          showToast('🖼️ បាន Copy រូបភាពវិក្កយបត្រ! អាច Paste (Ctrl+V) ចូលឆាតភ្ញៀវបាន។');
-          return;
+          if (pngBlob) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+            showToast('🖼️ បាន Copy រូបភាពវិក្កយបត្រពេញលេញ! អាច Paste (Ctrl+V) បាន។');
+            return;
+          }
         }
       } catch (err) {
         // Fallback to text copy when browser blocks image clipboard
+      } finally {
+        if (btn) { btn.textContent = prevText || '🖼️ Copy រូប'; btn.disabled = false; }
       }
       copyInvoiceText();
     }
