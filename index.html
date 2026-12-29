@@ -103,7 +103,7 @@
     .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
     .btn-warning { background: #fef3c7; color: #92400e; border-color: #fde68a; }
     .btn-danger-soft { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
 
     .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
     .tabs {
@@ -219,8 +219,8 @@
     .badge-gray { background: #e2e8f0; color: #334155; }
 
     .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { background: var(--soft); font-weight: 700; color: var(--text); }
     tbody tr:hover { background: var(--soft); }
     tr:last-child td { border-bottom: none; }
@@ -403,10 +403,12 @@
         </select>
         <select id="orderStatus" onchange="ERP_STATE.orders.status = this.value; ERP_STATE.orders.limit = 20; renderOrders();">
           <option value="ALL">ស្ថានភាព ទាំងអស់</option>
-          <option value="PENDING">Pending</option>
-          <option value="PAID">Paid</option>
-          <option value="SHIPPED">Shipped</option>
-          <option value="CANCELLED">Cancelled</option>
+          <option value="PENDING">PENDING</option>
+          <option value="COD_PENDING">COD_PENDING</option>
+          <option value="PARTIAL">PARTIAL (បង់ខ្វះ)</option>
+          <option value="PAID">PAID (បង់គ្រប់)</option>
+          <option value="SHIPPED">SHIPPED</option>
+          <option value="CANCELLED">CANCELLED</option>
         </select>
         <button class="btn" onclick="resetFilter('orders')">↺ Reset</button>
         <button class="btn" onclick="exportToCSV(getFilteredOrders().allFiltered, 'SmartIdeas_Orders')">📥 Excel</button>
@@ -415,7 +417,17 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Order ID</th><th>កាលបរិច្ឆេទ</th><th>អតិថិជន</th><th>ទំនិញ (SKU)</th><th>ចំនួន</th><th>សរុប ($)</th><th>ស្ថានភាព</th></tr>
+            <tr>
+              <th>Order ID</th>
+              <th>កាលបរិច្ឆេទ</th>
+              <th>អតិថិជន</th>
+              <th>ទំនិញ (SKU)</th>
+              <th>ចំនួន</th>
+              <th>សរុប ($)</th>
+              <th>បានបង់ ($)</th>
+              <th>ស្ថានភាព</th>
+              <th>សកម្មភាព</th>
+            </tr>
           </thead>
           <tbody id="ordersBody"></tbody>
         </table>
@@ -682,6 +694,37 @@
     </div>
   </div>
 
+  <!-- Confirm COD Payment Modal -->
+  <div id="paymentModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+    <div class="modal" style="max-width:420px;">
+      <h3>💰 កត់ត្រាការទទួលលុយ (Payment)</h3>
+      <input type="hidden" id="payOrderId" />
+      <input type="hidden" id="payCustomerId" />
+      <input type="hidden" id="payTotalAmount" />
+      <div class="form-group">
+        <label>លេខវិក្កយបត្រ</label>
+        <input type="text" id="payOrderIdShow" disabled />
+      </div>
+      <div class="form-group">
+        <label>ទឹកប្រាក់ត្រូវបង់សរុប ($)</label>
+        <input type="text" id="payTotalShow" disabled />
+      </div>
+      <div class="form-group">
+        <label>ចំនួនលុយទទួលបានជាក់ស្តែង ($)</label>
+        <input type="number" id="payAmountInput" min="0" step="0.01" placeholder="ឧ. 45.00" />
+        <small style="color:var(--muted);">បើបង់គ្រប់ = PAID • បើបង់ខ្វះ = PARTIAL</small>
+      </div>
+      <div class="form-group">
+        <label>កំណត់ចំណាំ (Note)</label>
+        <input type="text" id="payNoteInput" placeholder="ឧ. ABA ពីអ្នកដឹក / កាត់ថ្លៃដឹក $2" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-success" id="savePayBtn" onclick="submitPaymentUpdate()">✅ រក្សាទុក</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Invoice Preview Modal -->
   <div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal" style="max-width:460px;">
@@ -702,7 +745,7 @@
     <div class="modal" style="max-width:360px;text-align:center;">
       <h3>🔐 បញ្ចូលលេខកូដ PIN (ADMIN)</h3>
       <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
-        ផ្ទៀងផ្ទាត់ផ្ទាល់ជាមួយ Google Sheet (Users) ដើម្បីបើកសិទ្ធិកែស្តុក, ចំណាយ និង Broadcast
+        ផ្ទៀងផ្ទាត់ផ្ទាល់ជាមួយ Google Sheet (Users) ដើម្បីបើកសិទ្ធិកែស្តុក, ចំណាយ, Orders និង Broadcast
       </p>
       <div class="form-group">
         <input
@@ -727,12 +770,13 @@
     // =========================================================
     // ការកំណត់ API (n8n Self-hosted VPS របស់បង)
     // =========================================================
-    const API_GET_URL       = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
-    const API_ACTION_URL    = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
-    const API_BROADCAST_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-broadcast';
-    const API_LOGIN_URL     = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-login';
-    const API_EXPENSE_URL   = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-expense-save';
-    const API_ORDER_URL     = 'https://graceful-walnut-809183.hostingersite.com/webhook/create-order-khqr';
+    const API_GET_URL          = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
+    const API_ACTION_URL       = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
+    const API_BROADCAST_URL    = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-broadcast';
+    const API_LOGIN_URL        = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-login';
+    const API_EXPENSE_URL      = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-expense-save';
+    const API_ORDER_URL        = 'https://graceful-walnut-809183.hostingersite.com/webhook/create-order-khqr';
+    const API_ORDER_MANAGE_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-order-manage';
 
     let LAST_INVOICE_TEXT = '';
     let USER_ROLE = sessionStorage.getItem('smartideas_role') === 'ADMIN' ? 'ADMIN' : 'STAFF';
@@ -840,6 +884,7 @@
       document.querySelectorAll('.staff-expense-notice').forEach(el => el.classList.toggle('hidden', role === 'ADMIN'));
       if (role !== 'ADMIN') clearSelectedLeads();
       renderLeads();
+      renderOrders();
       renderProducts();
       renderExpenses();
     }
@@ -889,7 +934,7 @@
     }
 
     function closeModals() {
-      ['broadcastModal', 'purchaseModal', 'editStockModal', 'expenseModal', 'pinModal', 'soldModal', 'invoiceModal'].forEach(id => {
+      ['broadcastModal', 'purchaseModal', 'editStockModal', 'expenseModal', 'pinModal', 'soldModal', 'invoiceModal', 'paymentModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -1239,6 +1284,100 @@
       showToast('✅ បានបង្កើតវិក្កយបត្រជោគជ័យ!');
     }
 
+    function viewOrderInvoice(orderId) {
+      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId));
+      if (!o) return;
+      const deliv = Number(o.delivery_fee || 0);
+      const disc = Number(o.discount_amount || 0);
+      LAST_INVOICE_TEXT = [
+        '🧾 វិក្កយបត្រ / RECEIPT — SmartIdeas Cambodia',
+        '--------------------------------',
+        `លេខវិក្កយបត្រ: ${o.order_id}`,
+        `កាលបរិច្ឆេទ: ${o.order_date || ''}`,
+        `អតិថិជន: ${o.customer_name || ''}`,
+        o.phone ? `ទូរស័ព្ទ: ${o.phone}` : '',
+        o.address ? `ទីតាំងដឹក: ${o.address}` : '',
+        '--------------------------------',
+        `• ${o.product_name || o.product_sku} (${o.product_sku}) x${o.quantity || 1}`,
+        '--------------------------------',
+        disc > 0 ? `បញ្ចុះតម្លៃ: -$${disc.toFixed(2)}` : '',
+        `ថ្លៃដឹកជញ្ជូន: ${deliv > 0 ? '+$' + deliv.toFixed(2) : '$0.00 (Free)'}`,
+        `សរុបត្រូវបង់: $${Number(o.total_amount || 0).toFixed(2)}`,
+        `បានបង់ជាក់ស្តែង: $${Number(o.amount_paid || 0).toFixed(2)} (${o.payment_status || o.status || 'PENDING'})`,
+        o.notes ? `ចំណាំ: ${o.notes}` : '',
+        '--------------------------------',
+        '🙏 អរគុណបងដែលបានគាំទ្រ SmartIdeas!'
+      ].filter(Boolean).join('\n');
+      document.getElementById('invoicePreviewBox').textContent = LAST_INVOICE_TEXT;
+      document.getElementById('invoiceModal').classList.remove('hidden');
+    }
+
+    function openPaymentModal(orderId) {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
+      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId));
+      if (!o) return;
+      document.getElementById('payOrderId').value = o.order_id;
+      document.getElementById('payCustomerId').value = o.customer_id || '';
+      document.getElementById('payTotalAmount').value = Number(o.total_amount || 0);
+      document.getElementById('payOrderIdShow').value = o.order_id;
+      document.getElementById('payTotalShow').value = `$${Number(o.total_amount || 0).toFixed(2)}`;
+      document.getElementById('payAmountInput').value = Number(o.amount_paid || o.total_amount || 0);
+      document.getElementById('payNoteInput').value = o.notes || '';
+      document.getElementById('paymentModal').classList.remove('hidden');
+    }
+
+    async function submitPaymentUpdate() {
+      const order_id = document.getElementById('payOrderId').value;
+      const customer_id = document.getElementById('payCustomerId').value;
+      const total_amount = Number(document.getElementById('payTotalAmount').value || 0);
+      const amount_paid = Number(document.getElementById('payAmountInput').value || 0);
+      const notes = document.getElementById('payNoteInput').value.trim();
+      const btn = document.getElementById('savePayBtn');
+      btn.textContent = '⏳ កំពុងរក្សាទុក...'; btn.disabled = true;
+      try {
+        const res = await fetch(API_ORDER_MANAGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_role: USER_ROLE, action: 'PAYMENT', order_id, customer_id, total_amount, amount_paid, notes })
+        });
+        const out = await res.json();
+        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        closeModals();
+        showToast(`✅ បានកត់ត្រាការទូទាត់ (${out.payment_status})!`);
+        await loadAllData();
+      } catch (err) {
+        showToast('រក្សាទុកមិនបាន៖ ' + err.message, 'error');
+      } finally {
+        btn.textContent = '✅ រក្សាទុក'; btn.disabled = false;
+      }
+    }
+
+    async function cancelOrderConfirm(orderId) {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិ Cancel Order ទេ!', 'error');
+      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId));
+      if (!o) return;
+      const reason = prompt(`តើបងពិតជាចង់ Cancel Order ${orderId} មែនទេ?\nសូមវាយមូលហេតុ៖`, 'ភ្ញៀវ Cancel');
+      if (reason === null) return;
+      try {
+        const res = await fetch(API_ORDER_MANAGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_role: USER_ROLE, action: 'CANCEL', order_id: o.order_id,
+            customer_id: o.customer_id || '', product_sku: o.product_sku || '',
+            quantity: Number(o.quantity || 1), total_amount: Number(o.total_amount || 0),
+            amount_paid: 0, notes: `CANCELLED: ${reason}`
+          })
+        });
+        const out = await res.json();
+        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        showToast(`🚫 បាន Cancel ${orderId} រួចរាល់!`);
+        await loadAllData();
+      } catch (err) {
+        showToast('Cancel មិនបាន៖ ' + err.message, 'error');
+      }
+    }
+
     function copyInvoiceText() {
       navigator.clipboard.writeText(LAST_INVOICE_TEXT).then(() => {
         showToast('📋 បាន Copy វិក្កយបត្រ! អាច Paste ចូលឆាតភ្ញៀវបាន។');
@@ -1286,32 +1425,47 @@
     function statusBadge(status) {
       const st = String(status || '').toUpperCase();
       if (['PURCHASED','PAID','SHIPPED'].includes(st)) return `<span class="badge badge-green">${st}</span>`;
-      if (['HOT_LEAD','FOLLOW_UP','PENDING'].includes(st)) return `<span class="badge badge-amber">${st}</span>`;
+      if (['HOT_LEAD','FOLLOW_UP','PENDING','COD_PENDING','PARTIAL'].includes(st)) return `<span class="badge badge-amber">${st}</span>`;
       if (['LOST','CANCELLED'].includes(st)) return `<span class="badge badge-red">${st}</span>`;
       return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
     }
 
-    // 1. Report
+    // 1. Report (Excludes CANCELLED from revenue & splits Collected vs Pending)
     function renderReport() {
       const uniqueLeads = deduplicateLeads(DB.leads);
       const totalLeads = uniqueLeads.length;
-      const totalRev = (DB.orders || []).reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const validOrders = (DB.orders || []).filter(o =>
+        String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED' &&
+        String(o.shipping_status || '').toUpperCase() !== 'CANCELLED'
+      );
+      const collectedRev = validOrders.reduce((s, o) => {
+        const pst = String(o.payment_status || o.status || '').toUpperCase();
+        if (pst === 'PAID') return s + Number(o.amount_paid || o.total_amount || 0);
+        if (pst === 'PARTIAL') return s + Number(o.amount_paid || 0);
+        return s;
+      }, 0);
+      const pendingRev = validOrders.reduce((s, o) => {
+        const pst = String(o.payment_status || o.status || '').toUpperCase();
+        if (pst === 'PAID') return s;
+        return s + Math.max(0, Number(o.total_amount || 0) - Number(o.amount_paid || 0));
+      }, 0);
+      const totalRev = validOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
       const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
-      const netProfit = totalRev - totalExp;
+      const netProfit = collectedRev - totalExp;
       const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toUpperCase() !== 'HIDDEN' && !String(p.product_sku || '').startsWith('TOTAL'));
 
       document.getElementById('report-kpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ភ្ញៀវសរុប (Leads)</div><div class="kpi-value">${totalLeads}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ចំណូលសរុប (Orders)</div><div class="kpi-value" style="color:var(--green)">$${totalRev.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">💰 លុយទទួលបានពិត (Collected)</div><div class="kpi-value" style="color:var(--green)">$${collectedRev.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">⏳ លុយរង់ចាំ (Pending COD)</div><div class="kpi-value" style="color:var(--amber)">$${pendingRev.toFixed(2)}</div></div>
         <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (Expenses)</div><div class="kpi-value" style="color:var(--red)">$${totalExp.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ចំណេញ/ខាតដុល</div><div class="kpi-value" style="color:${netProfit >= 0 ? 'var(--green)' : 'var(--red)'}">$${netProfit.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ទំនិញជិតអស់/អស់ស្តុក</div><div class="kpi-value" style="color:var(--amber)">${lowStockItems.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">ចំណេញ/ខាត (Collected - Exp)</div><div class="kpi-value" style="color:${netProfit >= 0 ? 'var(--green)' : 'var(--red)'}">$${netProfit.toFixed(2)}</div></div>
       `;
 
       const cntNew = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'NEW_INQUIRY').length;
       const cntFol = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'FOLLOW_UP').length;
       const cntHot = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'HOT_LEAD').length;
-      const cntWon = Math.max(uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'PURCHASED').length, (DB.orders || []).length);
+      const cntWon = Math.max(uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'PURCHASED').length, validOrders.length);
       document.getElementById('pipelineFunnel').innerHTML = [
         { label: 'Leads សរុប', count: totalLeads, w: '100%', bg: 'linear-gradient(90deg,#2563eb,#3b82f6)' },
         { label: 'NEW_INQUIRY', count: cntNew, w: '86%', bg: 'linear-gradient(90deg,#7c3aed,#8b5cf6)' },
@@ -1358,7 +1512,7 @@
       const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569';
 
       const monthMap = {};
-      (DB.orders || []).forEach(o => {
+      validOrders.forEach(o => {
         const m = String(o.order_date || '').slice(0, 7) || 'Unknown';
         monthMap[m] = monthMap[m] || { rev: 0, exp: 0 };
         monthMap[m].rev += Number(o.total_amount || 0);
@@ -1411,7 +1565,7 @@
       });
 
       const skuMap = {};
-      (DB.orders || []).forEach(o => {
+      validOrders.forEach(o => {
         const sku = String(o.product_sku || '').trim();
         if (!sku) return;
         skuMap[sku] = (skuMap[sku] || 0) + Number(o.quantity || 1);
@@ -1511,26 +1665,60 @@
       renderLeads(); renderReport(); showToast(`បានប្តូរស្ថានភាពទៅ ${newStatus}`);
     }
 
-    // 3. Orders
+    // 3. Orders (View Invoice / Confirm Payment / Cancel)
     function getFilteredOrders() {
       const s = ERP_STATE.orders; const q = s.search.toLowerCase().trim();
       const allFiltered = (DB.orders || []).filter(o => {
         if (!matchDateFilter(o.order_date, s.date)) return false;
-        if (s.status !== 'ALL' && String(o.status || '').toUpperCase() !== s.status) return false;
+        const pst = String(o.payment_status || o.status || '').toUpperCase();
+        const sst = String(o.shipping_status || '').toUpperCase();
+        if (s.status !== 'ALL' && pst !== s.status && sst !== s.status) return false;
         if (q && !`${o.order_id || ''} ${o.customer_name || ''} ${o.phone || ''} ${o.product_sku || ''}`.toLowerCase().includes(q)) return false;
         return true;
       }).sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')));
-      return { allFiltered, total: allFiltered.length, totalRevenue: allFiltered.reduce((sum, o) => sum + Number(o.total_amount || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
+      return {
+        allFiltered,
+        total: allFiltered.length,
+        totalRevenue: allFiltered.filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').reduce((sum, o) => sum + Number(o.total_amount || 0), 0),
+        totalPaid: allFiltered.filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').reduce((sum, o) => sum + Number(o.amount_paid || 0), 0),
+        items: allFiltered.slice(0, s.limit),
+        hasMore: allFiltered.length > s.limit
+      };
     }
     function renderOrders() {
       const res = getFilteredOrders();
+      const isAdmin = USER_ROLE === 'ADMIN';
       document.getElementById('ordersKpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">ចំនួនការកុម្ម៉ង់</div><div class="kpi-value">${res.total}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ទឹកប្រាក់លក់សរុប</div><div class="kpi-value" style="color:var(--green)">$${res.totalRevenue.toFixed(2)}</div></div>`;
+        <div class="kpi-card"><div class="kpi-label">ទឹកប្រាក់លក់សរុប (មិនរាប់ Cancel)</div><div class="kpi-value" style="color:var(--primary)">$${res.totalRevenue.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">💰 លុយទទួលបានជាក់ស្តែង (Paid)</div><div class="kpi-value" style="color:var(--green)">$${res.totalPaid.toFixed(2)}</div></div>`;
       document.getElementById('ordersCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ការកុម្ម៉ង់`;
       document.getElementById('ordersBody').innerHTML = res.items.length
-        ? res.items.map(o => `<tr><td><strong>${o.order_id || ''}</strong></td><td>${o.order_date || ''}</td><td>${o.customer_name || ''}<br><small style="color:var(--muted)">${o.phone || ''}</small></td><td>${o.product_sku || ''}</td><td>${o.quantity || 0}</td><td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td><td>${statusBadge(o.status)}</td></tr>`).join('')
-        : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">គ្មានការកុម្ម៉ង់ត្រូវនឹង Filter ទេ</td></tr>`;
+        ? res.items.map(o => {
+          const pst = String(o.payment_status || o.status || 'NEW').toUpperCase();
+          const isCancelled = pst === 'CANCELLED' || String(o.shipping_status || '').toUpperCase() === 'CANCELLED';
+          const actions = isAdmin
+            ? `<div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button class="btn btn-sm" title="មើលវិក្កយបត្រ" onclick="viewOrderInvoice('${o.order_id}')">👁️</button>
+                ${!isCancelled ? `<button class="btn btn-sm btn-success" title="កត់ត្រាទទួលលុយ" onclick="openPaymentModal('${o.order_id}')">💰</button>` : ''}
+                ${!isCancelled ? `<button class="btn btn-sm btn-danger-soft" title="Cancel Order" onclick="cancelOrderConfirm('${o.order_id}')">🚫</button>` : ''}
+              </div>`
+            : `<button class="btn btn-sm" title="មើលវិក្កយបត្រ" onclick="viewOrderInvoice('${o.order_id}')">👁️</button>`;
+          return `
+            <tr style="${isCancelled ? 'opacity:0.6;' : ''}">
+              <td><strong>${o.order_id || ''}</strong></td>
+              <td>${o.order_date || ''}</td>
+              <td>${o.customer_name || ''}<br><small style="color:var(--muted)">${o.phone || ''}</small></td>
+              <td>${o.product_sku || ''}</td>
+              <td>${o.quantity || 0}</td>
+              <td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td>
+              <td style="color:var(--green);font-weight:600;">$${Number(o.amount_paid || 0).toFixed(2)}</td>
+              <td>${statusBadge(pst)}</td>
+              <td>${actions}</td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="9" style="text-align:center;color:var(--muted)">គ្មានការកុម្ម៉ង់ត្រូវនឹង Filter ទេ</td></tr>`;
       document.getElementById('ordersLoadMore').innerHTML = res.hasMore
         ? `<button class="btn btn-primary" onclick="ERP_STATE.orders.limit += 20; renderOrders();">បង្ហាញបន្ថែម (+20)</button>` : '';
     }
