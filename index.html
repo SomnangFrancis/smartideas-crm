@@ -805,6 +805,7 @@
     const API_EXPENSE_URL      = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-expense-save';
     const API_ORDER_URL        = 'https://graceful-walnut-809183.hostingersite.com/webhook/create-order-khqr';
     const API_ORDER_MANAGE_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-order-manage';
+    const API_CRM_LOG_URL      = 'https://graceful-walnut-809183.hostingersite.com/webhook/crm-lead-log';
 
     let LAST_INVOICE_TEXT = '';
     let USER_ROLE = sessionStorage.getItem('smartideas_role') === 'ADMIN' ? 'ADMIN' : 'STAFF';
@@ -1444,6 +1445,7 @@
 
     async function submitPaymentUpdate() {
       const order_id = document.getElementById('payOrderId').value;
+      const existing = (DB.orders || []).find(x => String(x.order_id) === String(order_id)) || {};
       const customer_id = document.getElementById('payCustomerId').value;
       const total_amount = Number(document.getElementById('payTotalAmount').value || 0);
       const amount_paid = Number(document.getElementById('payAmountInput').value || 0);
@@ -1454,7 +1456,23 @@
         const res = await fetch(API_ORDER_MANAGE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_role: USER_ROLE, action: 'PAYMENT', order_id, customer_id, total_amount, amount_paid, notes })
+          body: JSON.stringify({
+            user_role: USER_ROLE,
+            action: 'PAYMENT',
+            order_id,
+            customer_id,
+            customer_name: existing.customer_name || '',
+            phone: existing.phone || '',
+            address: existing.address || '',
+            product_sku: existing.product_sku || '',
+            quantity: Number(existing.quantity || 1),
+            discount_amount: Number(existing.discount_amount || 0),
+            delivery_fee: Number(existing.delivery_fee || 0),
+            total_amount,
+            amount_paid,
+            shipping_status: existing.shipping_status || 'PENDING',
+            notes
+          })
         });
         const out = await res.json();
         if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
@@ -1479,10 +1497,20 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            user_role: USER_ROLE, action: 'CANCEL', order_id: o.order_id,
-            customer_id: o.customer_id || '', product_sku: o.product_sku || '',
-            quantity: Number(o.quantity || 1), total_amount: Number(o.total_amount || 0),
-            amount_paid: 0, notes: `CANCELLED: ${reason}`
+            user_role: USER_ROLE,
+            action: 'CANCEL',
+            order_id: o.order_id,
+            customer_id: o.customer_id || '',
+            customer_name: o.customer_name || '',
+            phone: o.phone || '',
+            address: o.address || '',
+            product_sku: o.product_sku || '',
+            quantity: Number(o.quantity || 1),
+            discount_amount: Number(o.discount_amount || 0),
+            delivery_fee: Number(o.delivery_fee || 0),
+            total_amount: Number(o.total_amount || 0),
+            amount_paid: 0,
+            notes: `CANCELLED: ${reason}`
           })
         });
         const out = await res.json();
@@ -1779,9 +1807,28 @@
       document.getElementById('leadsLoadMore').innerHTML = res.hasMore
         ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">បង្ហាញបន្ថែម (+20)</button>` : '';
     }
-    function updateLeadStatus(id, newStatus) {
+    async function updateLeadStatus(id, newStatus) {
+      const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(id)) || {};
       DB.leads.forEach(l => { if (String(l.customer_id) === String(id)) l.lead_status = newStatus; });
-      renderLeads(); renderReport(); showToast(`បានប្តូរស្ថានភាពទៅ ${newStatus}`);
+      renderLeads(); renderReport();
+      try {
+        const res = await fetch(API_CRM_LOG_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer_id: String(id),
+            platform: lead.platform || 'Facebook',
+            customer_name: lead.customer_name || '',
+            interested_sku: lead.interested_sku || '',
+            lead_status: newStatus,
+            last_note: lead.last_note || `Updated to ${newStatus} from ERP`
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast(`✅ បានរក្សាទុកស្ថានភាព ${newStatus} ចូល Google Sheet!`);
+      } catch (err) {
+        showToast(`ប្តូរបានតែលើអេក្រង់ (មិនទាន់ចូល Sheet)៖ ${err.message}`, 'error');
+      }
     }
 
     // 3. Orders (View / Edit / Payment / Cancel)
@@ -1951,6 +1998,15 @@
     document.getElementById('expMonth').value = CURRENT_MONTH;
     switchRole(USER_ROLE);
     loadAllData();
+
+    // Auto-refresh every 2 minutes when page is visible and no modal is open
+    setInterval(() => {
+      const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop'))
+        .some(m => !m.classList.contains('hidden'));
+      if (!document.hidden && !anyModalOpen) {
+        loadAllData();
+      }
+    }, 120000);
   </script>
 </body>
 </html>
