@@ -219,7 +219,7 @@
     .badge-gray { background: #e2e8f0; color: #334155; }
 
     .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { background: var(--soft); font-weight: 700; color: var(--text); }
     tbody tr:hover { background: var(--soft); }
@@ -227,13 +227,21 @@
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(4px);
-      display: grid; place-items: center; padding: 16px; z-index: 50;
+      display: grid; place-items: center; padding: 12px; z-index: 50;
     }
     .modal {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 16px; width: 100%; max-width: 480px; padding: 20px;
+      border-radius: 14px; width: 100%; max-width: 460px; padding: 18px;
       box-shadow: 0 20px 45px rgba(15,23,42,0.28); animation: modalPop 0.22s ease;
     }
+    .modal-mini { max-width: 390px; padding: 14px 16px; }
+    .modal-mini h3 { font-size: 15px; margin-bottom: 10px; }
+    .modal-mini .form-group { margin-bottom: 7px; }
+    .modal-mini .form-group label { font-size: 11px; margin-bottom: 3px; }
+    .modal-mini .form-group input,
+    .modal-mini .form-group select { padding: 7px 10px; font-size: 13px; border-radius: 8px; }
+    .modal-mini .modal-actions { margin-top: 10px; }
+
     .modal h3 { font-size: 17px; margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
@@ -245,6 +253,19 @@
     .form-group textarea { min-height: 110px; resize: vertical; }
     .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .radio-inline {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 5px;
+      margin: 0 !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      color: var(--text) !important;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .radio-inline input { width: auto !important; margin: 0; }
 
     .toast-container { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 80; }
     .toast {
@@ -605,16 +626,19 @@
     </div>
   </div>
 
-  <!-- Sold / Create Order Modal -->
+  <!-- Compact Mini Sold / Edit Order Modal -->
   <div id="soldModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal" style="max-width:520px; max-height:90vh; overflow-y:auto;">
-      <h3>✅ បង្កើតការកុម្ម៉ង់ &amp; វិក្កយបត្រ</h3>
+    <div class="modal modal-mini" style="max-height:94vh; overflow-y:auto;">
+      <h3 id="soldModalTitle">✅ បង្កើតការកុម្ម៉ង់ &amp; វិក្កយបត្រ</h3>
+      <input type="hidden" id="ordEditId" />
       <input type="hidden" id="ordCustomerId" />
+
       <div class="form-group">
         <label>ឈ្មោះអតិថិជន</label>
         <input type="text" id="ordCustomerName" placeholder="ឈ្មោះភ្ញៀវ" />
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="form-group">
           <label>លេខទូរស័ព្ទ</label>
           <input type="text" id="ordPhone" placeholder="012 xxx xxx" />
@@ -622,18 +646,20 @@
         <div class="form-group">
           <label>វិធីទូទាត់</label>
           <select id="ordPayment">
-            <option value="COD">COD (បង់ពេលដឹកដល់)</option>
-            <option value="KHQR">KHQR / ABA (បង់មុន)</option>
+            <option value="COD">COD (បង់ពេលដឹក)</option>
+            <option value="KHQR">KHQR / ABA</option>
           </select>
         </div>
       </div>
+
       <div class="form-group">
         <label>អាសយដ្ឋានដឹកជញ្ជូន</label>
         <input type="text" id="ordAddress" placeholder="ភ្នំពេញ ឬ ខេត្ត..." />
       </div>
-      <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px;">
         <div class="form-group">
-          <label>ជ្រើសរើសទំនិញ (SKU)</label>
+          <label>ទំនិញ (SKU)</label>
           <select id="ordSku" onchange="calcOrderTotal()"></select>
         </div>
         <div class="form-group">
@@ -641,62 +667,64 @@
           <input type="number" id="ordQty" min="1" value="1" oninput="calcOrderTotal()" />
         </div>
       </div>
-      <div class="form-group">
-        <label>បញ្ចុះតម្លៃ ($)</label>
-        <input type="number" id="ordDiscount" min="0" step="0.5" value="0" oninput="calcOrderTotal()" />
+
+      <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:8px; align-items:end;">
+        <div class="form-group">
+          <label>បញ្ចុះតម្លៃ ($)</label>
+          <input type="number" id="ordDiscount" min="0" step="0.5" value="0" oninput="calcOrderTotal()" />
+        </div>
+        <div class="form-group">
+          <label>ថ្លៃដឹកជញ្ជូន</label>
+          <div style="display:flex; gap:10px; height:33px; align-items:center;">
+            <label class="radio-inline">
+              <input type="radio" name="delivType" value="free" checked onchange="toggleDeliveryFee()" /> 🟢 ហ្វ្រីដឹក
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="delivType" value="paid" onchange="toggleDeliveryFee()" /> 🟡 ទូទាត់ថែម
+            </label>
+          </div>
+        </div>
       </div>
 
-      <!-- ថ្លៃដឹកជញ្ជូន (ហ្វ្រី ឬ ទូទាត់ថែមអាចវាយបាន) -->
-      <div class="form-group">
-        <label>ថ្លៃដឹកជញ្ជូន (Delivery Fee)</label>
-        <div style="display:flex; gap:16px; margin-bottom:8px;">
-          <label style="font-weight:normal; cursor:pointer; display:flex; align-items:center; gap:6px; margin:0;">
-            <input type="radio" name="delivType" value="free" checked onchange="toggleDeliveryFee()" /> 🟢 ហ្វ្រីដឹក (Free)
-          </label>
-          <label style="font-weight:normal; cursor:pointer; display:flex; align-items:center; gap:6px; margin:0;">
-            <input type="radio" name="delivType" value="paid" onchange="toggleDeliveryFee()" /> 🟡 ទូទាត់ថែម
-          </label>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="number" id="ordDeliveryFee" value="0" min="0" step="0.25" disabled oninput="calcOrderTotal()" placeholder="វាយតម្លៃដឹក ($) ឧ. 1.50" />
-          <div id="delivQuickBtns" class="hidden" style="display:flex; gap:4px;">
-            <button type="button" class="btn btn-sm" onclick="setDeliveryFee(1.5)">$1.5</button>
-            <button type="button" class="btn btn-sm" onclick="setDeliveryFee(2)">$2</button>
-            <button type="button" class="btn btn-sm" onclick="setDeliveryFee(2.5)">$2.5</button>
-          </div>
+      <div class="form-group" style="display:flex; gap:6px; align-items:center;">
+        <input type="number" id="ordDeliveryFee" value="0" min="0" step="0.25" disabled oninput="calcOrderTotal()" placeholder="ថ្លៃដឹក ($)" style="flex:1;" />
+        <div id="delivQuickBtns" class="hidden" style="display:flex; gap:4px;">
+          <button type="button" class="btn btn-sm" onclick="setDeliveryFee(1.5)">$1.5</button>
+          <button type="button" class="btn btn-sm" onclick="setDeliveryFee(2)">$2</button>
+          <button type="button" class="btn btn-sm" onclick="setDeliveryFee(2.5)">$2.5</button>
         </div>
       </div>
 
       <div class="form-group">
         <label>កំណត់ចំណាំ (Note)</label>
-        <input type="text" id="ordNote" placeholder="ឧ. ថែម OTG / ដឹកម៉ោង ២ រសៀល" />
+        <input type="text" id="ordNote" placeholder="ឧ. ថែម OTG / ដឹកម៉ោង ២" />
       </div>
 
-      <div style="background:var(--soft); border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:8px;">
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+      <div style="background:var(--soft); border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-top:4px; font-size:12px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
           <span>សរុបទំនិញ៖</span><span id="ordSubtotalTxt">$0.00</span>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
           <span>បញ្ចុះតម្លៃ៖</span><span id="ordDiscountTxt">-$0.00</span>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
           <span>ថ្លៃដឹកជញ្ជូន៖</span><span id="ordDeliveryTxt">$0.00 (Free)</span>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:700; color:var(--green); border-top:1px dashed var(--border); padding-top:6px;">
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; color:var(--green); border-top:1px dashed var(--border); padding-top:4px;">
           <span>សរុបត្រូវបង់៖</span><span id="ordGrandTotalTxt">$0.00</span>
         </div>
       </div>
 
       <div class="modal-actions">
-        <button class="btn" onclick="closeModals()">បោះបង់</button>
-        <button class="btn btn-success" id="saveSoldBtn" onclick="submitSoldOrder()">💾 រក្សាទុក &amp; បង្កើតវិក្កយបត្រ</button>
+        <button class="btn btn-sm" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-sm btn-success" id="saveSoldBtn" onclick="submitSoldOrder()">💾 រក្សាទុក &amp; វិក្កយបត្រ</button>
       </div>
     </div>
   </div>
 
   <!-- Confirm COD Payment Modal -->
   <div id="paymentModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal" style="max-width:420px;">
+    <div class="modal modal-mini">
       <h3>💰 កត់ត្រាការទទួលលុយ (Payment)</h3>
       <input type="hidden" id="payOrderId" />
       <input type="hidden" id="payCustomerId" />
@@ -712,29 +740,29 @@
       <div class="form-group">
         <label>ចំនួនលុយទទួលបានជាក់ស្តែង ($)</label>
         <input type="number" id="payAmountInput" min="0" step="0.01" placeholder="ឧ. 45.00" />
-        <small style="color:var(--muted);">បើបង់គ្រប់ = PAID • បើបង់ខ្វះ = PARTIAL</small>
+        <small style="color:var(--muted); font-size:11px;">បើបង់គ្រប់ = PAID • បើបង់ខ្វះ = PARTIAL</small>
       </div>
       <div class="form-group">
         <label>កំណត់ចំណាំ (Note)</label>
         <input type="text" id="payNoteInput" placeholder="ឧ. ABA ពីអ្នកដឹក / កាត់ថ្លៃដឹក $2" />
       </div>
       <div class="modal-actions">
-        <button class="btn" onclick="closeModals()">បោះបង់</button>
-        <button class="btn btn-success" id="savePayBtn" onclick="submitPaymentUpdate()">✅ រក្សាទុក</button>
+        <button class="btn btn-sm" onclick="closeModals()">បោះបង់</button>
+        <button class="btn btn-sm btn-success" id="savePayBtn" onclick="submitPaymentUpdate()">✅ រក្សាទុក</button>
       </div>
     </div>
   </div>
 
-  <!-- Invoice Preview Modal -->
+  <!-- Mini Thermal Receipt Preview Modal -->
   <div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal" style="max-width:460px;">
-      <h3>🧾 វិក្កយបត្រ (Receipt)</h3>
-      <div id="invoicePreviewBox" style="background:var(--soft); border:1px dashed var(--border); border-radius:12px; padding:16px; font-family:inherit; font-size:13px; line-height:1.7; white-space:pre-wrap;"></div>
-      <div class="modal-actions" style="flex-wrap:wrap; justify-content:space-between;">
-        <button class="btn" onclick="closeModals()">បិទ</button>
-        <div style="display:flex; gap:8px;">
-          <button class="btn" onclick="printInvoice()">🖨️ Print</button>
-          <button class="btn btn-primary" onclick="copyInvoiceText()">📋 Copy សារ</button>
+    <div class="modal" style="max-width:330px; padding:14px;">
+      <h3 style="font-size:14px; margin-bottom:8px; text-align:center;">🧾 វិក្កយបត្រ (Mini Receipt)</h3>
+      <div id="invoicePreviewBox" style="background:var(--soft); border:1px dashed var(--border); border-radius:10px; padding:12px; font-family:inherit; font-size:12px; line-height:1.55; white-space:pre-wrap;"></div>
+      <div class="modal-actions" style="justify-content:space-between; margin-top:10px;">
+        <button class="btn btn-sm" onclick="closeModals()">បិទ</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="printInvoice()">🖨️ Print</button>
+          <button class="btn btn-sm btn-primary" onclick="copyInvoiceText()">📋 Copy</button>
         </div>
       </div>
     </div>
@@ -768,7 +796,7 @@
 
   <script>
     // =========================================================
-    // ការកំណត់ API (n8n Self-hosted VPS របស់បង)
+    // ការកំណត់ API (n8n Self-hosted VPS)
     // =========================================================
     const API_GET_URL          = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-data';
     const API_ACTION_URL       = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-action';
@@ -1132,13 +1160,38 @@
       }
     }
 
-    // Sold Order Modal & Invoice
+    // =========================================================
+    // Mini Sold / Edit Order Modal (No Duplicates + Auto-fill Phone/Address)
+    // =========================================================
+    function populateOrderSkuSelect(selectedSku = '') {
+      const activeProds = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL'));
+      document.getElementById('ordSku').innerHTML = activeProds.map(p =>
+        `<option value="${p.product_sku}" data-price="${Number(p.selling_price || 0)}" data-name="${p.product_name || p.product_sku}" ${String(p.product_sku) === String(selectedSku) ? 'selected' : ''}>
+          ${p.product_sku} — ${p.product_name || ''} ($${Number(p.selling_price || 0).toFixed(2)})
+        </option>`
+      ).join('');
+    }
+
+    function getLatestOrderByCustomer(customerId) {
+      return (DB.orders || [])
+        .filter(o => String(o.customer_id || '') === String(customerId) &&
+                     String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED')
+        .sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')))[0] || null;
+    }
+
     function openSoldModal(customerId) {
       const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(customerId)) || {};
+      const latestOrder = getLatestOrderByCustomer(customerId);
+
+      document.getElementById('ordEditId').value = '';
+      document.getElementById('soldModalTitle').textContent = '✅ បង្កើតការកុម្ម៉ង់ & វិក្កយបត្រ';
+      document.getElementById('saveSoldBtn').textContent = '💾 រក្សាទុក & វិក្កយបត្រ';
+
       document.getElementById('ordCustomerId').value = customerId || '';
-      document.getElementById('ordCustomerName').value = lead.customer_name || '';
-      document.getElementById('ordPhone').value = lead.phone || '';
-      document.getElementById('ordAddress').value = lead.address || '';
+      document.getElementById('ordCustomerName').value = lead.customer_name || latestOrder?.customer_name || '';
+      document.getElementById('ordPhone').value = latestOrder?.phone || lead.phone || '';
+      document.getElementById('ordAddress').value = latestOrder?.address || lead.address || '';
+      document.getElementById('ordPayment').value = latestOrder?.payment_method || 'COD';
       document.getElementById('ordNote').value = '';
       document.getElementById('ordQty').value = 1;
       document.getElementById('ordDiscount').value = 0;
@@ -1147,26 +1200,59 @@
       if (freeRadio) freeRadio.checked = true;
       toggleDeliveryFee();
 
-      const activeProds = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL'));
-      document.getElementById('ordSku').innerHTML = activeProds.map(p =>
-        `<option value="${p.product_sku}" data-price="${Number(p.selling_price || 0)}" data-name="${p.product_name || p.product_sku}">
-          ${p.product_sku} — ${p.product_name || ''} ($${Number(p.selling_price || 0).toFixed(2)})
-        </option>`
-      ).join('');
+      populateOrderSkuSelect();
+      calcOrderTotal();
+      document.getElementById('soldModal').classList.remove('hidden');
+    }
+
+    function openEditOrderByCustomer(customerId) {
+      const latestOrder = getLatestOrderByCustomer(customerId);
+      if (latestOrder) {
+        openEditOrderModal(latestOrder.order_id);
+      } else {
+        openSoldModal(customerId);
+      }
+    }
+
+    function openEditOrderModal(orderId) {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិកែវិក្កយបត្រទេ!', 'error');
+      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId));
+      if (!o) return showToast('រកមិនឃើញការកុម្ម៉ង់នេះទេ!', 'error');
+
+      document.getElementById('ordEditId').value = o.order_id;
+      document.getElementById('soldModalTitle').textContent = `✏️ កែវិក្កយបត្រ (${o.order_id})`;
+      document.getElementById('saveSoldBtn').textContent = '💾 រក្សាទុកការកែប្រែ';
+
+      document.getElementById('ordCustomerId').value = o.customer_id || '';
+      document.getElementById('ordCustomerName').value = o.customer_name || '';
+      document.getElementById('ordPhone').value = o.phone || '';
+      document.getElementById('ordAddress').value = o.address || '';
+      document.getElementById('ordPayment').value = String(o.payment_method || 'COD').toUpperCase() === 'KHQR' ? 'KHQR' : 'COD';
+      document.getElementById('ordNote').value = o.notes || '';
+      document.getElementById('ordQty').value = Math.max(1, Number(o.quantity || 1));
+      document.getElementById('ordDiscount').value = Math.max(0, Number(o.discount_amount || 0));
+
+      populateOrderSkuSelect(o.product_sku || '');
+
+      const delivFee = Math.max(0, Number(o.delivery_fee || 0));
+      const paidRadio = document.querySelector(`input[name="delivType"][value="${delivFee > 0 ? 'paid' : 'free'}"]`);
+      if (paidRadio) paidRadio.checked = true;
+      toggleDeliveryFee(false);
+      document.getElementById('ordDeliveryFee').value = delivFee;
 
       calcOrderTotal();
       document.getElementById('soldModal').classList.remove('hidden');
     }
 
-    function toggleDeliveryFee() {
+    function toggleDeliveryFee(autoFocus = true) {
       const type = document.querySelector('input[name="delivType"]:checked')?.value || 'free';
       const feeInput = document.getElementById('ordDeliveryFee');
       const quickBtns = document.getElementById('delivQuickBtns');
       if (type === 'paid') {
         feeInput.disabled = false;
         quickBtns.classList.remove('hidden');
-        if (Number(feeInput.value) === 0) feeInput.value = '2';
-        feeInput.focus();
+        if (autoFocus && Number(feeInput.value) === 0) feeInput.value = '2';
+        if (autoFocus) feeInput.focus();
       } else {
         feeInput.value = 0;
         feeInput.disabled = true;
@@ -1199,6 +1285,8 @@
     }
 
     async function submitSoldOrder() {
+      const editOrderId = document.getElementById('ordEditId').value.trim();
+      const isEdit = Boolean(editOrderId);
       const customer_id = document.getElementById('ordCustomerId').value.trim();
       const customer_name = document.getElementById('ordCustomerName').value.trim() || 'អតិថិជន';
       const phone = document.getElementById('ordPhone').value.trim();
@@ -1219,7 +1307,7 @@
       const subtotal = unit_price * quantity;
       const total_amount = Math.max(0, subtotal - discount + delivery_fee);
       const nowStr = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Phnom_Penh' });
-      const ordId = `ORD-${nowStr.slice(0, 10).replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
+      const ordId = isEdit ? editOrderId : `ORD-${nowStr.slice(0, 10).replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
 
       if (!product_sku) return showToast('សូមជ្រើសរើសទំនិញ!', 'error');
 
@@ -1227,61 +1315,88 @@
       btn.textContent = '⏳ កំពុងរក្សាទុក...'; btn.disabled = true;
 
       try {
-        await fetch(API_ORDER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            platform: 'Facebook',
-            order_id: ordId,
-            customer_id,
-            customer_name,
-            phone,
-            address,
-            product_sku,
-            quantity,
-            discount,
-            delivery_fee,
-            delivery_type: delivType === 'paid' ? 'PAID' : 'FREE',
-            total_amount,
-            payment_method,
-            note
-          })
-        });
+        if (isEdit) {
+          const existing = (DB.orders || []).find(x => String(x.order_id) === String(editOrderId)) || {};
+          const res = await fetch(API_ORDER_MANAGE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_role: USER_ROLE,
+              action: 'EDIT',
+              order_id: ordId,
+              customer_id,
+              customer_name,
+              phone,
+              address,
+              product_sku,
+              quantity,
+              discount_amount: discount,
+              delivery_fee,
+              total_amount,
+              amount_paid: Number(existing.amount_paid || 0),
+              payment_status: existing.payment_status || 'COD_PENDING',
+              shipping_status: existing.shipping_status || 'PENDING',
+              notes: note
+            })
+          });
+          const out = await res.json();
+          if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        } else {
+          await fetch(API_ORDER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              platform: 'Facebook',
+              order_id: ordId,
+              customer_id,
+              customer_name,
+              phone,
+              address,
+              product_sku,
+              quantity,
+              discount,
+              delivery_fee,
+              delivery_type: delivType === 'paid' ? 'PAID' : 'FREE',
+              total_amount,
+              payment_method,
+              note
+            })
+          });
+        }
       } catch (err) {
-        showToast('កំណត់ចំណាំ៖ ផ្ញើទៅ n8n មិនជោគជ័យ តែវិក្កយបត្រត្រូវបានបង្កើត', 'error');
+        showToast('កំណត់ចំណាំ៖ ផ្ញើទៅ n8n មិនជោគជ័យ៖ ' + err.message, 'error');
       } finally {
-        btn.textContent = '💾 រក្សាទុក & បង្កើតវិក្កយបត្រ'; btn.disabled = false;
+        btn.textContent = isEdit ? '💾 រក្សាទុកការកែប្រែ' : '💾 រក្សាទុក & វិក្កយបត្រ';
+        btn.disabled = false;
       }
-
-      DB.leads.forEach(l => { if (String(l.customer_id) === String(customer_id)) l.lead_status = 'PURCHASED'; });
-      renderLeads(); renderReport();
 
       const delivLine = delivType === 'paid' ? `+$${delivery_fee.toFixed(2)}` : '$0.00 (Free)';
       LAST_INVOICE_TEXT = [
-        '🧾 វិក្កយបត្រ / RECEIPT — SmartIdeas Cambodia',
-        '--------------------------------',
-        `លេខវិក្កយបត្រ: ${ordId}`,
-        `កាលបរិច្ឆេទ: ${nowStr}`,
-        `អតិថិជន: ${customer_name}`,
+        'SmartIdeas Cambodia',
+        '-------------------------',
+        `វិក្កយបត្រ: ${ordId}`,
+        `ថ្ងៃទី: ${nowStr}`,
+        `ភ្ញៀវ: ${customer_name}`,
         phone ? `ទូរស័ព្ទ: ${phone}` : '',
-        address ? `ទីតាំងដឹក: ${address}` : '',
-        '--------------------------------',
-        `• ${product_name} (${product_sku}) x${quantity} = $${subtotal.toFixed(2)}`,
-        '--------------------------------',
-        `សរុបទំនិញ: $${subtotal.toFixed(2)}`,
+        address ? `ទីតាំង: ${address}` : '',
+        '-------------------------',
+        `${product_name} (${product_sku})`,
+        `x${quantity}  =  $${subtotal.toFixed(2)}`,
+        '-------------------------',
         discount > 0 ? `បញ្ចុះតម្លៃ: -$${discount.toFixed(2)}` : '',
-        `ថ្លៃដឹកជញ្ជូន: ${delivLine}`,
+        `ថ្លៃដឹក: ${delivLine}`,
         `សរុបត្រូវបង់: $${total_amount.toFixed(2)}`,
-        `វិធីទូទាត់: ${payment_method}`,
+        `ទូទាត់: ${payment_method}`,
         note ? `ចំណាំ: ${note}` : '',
-        '--------------------------------',
-        '🙏 អរគុណបងដែលបានគាំទ្រ SmartIdeas!'
+        '-------------------------',
+        'អរគុណដែលគាំទ្រ SmartIdeas!'
       ].filter(Boolean).join('\n');
 
       closeModals();
       document.getElementById('invoicePreviewBox').textContent = LAST_INVOICE_TEXT;
       document.getElementById('invoiceModal').classList.remove('hidden');
-      showToast('✅ បានបង្កើតវិក្កយបត្រជោគជ័យ!');
+      showToast(isEdit ? `✅ បានកែវិក្កយបត្រ ${ordId}` : '✅ បានបង្កើតវិក្កយបត្រជោគជ័យ!');
+      await loadAllData();
     }
 
     function viewOrderInvoice(orderId) {
@@ -1290,23 +1405,24 @@
       const deliv = Number(o.delivery_fee || 0);
       const disc = Number(o.discount_amount || 0);
       LAST_INVOICE_TEXT = [
-        '🧾 វិក្កយបត្រ / RECEIPT — SmartIdeas Cambodia',
-        '--------------------------------',
-        `លេខវិក្កយបត្រ: ${o.order_id}`,
-        `កាលបរិច្ឆេទ: ${o.order_date || ''}`,
-        `អតិថិជន: ${o.customer_name || ''}`,
+        'SmartIdeas Cambodia',
+        '-------------------------',
+        `វិក្កយបត្រ: ${o.order_id}`,
+        `ថ្ងៃទី: ${o.order_date || ''}`,
+        `ភ្ញៀវ: ${o.customer_name || ''}`,
         o.phone ? `ទូរស័ព្ទ: ${o.phone}` : '',
-        o.address ? `ទីតាំងដឹក: ${o.address}` : '',
-        '--------------------------------',
-        `• ${o.product_name || o.product_sku} (${o.product_sku}) x${o.quantity || 1}`,
-        '--------------------------------',
+        o.address ? `ទីតាំង: ${o.address}` : '',
+        '-------------------------',
+        `${o.product_name || o.product_sku} (${o.product_sku})`,
+        `x${o.quantity || 1}`,
+        '-------------------------',
         disc > 0 ? `បញ្ចុះតម្លៃ: -$${disc.toFixed(2)}` : '',
-        `ថ្លៃដឹកជញ្ជូន: ${deliv > 0 ? '+$' + deliv.toFixed(2) : '$0.00 (Free)'}`,
+        `ថ្លៃដឹក: ${deliv > 0 ? '+$' + deliv.toFixed(2) : '$0.00 (Free)'}`,
         `សរុបត្រូវបង់: $${Number(o.total_amount || 0).toFixed(2)}`,
-        `បានបង់ជាក់ស្តែង: $${Number(o.amount_paid || 0).toFixed(2)} (${o.payment_status || o.status || 'PENDING'})`,
+        `បានបង់: $${Number(o.amount_paid || 0).toFixed(2)} (${o.payment_status || o.status || 'PENDING'})`,
         o.notes ? `ចំណាំ: ${o.notes}` : '',
-        '--------------------------------',
-        '🙏 អរគុណបងដែលបានគាំទ្រ SmartIdeas!'
+        '-------------------------',
+        'អរគុណដែលគាំទ្រ SmartIdeas!'
       ].filter(Boolean).join('\n');
       document.getElementById('invoicePreviewBox').textContent = LAST_INVOICE_TEXT;
       document.getElementById('invoiceModal').classList.remove('hidden');
@@ -1385,8 +1501,8 @@
     }
 
     function printInvoice() {
-      const win = window.open('', '', 'width=400,height=600');
-      win.document.write(`<pre style="font-family:'Kantumruy Pro',sans-serif; font-size:13px; line-height:1.7; padding:16px;">${LAST_INVOICE_TEXT}</pre>`);
+      const win = window.open('', '', 'width=320,height=520');
+      win.document.write(`<pre style="font-family:'Kantumruy Pro',sans-serif; font-size:12px; line-height:1.55; padding:10px; max-width:300px; margin:0 auto;">${LAST_INVOICE_TEXT}</pre>`);
       win.document.close();
       win.focus();
       win.print();
@@ -1430,7 +1546,7 @@
       return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
     }
 
-    // 1. Report (Excludes CANCELLED from revenue & splits Collected vs Pending)
+    // 1. Report
     function renderReport() {
       const uniqueLeads = deduplicateLeads(DB.leads);
       const totalLeads = uniqueLeads.length;
@@ -1449,7 +1565,6 @@
         if (pst === 'PAID') return s;
         return s + Math.max(0, Number(o.total_amount || 0) - Number(o.amount_paid || 0));
       }, 0);
-      const totalRev = validOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
       const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
       const netProfit = collectedRev - totalExp;
       const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toUpperCase() !== 'HIDDEN' && !String(p.product_sku || '').startsWith('TOTAL'));
@@ -1623,6 +1738,7 @@
           const in24 = isWithin24Hours(l.last_chat_date);
           const fc = Number(l.follow_up_count || 0);
           const isSel = SELECTED_LEADS.has(String(l.customer_id));
+          const isPurchased = String(l.lead_status || '').toUpperCase() === 'PURCHASED';
           let fcBadge = '';
           if (fc === 1) fcBadge = `<span class="badge badge-blue">📨 ផ្ញើរួច #1</span>`;
           else if (fc === 2) fcBadge = `<span class="badge badge-amber">📨 ផ្ញើរួច #2</span>`;
@@ -1630,6 +1746,9 @@
           const cb = isAdmin
             ? `<input type="checkbox" class="lead-checkbox" ${in24 ? '' : 'disabled title="លើស 24 ម៉ោង"'} ${isSel ? 'checked' : ''} onchange="toggleSelectLead('${l.customer_id}', this.checked)" />`
             : '';
+          const primaryBtn = isPurchased
+            ? `<button class="btn btn-primary" onclick="openEditOrderByCustomer('${l.customer_id}')">✏️ កែវិក្កយបត្រ</button>`
+            : `<button class="btn btn-success" onclick="openSoldModal('${l.customer_id}')">✅ Sold</button>`;
           return `
             <div class="lead-card ${isSel ? 'selected' : ''}">
               <div class="lead-top">
@@ -1649,7 +1768,7 @@
               <div class="lead-note">${l.last_note || '—'}</div>
               <div class="lead-time">🕒 ${l.last_chat_date || '—'} ${l.last_follow_up_date ? `• ផ្ញើចុងក្រោយ: ${l.last_follow_up_date}` : ''}</div>
               <div class="lead-actions">
-                <button class="btn btn-success" onclick="openSoldModal('${l.customer_id}')">✅ Sold</button>
+                ${primaryBtn}
                 <button class="btn btn-warning" onclick="updateLeadStatus('${l.customer_id}', 'FOLLOW_UP')">📞 Follow Up</button>
                 <button class="btn btn-danger-soft" onclick="updateLeadStatus('${l.customer_id}', 'LOST')">✕ មិនទិញ</button>
               </div>
@@ -1665,7 +1784,7 @@
       renderLeads(); renderReport(); showToast(`បានប្តូរស្ថានភាពទៅ ${newStatus}`);
     }
 
-    // 3. Orders (View Invoice / Confirm Payment / Cancel)
+    // 3. Orders (View / Edit / Payment / Cancel)
     function getFilteredOrders() {
       const s = ERP_STATE.orders; const q = s.search.toLowerCase().trim();
       const allFiltered = (DB.orders || []).filter(o => {
@@ -1698,8 +1817,9 @@
           const pst = String(o.payment_status || o.status || 'NEW').toUpperCase();
           const isCancelled = pst === 'CANCELLED' || String(o.shipping_status || '').toUpperCase() === 'CANCELLED';
           const actions = isAdmin
-            ? `<div style="display:flex; gap:4px; flex-wrap:wrap;">
+            ? `<div style="display:flex; gap:4px; flex-wrap:nowrap;">
                 <button class="btn btn-sm" title="មើលវិក្កយបត្រ" onclick="viewOrderInvoice('${o.order_id}')">👁️</button>
+                ${!isCancelled ? `<button class="btn btn-sm" title="កែវិក្កយបត្រ" onclick="openEditOrderModal('${o.order_id}')">✏️</button>` : ''}
                 ${!isCancelled ? `<button class="btn btn-sm btn-success" title="កត់ត្រាទទួលលុយ" onclick="openPaymentModal('${o.order_id}')">💰</button>` : ''}
                 ${!isCancelled ? `<button class="btn btn-sm btn-danger-soft" title="Cancel Order" onclick="cancelOrderConfirm('${o.order_id}')">🚫</button>` : ''}
               </div>`
