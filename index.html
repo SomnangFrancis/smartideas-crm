@@ -805,7 +805,7 @@
     const API_EXPENSE_URL      = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-expense-save';
     const API_ORDER_URL        = 'https://graceful-walnut-809183.hostingersite.com/webhook/create-order-khqr';
     const API_ORDER_MANAGE_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-order-manage';
-    const API_CRM_LOG_URL      = 'https://graceful-walnut-809183.hostingersite.com/webhook/crm-lead-log';
+    const API_SMARTIDEAS_URL   = 'https://graceful-walnut-809183.hostingersite.com/webhook/smartideas-api';
 
     let LAST_INVOICE_TEXT = '';
     let USER_ROLE = sessionStorage.getItem('smartideas_role') === 'ADMIN' ? 'ADMIN' : 'STAFF';
@@ -1809,25 +1809,35 @@
     }
     async function updateLeadStatus(id, newStatus) {
       const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(id)) || {};
-      DB.leads.forEach(l => { if (String(l.customer_id) === String(id)) l.lead_status = newStatus; });
-      renderLeads(); renderReport();
       try {
-        const res = await fetch(API_CRM_LOG_URL, {
+        const res = await fetch(API_SMARTIDEAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            customer_id: String(id),
-            platform: lead.platform || 'Facebook',
+            action: 'update_lead_status',
+            user_role: USER_ROLE,
+            customer_id: String(id).trim(),
             customer_name: lead.customer_name || '',
-            interested_sku: lead.interested_sku || '',
+            platform: lead.platform || 'Facebook',
             lead_status: newStatus,
-            last_note: lead.last_note || `Updated to ${newStatus} from ERP`
+            note: lead.last_note || ''
           })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || out.ok === false) {
+          throw new Error(out.error || out.message || `HTTP ${res.status}`);
+        }
+        DB.leads.forEach(l => {
+          if (String(l.customer_id).trim() === String(id).trim()) {
+            l.lead_status = newStatus;
+            l.follow_up_needed = (newStatus === 'LOST' || newStatus === 'PURCHASED') ? 'NO' : 'YES';
+          }
+        });
+        renderLeads();
+        renderReport();
         showToast(`✅ បានរក្សាទុកស្ថានភាព ${newStatus} ចូល Google Sheet!`);
       } catch (err) {
-        showToast(`ប្តូរបានតែលើអេក្រង់ (មិនទាន់ចូល Sheet)៖ ${err.message}`, 'error');
+        showToast(`❌ រក្សាទុកមិនបាន៖ ${err.message}`, 'error');
       }
     }
 
