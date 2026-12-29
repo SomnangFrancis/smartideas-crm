@@ -267,6 +267,73 @@
     }
     .radio-inline input { width: auto !important; margin: 0; }
 
+    /* Standard Receipt Styles */
+    .rcpt {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .rcpt-head {
+      text-align: center;
+      border-bottom: 1px dashed #94a3b8;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .rcpt-brand { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+    .rcpt-sub { font-size: 11px; color: #64748b; }
+    .rcpt-title {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .rcpt-meta div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .rcpt-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; min-width: 0; }
+    .rcpt-table th, .rcpt-table td {
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 5px 2px;
+      vertical-align: top;
+      background: transparent;
+      color: #0f172a;
+    }
+    .rcpt-totals div {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .rcpt-grand {
+      font-size: 14px;
+      font-weight: 700;
+      border-top: 1px solid #0f172a;
+      border-bottom: 1px solid #0f172a;
+      padding: 5px 0;
+      margin: 5px 0;
+    }
+    .rcpt-note {
+      margin-top: 8px;
+      font-size: 11px;
+      background: #f8fafc;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: #334155;
+    }
+    .rcpt-foot { text-align: center; margin-top: 10px; font-size: 11px; font-weight: 600; color: #059669; }
+
     .toast-container { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 80; }
     .toast {
       background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 12px;
@@ -753,11 +820,11 @@
     </div>
   </div>
 
-  <!-- Mini Thermal Receipt Preview Modal -->
+  <!-- Standard Receipt Preview Modal -->
   <div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
-    <div class="modal" style="max-width:330px; padding:14px;">
-      <h3 style="font-size:14px; margin-bottom:8px; text-align:center;">🧾 វិក្កយបត្រ (Mini Receipt)</h3>
-      <div id="invoicePreviewBox" style="background:var(--soft); border:1px dashed var(--border); border-radius:10px; padding:12px; font-family:inherit; font-size:12px; line-height:1.55; white-space:pre-wrap;"></div>
+    <div class="modal" style="max-width:380px; padding:14px;">
+      <h3 style="font-size:14px; margin-bottom:8px; text-align:center;">🧾 វិក្កយបត្រ (Official Receipt)</h3>
+      <div id="invoicePreviewBox"></div>
       <div class="modal-actions" style="justify-content:space-between; margin-top:10px;">
         <button class="btn btn-sm" onclick="closeModals()">បិទ</button>
         <div style="display:flex; gap:6px;">
@@ -808,6 +875,7 @@
     const API_SMARTIDEAS_URL   = 'https://graceful-walnut-809183.hostingersite.com/webhook/smartideas-api';
 
     let LAST_INVOICE_TEXT = '';
+    let LAST_INVOICE_HTML = '';
     let USER_ROLE = sessionStorage.getItem('smartideas_role') === 'ADMIN' ? 'ADMIN' : 'STAFF';
     let USER_NAME = sessionStorage.getItem('smartideas_user') || 'Staff';
 
@@ -967,6 +1035,64 @@
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
+    }
+
+    // Standard Receipt Builder
+    function buildStandardInvoice({
+      orderId, orderDate, customerName, phone, address,
+      productName, sku, qty, unitPrice, discount = 0, deliveryFee = 0,
+      totalAmount, amountPaid = 0, paymentMethod = 'COD', status = 'PENDING', notes = ''
+    }) {
+      const q = Math.max(1, Number(qty || 1));
+      const subtotal = Number(unitPrice || 0) * q;
+      const disc = Number(discount || 0);
+      const deliv = Number(deliveryFee || 0);
+      const total = Number(totalAmount || Math.max(0, subtotal - disc + deliv));
+      const paid = Number(amountPaid || 0);
+      const balance = Math.max(0, total - paid);
+
+      return `
+        <div class="rcpt">
+          <div class="rcpt-head">
+            <div class="rcpt-brand">SMARTIDEAS CAMBODIA</div>
+            <div class="rcpt-sub">Studio Audio • Sound Cards • Microphones</div>
+            <div class="rcpt-title">OFFICIAL RECEIPT / វិក្កយបត្រ</div>
+          </div>
+          <div class="rcpt-meta">
+            <div><span>No:</span><strong>${orderId || ''}</strong></div>
+            <div><span>Date:</span><span>${orderDate || ''}</span></div>
+            <div><span>Customer:</span><span>${customerName || 'Walk-in'}</span></div>
+            ${phone ? `<div><span>Phone:</span><span>${phone}</span></div>` : ''}
+            ${address ? `<div><span>Address:</span><span>${address}</span></div>` : ''}
+          </div>
+          <table class="rcpt-table">
+            <thead>
+              <tr>
+                <th>Item / ទំនិញ</th>
+                <th style="text-align:center;">Qty</th>
+                <th style="text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div><strong>${productName || sku || ''}</strong></div><small style="color:#64748b;">${sku || ''}</small></td>
+                <td style="text-align:center;">x${q}</td>
+                <td style="text-align:right;">$${subtotal.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="rcpt-totals">
+            <div><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+            ${disc > 0 ? `<div><span>Discount</span><span>-$${disc.toFixed(2)}</span></div>` : ''}
+            <div><span>Delivery</span><span>${deliv > 0 ? '$' + deliv.toFixed(2) : 'FREE'}</span></div>
+            <div class="rcpt-grand"><span>TOTAL (${paymentMethod})</span><span>$${total.toFixed(2)}</span></div>
+            <div><span>Paid (${status})</span><span>$${paid.toFixed(2)}</span></div>
+            ${balance > 0 ? `<div><span>Balance Due</span><strong>$${balance.toFixed(2)}</strong></div>` : ''}
+          </div>
+          ${notes ? `<div class="rcpt-note">Note: ${notes}</div>` : ''}
+          <div class="rcpt-foot">សូមអរគុណដែលបានគាំទ្រ SmartIdeas!</div>
+        </div>
+      `;
     }
 
     // Broadcast Functions
@@ -1161,9 +1287,7 @@
       }
     }
 
-    // =========================================================
-    // Mini Sold / Edit Order Modal (No Duplicates + Auto-fill Phone/Address)
-    // =========================================================
+    // Mini Sold / Edit Order Modal
     function populateOrderSkuSelect(selectedSku = '') {
       const activeProds = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL'));
       document.getElementById('ordSku').innerHTML = activeProds.map(p =>
@@ -1208,11 +1332,8 @@
 
     function openEditOrderByCustomer(customerId) {
       const latestOrder = getLatestOrderByCustomer(customerId);
-      if (latestOrder) {
-        openEditOrderModal(latestOrder.order_id);
-      } else {
-        openSoldModal(customerId);
-      }
+      if (latestOrder) openEditOrderModal(latestOrder.order_id);
+      else openSoldModal(customerId);
     }
 
     function openEditOrderModal(orderId) {
@@ -1363,6 +1484,9 @@
               note
             })
           });
+          if (customer_id) {
+            await updateLeadStatus(customer_id, 'PURCHASED', true);
+          }
         }
       } catch (err) {
         showToast('កំណត់ចំណាំ៖ ផ្ញើទៅ n8n មិនជោគជ័យ៖ ' + err.message, 'error');
@@ -1371,30 +1495,49 @@
         btn.disabled = false;
       }
 
-      const delivLine = delivType === 'paid' ? `+$${delivery_fee.toFixed(2)}` : '$0.00 (Free)';
+      const delivLine = delivType === 'paid' ? `+$${delivery_fee.toFixed(2)}` : 'FREE';
       LAST_INVOICE_TEXT = [
-        'SmartIdeas Cambodia',
-        '-------------------------',
-        `វិក្កយបត្រ: ${ordId}`,
-        `ថ្ងៃទី: ${nowStr}`,
-        `ភ្ញៀវ: ${customer_name}`,
-        phone ? `ទូរស័ព្ទ: ${phone}` : '',
-        address ? `ទីតាំង: ${address}` : '',
-        '-------------------------',
+        '🧾 SMARTIDEAS CAMBODIA',
+        '━━━━━━━━━━━━━━━━━━━━',
+        `លេខវិក្កយបត្រ : ${ordId}`,
+        `កាលបរិច្ឆេទ : ${nowStr}`,
+        `អតិថិជន     : ${customer_name}`,
+        phone ? `ទូរស័ព្ទ      : ${phone}` : '',
+        address ? `ទីតាំង       : ${address}` : '',
+        '━━━━━━━━━━━━━━━━━━━━',
         `${product_name} (${product_sku})`,
         `x${quantity}  =  $${subtotal.toFixed(2)}`,
-        '-------------------------',
-        discount > 0 ? `បញ្ចុះតម្លៃ: -$${discount.toFixed(2)}` : '',
-        `ថ្លៃដឹក: ${delivLine}`,
-        `សរុបត្រូវបង់: $${total_amount.toFixed(2)}`,
-        `ទូទាត់: ${payment_method}`,
-        note ? `ចំណាំ: ${note}` : '',
-        '-------------------------',
-        'អរគុណដែលគាំទ្រ SmartIdeas!'
+        '━━━━━━━━━━━━━━━━━━━━',
+        discount > 0 ? `បញ្ចុះតម្លៃ : -$${discount.toFixed(2)}` : '',
+        `ថ្លៃដឹកជញ្ជូន : ${delivLine}`,
+        `សរុបត្រូវបង់ : $${total_amount.toFixed(2)}`,
+        `ទូទាត់តាម    : ${payment_method}`,
+        note ? `កំណត់ចំណាំ  : ${note}` : '',
+        '━━━━━━━━━━━━━━━━━━━━',
+        'សូមអរគុណដែលបានគាំទ្រ SmartIdeas!'
       ].filter(Boolean).join('\n');
 
+      LAST_INVOICE_HTML = buildStandardInvoice({
+        orderId: ordId,
+        orderDate: nowStr,
+        customerName: customer_name,
+        phone,
+        address,
+        productName: product_name,
+        sku: product_sku,
+        qty: quantity,
+        unitPrice: unit_price,
+        discount,
+        deliveryFee: delivery_fee,
+        totalAmount: total_amount,
+        amountPaid: 0,
+        paymentMethod: payment_method,
+        status: payment_method === 'COD' ? 'COD_PENDING' : 'UNPAID',
+        notes: note
+      });
+
       closeModals();
-      document.getElementById('invoicePreviewBox').textContent = LAST_INVOICE_TEXT;
+      document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML;
       document.getElementById('invoiceModal').classList.remove('hidden');
       showToast(isEdit ? `✅ បានកែវិក្កយបត្រ ${ordId}` : '✅ បានបង្កើតវិក្កយបត្រជោគជ័យ!');
       await loadAllData();
@@ -1405,27 +1548,50 @@
       if (!o) return;
       const deliv = Number(o.delivery_fee || 0);
       const disc = Number(o.discount_amount || 0);
+      const qty = Math.max(1, Number(o.quantity || 1));
+      const unitPrice = Number(o.unit_price || ((Number(o.total_amount || 0) + disc - deliv) / qty));
+
       LAST_INVOICE_TEXT = [
-        'SmartIdeas Cambodia',
-        '-------------------------',
-        `វិក្កយបត្រ: ${o.order_id}`,
-        `ថ្ងៃទី: ${o.order_date || ''}`,
-        `ភ្ញៀវ: ${o.customer_name || ''}`,
-        o.phone ? `ទូរស័ព្ទ: ${o.phone}` : '',
-        o.address ? `ទីតាំង: ${o.address}` : '',
-        '-------------------------',
+        '🧾 SMARTIDEAS CAMBODIA',
+        '━━━━━━━━━━━━━━━━━━━━',
+        `លេខវិក្កយបត្រ : ${o.order_id}`,
+        `កាលបរិច្ឆេទ : ${o.order_date || ''}`,
+        `អតិថិជន     : ${o.customer_name || ''}`,
+        o.phone ? `ទូរស័ព្ទ      : ${o.phone}` : '',
+        o.address ? `ទីតាំង       : ${o.address}` : '',
+        '━━━━━━━━━━━━━━━━━━━━',
         `${o.product_name || o.product_sku} (${o.product_sku})`,
-        `x${o.quantity || 1}`,
-        '-------------------------',
-        disc > 0 ? `បញ្ចុះតម្លៃ: -$${disc.toFixed(2)}` : '',
-        `ថ្លៃដឹក: ${deliv > 0 ? '+$' + deliv.toFixed(2) : '$0.00 (Free)'}`,
-        `សរុបត្រូវបង់: $${Number(o.total_amount || 0).toFixed(2)}`,
-        `បានបង់: $${Number(o.amount_paid || 0).toFixed(2)} (${o.payment_status || o.status || 'PENDING'})`,
-        o.notes ? `ចំណាំ: ${o.notes}` : '',
-        '-------------------------',
-        'អរគុណដែលគាំទ្រ SmartIdeas!'
+        `x${qty}  =  $${(unitPrice * qty).toFixed(2)}`,
+        '━━━━━━━━━━━━━━━━━━━━',
+        disc > 0 ? `បញ្ចុះតម្លៃ : -$${disc.toFixed(2)}` : '',
+        `ថ្លៃដឹកជញ្ជូន : ${deliv > 0 ? '$' + deliv.toFixed(2) : 'FREE'}`,
+        `សរុបត្រូវបង់ : $${Number(o.total_amount || 0).toFixed(2)}`,
+        `បានបង់       : $${Number(o.amount_paid || 0).toFixed(2)} (${o.payment_status || o.status || 'PENDING'})`,
+        o.notes ? `កំណត់ចំណាំ  : ${o.notes}` : '',
+        '━━━━━━━━━━━━━━━━━━━━',
+        'សូមអរគុណដែលបានគាំទ្រ SmartIdeas!'
       ].filter(Boolean).join('\n');
-      document.getElementById('invoicePreviewBox').textContent = LAST_INVOICE_TEXT;
+
+      LAST_INVOICE_HTML = buildStandardInvoice({
+        orderId: o.order_id,
+        orderDate: o.order_date,
+        customerName: o.customer_name,
+        phone: o.phone,
+        address: o.address,
+        productName: o.product_name || o.product_sku,
+        sku: o.product_sku,
+        qty,
+        unitPrice,
+        discount: disc,
+        deliveryFee: deliv,
+        totalAmount: o.total_amount || 0,
+        amountPaid: o.amount_paid || 0,
+        paymentMethod: o.payment_method || 'COD',
+        status: o.payment_status || o.status || 'PENDING',
+        notes: o.notes || ''
+      });
+
+      document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML;
       document.getElementById('invoiceModal').classList.remove('hidden');
     }
 
@@ -1529,8 +1695,27 @@
     }
 
     function printInvoice() {
-      const win = window.open('', '', 'width=320,height=520');
-      win.document.write(`<pre style="font-family:'Kantumruy Pro',sans-serif; font-size:12px; line-height:1.55; padding:10px; max-width:300px; margin:0 auto;">${LAST_INVOICE_TEXT}</pre>`);
+      const win = window.open('', '', 'width=420,height=640');
+      win.document.write(`
+        <html><head><title>SmartIdeas Receipt</title>
+        <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+        <style>
+          body { font-family:'Kantumruy Pro',sans-serif; margin:0; padding:16px; background:#fff; color:#0f172a; }
+          .rcpt { max-width:340px; margin:0 auto; border:1px solid #cbd5e1; border-radius:10px; padding:14px; }
+          .rcpt-head { text-align:center; border-bottom:1px dashed #94a3b8; padding-bottom:8px; margin-bottom:8px; }
+          .rcpt-brand { font-size:16px; font-weight:700; letter-spacing:0.4px; }
+          .rcpt-sub { font-size:11px; color:#64748b; }
+          .rcpt-title { display:inline-block; margin-top:6px; font-size:11px; font-weight:700; background:#f1f5f9; padding:3px 8px; border-radius:6px; }
+          .rcpt-meta div { display:flex; justify-content:space-between; gap:8px; font-size:12px; margin-bottom:4px; }
+          .rcpt-table { width:100%; border-collapse:collapse; margin:10px 0; font-size:12px; }
+          .rcpt-table th, .rcpt-table td { border-bottom:1px dashed #cbd5e1; padding:6px 2px; vertical-align:top; }
+          .rcpt-totals div { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
+          .rcpt-grand { font-size:14px; font-weight:700; border-top:1px solid #0f172a; border-bottom:1px solid #0f172a; padding:6px 0; margin:6px 0; }
+          .rcpt-note { margin-top:8px; font-size:11px; background:#f8fafc; padding:6px 8px; border-radius:6px; }
+          .rcpt-foot { text-align:center; margin-top:12px; font-size:12px; font-weight:600; color:#059669; }
+          @media print { body { padding:0; } .rcpt { border:none; max-width:100%; } }
+        </style></head><body>${LAST_INVOICE_HTML}</body></html>
+      `);
       win.document.close();
       win.focus();
       win.print();
@@ -1807,7 +1992,7 @@
       document.getElementById('leadsLoadMore').innerHTML = res.hasMore
         ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">បង្ហាញបន្ថែម (+20)</button>` : '';
     }
-    async function updateLeadStatus(id, newStatus) {
+    async function updateLeadStatus(id, newStatus, silent = false) {
       const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(id)) || {};
       try {
         const res = await fetch(API_SMARTIDEAS_URL, {
@@ -1835,9 +2020,9 @@
         });
         renderLeads();
         renderReport();
-        showToast(`✅ បានរក្សាទុកស្ថានភាព ${newStatus} ចូល Google Sheet!`);
+        if (!silent) showToast(`✅ បានរក្សាទុកស្ថានភាព ${newStatus} ចូល Google Sheet!`);
       } catch (err) {
-        showToast(`❌ រក្សាទុកមិនបាន៖ ${err.message}`, 'error');
+        if (!silent) showToast(`❌ រក្សាទុកមិនបាន៖ ${err.message}`, 'error');
       }
     }
 
