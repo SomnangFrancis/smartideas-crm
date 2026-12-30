@@ -532,6 +532,7 @@
           <input type="file" id="boostCsvInput" accept=".csv,text/csv" class="hidden" onchange="handleBoostCsvImport(event)" />
         </label>
         <button class="btn" onclick="exportToCSV(getFilteredBoost().items, 'SmartIdeas_Ads_Boost')">📤 Export CSV</button>
+        <button class="btn btn-success admin-only" id="saveBoostBtn" onclick="saveBoostToSheet()">💾 Save to Sheet</button>
         <button class="btn btn-danger-soft admin-only" onclick="clearBoostCache()">🗑️ លុប Cache</button>
       </div>
       <div class="meta-row">
@@ -739,6 +740,7 @@
     const API_ORDER_URL        = 'https://graceful-walnut-809183.hostingersite.com/webhook/create-order-khqr';
     const API_ORDER_MANAGE_URL = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-order-manage';
     const API_SMARTIDEAS_URL   = 'https://graceful-walnut-809183.hostingersite.com/webhook/smartideas-api';
+    const API_BOOST_SAVE_URL   = 'https://graceful-walnut-809183.hostingersite.com/webhook/erp-boost-save';
     const BOOST_CACHE_KEY      = 'smartideas_ads_boost_v1';
 
     let LAST_INVOICE_TEXT = '';
@@ -975,6 +977,19 @@
       }).filter(r => r.spend > 0 || r.impressions > 0 || r.messages > 0);
     }
 
+    function mergeBoostRowsMap(existingRows, incomingRows) {
+      const map = new Map();
+      const toKey = (r) => [
+        normalizeDateIso(r.date_only),
+        String(r.campaign_name || '').trim().toLowerCase(),
+        String(r.product_sku || 'GENERAL').trim().toLowerCase()
+      ].join('|');
+
+      (existingRows || []).forEach(r => map.set(toKey(r), { ...r, date_only: normalizeDateIso(r.date_only) }));
+      (incomingRows || []).forEach(r => map.set(toKey(r), { ...r, date_only: normalizeDateIso(r.date_only) }));
+      return Array.from(map.values()).sort((a, b) => a.date_only.localeCompare(b.date_only));
+    }
+
     function handleBoostCsvImport(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -982,13 +997,39 @@
       reader.onload = () => {
         const rows = parseCsvRows(String(reader.result || ''));
         if (!rows.length) return showToast('មិនមានទិន្នន័យ Boost ក្នុង CSV ទេ!', 'error');
-        DB.adsBoost = rows;
+        DB.adsBoost = mergeBoostRowsMap(DB.adsBoost, rows);
         localStorage.setItem(BOOST_CACHE_KEY, JSON.stringify(DB.adsBoost));
         renderBoost();
-        showToast(`✅ បាន Import ${rows.length} Campaigns រួចរាល់!`);
+        showToast(`✅ បាន Import ${rows.length} ជួរ (សរុប ${DB.adsBoost.length} Campaigns, មិនស្ទួន)!`);
       };
       reader.readAsText(file);
       event.target.value = '';
+    }
+
+    async function saveBoostToSheet() {
+      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិ Save ទេ!', 'error');
+      const rows = DB.adsBoost || [];
+      if (!rows.length) return showToast('គ្មានទិន្នន័យ Boost ដើម្បី Save ទេ!', 'error');
+
+      const btn = document.getElementById('saveBoostBtn');
+      const prev = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = '⏳ Saving...'; btn.disabled = true; }
+
+      try {
+        const res = await fetch(API_BOOST_SAVE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_role: USER_ROLE, rows })
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        showToast(`✅ Sync ទៅ Ads_Boost រួចរាល់ (${out.total_rows || rows.length} ជួរ)!`);
+        await loadAllData();
+      } catch (err) {
+        showToast('Save មិនបាន៖ ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.textContent = prev || '💾 Save to Sheet'; btn.disabled = false; }
+      }
     }
 
     function clearBoostCache() {
