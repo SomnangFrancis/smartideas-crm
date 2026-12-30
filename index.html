@@ -247,6 +247,7 @@
       color: var(--text); outline: none;
     }
     .form-group textarea { min-height: 110px; resize: vertical; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     .radio-inline {
@@ -256,7 +257,6 @@
     }
     .radio-inline input { width: auto !important; margin: 0; }
 
-    /* Receipt Styles */
     .rcpt {
       background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;
       border-radius: 10px; padding: 14px; font-size: 12px; line-height: 1.5;
@@ -300,8 +300,6 @@
   </style>
 </head>
 <body>
-
-  <!-- Header -->
   <header class="header">
     <div class="brand">
       <div class="logo">SI</div>
@@ -318,7 +316,6 @@
   </header>
 
   <main class="container">
-    <!-- Tabs -->
     <nav class="tabs">
       <button class="tab-btn active" data-tab="report" onclick="switchTab('report')">📊 របាយការណ៍</button>
       <button class="tab-btn" data-tab="leads" onclick="switchTab('leads')">👥 ភ្ញៀវ (Leads)</button>
@@ -328,10 +325,8 @@
       <button class="tab-btn" data-tab="boost" onclick="switchTab('boost')">🚀 Boost</button>
     </nav>
 
-    <!-- TAB 1: REPORT -->
     <section id="tab-report" class="tab-panel">
       <div class="kpi-grid" id="report-kpis"></div>
-
       <div class="charts-grid">
         <div class="chart-card">
           <div class="chart-title">🔻 Deals Pipeline (អត្រាបំប្លែងភ្ញៀវ)</div>
@@ -342,7 +337,6 @@
           <div class="followup-list" id="upcomingFollowups"></div>
         </div>
       </div>
-
       <div class="charts-grid">
         <div class="chart-card wide">
           <div class="chart-title">📈 ចំណូល ទល់នឹង ចំណាយ តាមខែ ($)</div>
@@ -361,7 +355,6 @@
           <div class="chart-box"><canvas id="topSkusChart"></canvas></div>
         </div>
       </div>
-
       <div class="charts-grid">
         <div class="chart-card">
           <div class="chart-title">🏆 Team Performance (AI Bot vs បុគ្គលិក)</div>
@@ -379,7 +372,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: LEADS -->
     <section id="tab-leads" class="tab-panel hidden">
       <div class="filter-bar">
         <input type="text" id="leadSearch" autocomplete="off" placeholder="🔍 ស្វែងរកឈ្មោះភ្ញៀវ, ID, សារចុងក្រោយ..." oninput="ERP_STATE.leads.search = this.value; ERP_STATE.leads.limit = 20; renderLeads();" />
@@ -424,7 +416,6 @@
       <div class="load-more-wrap" id="leadsLoadMore"></div>
     </section>
 
-    <!-- TAB 3: ORDERS -->
     <section id="tab-orders" class="tab-panel hidden">
       <div class="kpi-grid" id="ordersKpis"></div>
       <div class="filter-bar">
@@ -463,7 +454,6 @@
       <div class="load-more-wrap" id="ordersLoadMore"></div>
     </section>
 
-    <!-- TAB 4: PRODUCTS -->
     <section id="tab-products" class="tab-panel hidden">
       <div class="filter-bar">
         <input type="text" id="prodSearch" autocomplete="off" placeholder="🔍 ស្វែងរក SKU, ឈ្មោះទំនិញ..." oninput="ERP_STATE.products.search = this.value; renderProducts();" />
@@ -499,7 +489,6 @@
       </div>
     </section>
 
-    <!-- TAB 5: EXPENSES -->
     <section id="tab-expenses" class="tab-panel hidden">
       <div class="kpi-grid" id="expensesKpis"></div>
       <div class="filter-bar">
@@ -532,7 +521,6 @@
       <div class="load-more-wrap" id="expensesLoadMore"></div>
     </section>
 
-    <!-- TAB 6: BOOST ANALYTICS -->
     <section id="tab-boost" class="tab-panel hidden">
       <div class="kpi-grid" id="boostKpis"></div>
       <div class="filter-bar">
@@ -550,14 +538,12 @@
         <span id="boostCountText">បង្ហាញ 0 Campaigns</span>
         <span style="font-size:12px;">Sheet tab: <code>Ads_Boost</code> (<code>date_only, campaign_name, product_sku, spend, impressions, messages, notes</code>)</span>
       </div>
-
       <div class="charts-grid">
         <div class="chart-card wide">
           <div class="chart-title">📊 Boost Spend vs Order Revenue vs Collected Cash ($)</div>
           <div class="chart-box"><canvas id="boostChart"></canvas></div>
         </div>
       </div>
-
       <div class="table-wrap">
         <table>
           <thead>
@@ -573,28 +559,27 @@
     </section>
   </main>
 
-  <!-- Floating Broadcast Bar -->
   <div id="broadcastBar" class="floating-bar hidden">
     <span id="selectedCountText">បានជ្រើស 0 នាក់</span>
     <button class="btn btn-primary btn-sm" onclick="openBroadcastModal()">📢 ផ្ញើសារ Follow-up</button>
     <button class="btn btn-sm" style="background:transparent;color:#fff;border-color:#475569;" onclick="clearSelectedLeads()">✕</button>
   </div>
 
-  <!-- Broadcast Modal -->
+  <!-- Modals -->
   <div id="broadcastModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal">
       <h3>📢 ផ្ញើសារ Follow-up (Safe 24h)</h3>
       <div class="form-group">
-        <label>ជ្រើស Script ស្រាប់ៗ (Quick Template)</label>
+        <label>ជ្រើស Script ស្រាប់ៗ</label>
         <select id="msgTemplate" onchange="applyTemplate(this.value)">
           <option value="">-- ជ្រើសរើស Script គំរូ --</option>
           <option value="close">🔥 បិទការលក់ (ក្នុង 24h)</option>
           <option value="care3d">💚 ថែទាំក្រោយទិញ ៣ ថ្ងៃ</option>
-          <option value="upsell">🎁 ប្រូម៉ូសិនគ្រឿងបន្លាស់ (ភ្ញៀវចាស់)</option>
+          <option value="upsell">🎁 ប្រូម៉ូសិនគ្រឿងបន្លាស់</option>
         </select>
       </div>
       <div class="form-group">
-        <label>សារផ្ញើចេញ (ប្រើ <code>{{name}}</code> ដើម្បីជំនួសឈ្មោះភ្ញៀវស្វ័យប្រវត្តិ)</label>
+        <label>សារផ្ញើចេញ</label>
         <textarea id="broadcastMessage" placeholder="សួស្តីបង {{name}}! ..."></textarea>
       </div>
       <div class="modal-actions">
@@ -604,14 +589,13 @@
     </div>
   </div>
 
-  <!-- Purchase Modal -->
   <div id="purchaseModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal">
       <h3>📦 ទិញទំនិញចូលស្តុក (Stock In)</h3>
-      <div class="form-group"><label>ជ្រើសរើសទំនិញ (SKU)</label><select id="purSku"></select></div>
-      <div class="form-group"><label>ចំនួនទិញចូល</label><input type="number" id="purQty" min="1" value="1" /></div>
+      <div class="form-group"><label>SKU</label><select id="purSku"></select></div>
+      <div class="form-group"><label>ចំនួន</label><input type="number" id="purQty" min="1" value="1" /></div>
       <div class="form-group"><label>តម្លៃទិញសរុប ($)</label><input type="number" id="purCost" min="0" step="0.01" /></div>
-      <div class="form-group"><label>ចំណាំ (Note)</label><input type="text" id="purNote" /></div>
+      <div class="form-group"><label>កំណត់ចំណាំ</label><input type="text" id="purNote" /></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModals()">បោះបង់</button>
         <button class="btn btn-primary" id="savePurBtn" onclick="submitPurchase()">💾 រក្សាទុក</button>
@@ -619,13 +603,12 @@
     </div>
   </div>
 
-  <!-- Edit Stock Modal -->
   <div id="editStockModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal">
       <h3>✏️ កែប្រែស្តុក និងតម្លៃ</h3>
-      <div class="form-group"><label>ទំនិញ (SKU)</label><input type="text" id="editSku" disabled /></div>
-      <div class="form-group"><label>ចំនួនស្តុកជាក់ស្តែង (stock_qty)</label><input type="number" id="editStockQty" min="0" /></div>
-      <div class="form-group"><label>តម្លៃលក់ ($) (selling_price)</label><input type="number" id="editSellPrice" min="0" step="0.01" /></div>
+      <div class="form-group"><label>SKU</label><input type="text" id="editSku" disabled /></div>
+      <div class="form-group"><label>stock_qty</label><input type="number" id="editStockQty" min="0" /></div>
+      <div class="form-group"><label>selling_price ($)</label><input type="number" id="editSellPrice" min="0" step="0.01" /></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModals()">បោះបង់</button>
         <button class="btn btn-primary" id="saveEditBtn" onclick="submitEditStock()">💾 រក្សាទុក</button>
@@ -633,7 +616,6 @@
     </div>
   </div>
 
-  <!-- Add / Edit Expense Modal -->
   <div id="expenseModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal">
       <h3 id="expenseModalTitle">💸 បញ្ចូលចំណាយថ្មី</h3>
@@ -649,7 +631,7 @@
           <option value="Other">Other (ផ្សេងៗ)</option>
         </select>
       </div>
-      <div class="form-group"><label>បរិយាយ (Note)</label><input type="text" id="expNoteInput" /></div>
+      <div class="form-group"><label>បរិយាយ</label><input type="text" id="expNoteInput" /></div>
       <div class="form-group"><label>ទឹកប្រាក់ ($)</label><input type="number" id="expAmountInput" min="0.01" step="0.01" /></div>
       <div class="modal-actions">
         <button class="btn" onclick="closeModals()">បោះបង់</button>
@@ -658,32 +640,27 @@
     </div>
   </div>
 
-  <!-- Sold / Edit Order Modal -->
   <div id="soldModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal modal-mini" style="max-height:94vh; overflow-y:auto;">
       <h3 id="soldModalTitle">✅ បង្កើតការកុម្ម៉ង់ &amp; វិក្កយបត្រ</h3>
-      <input type="hidden" id="ordEditId" />
-      <input type="hidden" id="ordCustomerId" />
+      <input type="hidden" id="ordEditId" /><input type="hidden" id="ordCustomerId" />
       <div class="form-group"><label>ឈ្មោះអតិថិជន</label><input type="text" id="ordCustomerName" /></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div class="form-group"><label>លេខទូរស័ព្ទ</label><input type="text" id="ordPhone" /></div>
-        <div class="form-group">
-          <label>វិធីទូទាត់</label>
-          <select id="ordPayment"><option value="COD">COD (បង់ពេលដឹក)</option><option value="KHQR">KHQR / ABA</option></select>
-        </div>
+        <div class="form-group"><label>វិធីទូទាត់</label><select id="ordPayment"><option value="COD">COD</option><option value="KHQR">KHQR / ABA</option></select></div>
       </div>
-      <div class="form-group"><label>អាសយដ្ឋានដឹកជញ្ជូន</label><input type="text" id="ordAddress" /></div>
+      <div class="form-group"><label>អាសយដ្ឋាន</label><input type="text" id="ordAddress" /></div>
       <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px;">
-        <div class="form-group"><label>ទំនិញ (SKU)</label><select id="ordSku" onchange="calcOrderTotal()"></select></div>
+        <div class="form-group"><label>SKU</label><select id="ordSku" onchange="calcOrderTotal()"></select></div>
         <div class="form-group"><label>ចំនួន</label><input type="number" id="ordQty" min="1" value="1" oninput="calcOrderTotal()" /></div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:8px; align-items:end;">
         <div class="form-group"><label>បញ្ចុះតម្លៃ ($)</label><input type="number" id="ordDiscount" min="0" step="0.5" value="0" oninput="calcOrderTotal()" /></div>
         <div class="form-group">
-          <label>ថ្លៃដឹកជញ្ជូន</label>
+          <label>ថ្លៃដឹក</label>
           <div style="display:flex; gap:10px; height:33px; align-items:center;">
-            <label class="radio-inline"><input type="radio" name="delivType" value="free" checked onchange="toggleDeliveryFee()" /> 🟢 ហ្វ្រីដឹក</label>
-            <label class="radio-inline"><input type="radio" name="delivType" value="paid" onchange="toggleDeliveryFee()" /> 🟡 ទូទាត់ថែម</label>
+            <label class="radio-inline"><input type="radio" name="delivType" value="free" checked onchange="toggleDeliveryFee()" /> 🟢 ហ្វ្រី</label>
+            <label class="radio-inline"><input type="radio" name="delivType" value="paid" onchange="toggleDeliveryFee()" /> 🟡 បង់ថែម</label>
           </div>
         </div>
       </div>
@@ -695,12 +672,12 @@
           <button type="button" class="btn btn-sm" onclick="setDeliveryFee(2.5)">$2.5</button>
         </div>
       </div>
-      <div class="form-group"><label>កំណត់ចំណាំ (Note)</label><input type="text" id="ordNote" /></div>
+      <div class="form-group"><label>កំណត់ចំណាំ</label><input type="text" id="ordNote" /></div>
       <div style="background:var(--soft); border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-top:4px; font-size:12px;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>សរុបទំនិញ៖</span><span id="ordSubtotalTxt">$0.00</span></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>បញ្ចុះតម្លៃ៖</span><span id="ordDiscountTxt">-$0.00</span></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>ថ្លៃដឹកជញ្ជូន៖</span><span id="ordDeliveryTxt">$0.00 (Free)</span></div>
-        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; color:var(--green); border-top:1px dashed var(--border); padding-top:4px;"><span>សរុបត្រូវបង់៖</span><span id="ordGrandTotalTxt">$0.00</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Subtotal:</span><span id="ordSubtotalTxt">$0.00</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Discount:</span><span id="ordDiscountTxt">-$0.00</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Delivery:</span><span id="ordDeliveryTxt">$0.00 (Free)</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; color:var(--green); border-top:1px dashed var(--border); padding-top:4px;"><span>TOTAL:</span><span id="ordGrandTotalTxt">$0.00</span></div>
       </div>
       <div class="modal-actions">
         <button class="btn btn-sm" onclick="closeModals()">បោះបង់</button>
@@ -709,15 +686,14 @@
     </div>
   </div>
 
-  <!-- Payment Modal -->
   <div id="paymentModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal modal-mini">
-      <h3>💰 កត់ត្រាការទទួលលុយ (Payment)</h3>
+      <h3>💰 កត់ត្រាការទទួលលុយ</h3>
       <input type="hidden" id="payOrderId" /><input type="hidden" id="payCustomerId" /><input type="hidden" id="payTotalAmount" />
-      <div class="form-group"><label>លេខវិក្កយបត្រ</label><input type="text" id="payOrderIdShow" disabled /></div>
-      <div class="form-group"><label>ទឹកប្រាក់ត្រូវបង់សរុប ($)</label><input type="text" id="payTotalShow" disabled /></div>
-      <div class="form-group"><label>ចំនួនលុយទទួលបានជាក់ស្តែង ($)</label><input type="number" id="payAmountInput" min="0" step="0.01" /></div>
-      <div class="form-group"><label>កំណត់ចំណាំ (Note)</label><input type="text" id="payNoteInput" /></div>
+      <div class="form-group"><label>Order ID</label><input type="text" id="payOrderIdShow" disabled /></div>
+      <div class="form-group"><label>Total ($)</label><input type="text" id="payTotalShow" disabled /></div>
+      <div class="form-group"><label>Paid ($)</label><input type="number" id="payAmountInput" min="0" step="0.01" /></div>
+      <div class="form-group"><label>Note</label><input type="text" id="payNoteInput" /></div>
       <div class="modal-actions">
         <button class="btn btn-sm" onclick="closeModals()">បោះបង់</button>
         <button class="btn btn-sm btn-success" id="savePayBtn" onclick="submitPaymentUpdate()">✅ រក្សាទុក</button>
@@ -725,7 +701,6 @@
     </div>
   </div>
 
-  <!-- Receipt Preview Modal -->
   <div id="invoiceModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal" style="max-width:380px; padding:14px;">
       <h3 style="font-size:14px; margin-bottom:8px; text-align:center;">🧾 វិក្កយបត្រ (Receipt)</h3>
@@ -740,7 +715,6 @@
     </div>
   </div>
 
-  <!-- Admin PIN Login Modal -->
   <div id="pinModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
     <div class="modal" style="max-width:360px;text-align:center;">
       <h3>🔐 បញ្ចូលលេខកូដ PIN (ADMIN)</h3>
@@ -805,16 +779,14 @@
     function toggleTheme() {
       const isDark = document.body.classList.toggle('dark');
       document.getElementById('themeBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
-      renderReport();
-      renderBoost();
+      renderReport(); renderBoost();
     }
 
     function handleAdminAuth() {
       if (USER_ROLE === 'ADMIN') {
         sessionStorage.removeItem('smartideas_role');
         sessionStorage.removeItem('smartideas_user');
-        USER_NAME = 'Staff';
-        switchRole('STAFF');
+        USER_NAME = 'Staff'; switchRole('STAFF');
         showToast('🚪 បានចាកចេញពីសិទ្ធិ ADMIN');
       } else {
         document.getElementById('adminPinInput').value = '';
@@ -826,41 +798,25 @@
     async function verifyAdminPin() {
       const inputPin = document.getElementById('adminPinInput').value.trim();
       if (!inputPin) return showToast('សូមបញ្ចូលលេខកូដ PIN!', 'error');
-      const btn = document.getElementById('verifyPinBtn');
-      btn.textContent = '⏳ កំពុងផ្ទៀងផ្ទាត់...'; btn.disabled = true;
+      const btn = document.getElementById('verifyPinBtn'); btn.textContent = '⏳...'; btn.disabled = true;
       try {
-        const res = await fetch(API_LOGIN_URL, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pin: inputPin })
-        });
+        const res = await fetch(API_LOGIN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: inputPin }) });
         const out = await res.json();
-        if (!res.ok || !out.ok) {
-          showToast('❌ ' + (out.message || 'PIN មិនត្រឹមត្រូវទេ!'), 'error');
-          return;
-        }
+        if (!res.ok || !out.ok) return showToast('❌ ' + (out.message || 'PIN មិនត្រឹមត្រូវទេ!'), 'error');
         if (out.role === 'ADMIN') {
           USER_NAME = out.user_name || 'Admin';
-          sessionStorage.setItem('smartideas_role', 'ADMIN');
-          sessionStorage.setItem('smartideas_user', USER_NAME);
-          closeModals(); switchRole('ADMIN');
-          showToast(`✅ សូមស្វាគមន៍ ${USER_NAME}!`);
+          sessionStorage.setItem('smartideas_role', 'ADMIN'); sessionStorage.setItem('smartideas_user', USER_NAME);
+          closeModals(); switchRole('ADMIN'); showToast(`✅ សូមស្វាគមន៍ ${USER_NAME}!`);
         }
-      } catch (err) {
-        showToast('មិនអាចភ្ជាប់ Login API បានទេ៖ ' + err.message, 'error');
-      } finally {
-        btn.textContent = '🔓 ដោះសោ'; btn.disabled = false;
-      }
+      } catch (err) { showToast('មិនអាចភ្ជាប់ Login API៖ ' + err.message, 'error'); }
+      finally { btn.textContent = '🔓 ដោះសោ'; btn.disabled = false; }
     }
 
     function switchRole(role) {
       USER_ROLE = role;
-      document.getElementById('roleLabel').textContent = role === 'ADMIN'
-        ? `${USER_NAME} • ADMIN` : 'បុគ្គលិក (Staff) • មើលបានតែប៉ុណ្ណោះ';
+      document.getElementById('roleLabel').textContent = role === 'ADMIN' ? `${USER_NAME} • ADMIN` : 'បុគ្គលិក (Staff) • មើលបានតែប៉ុណ្ណោះ';
       const authBtn = document.getElementById('adminAuthBtn');
-      if (authBtn) {
-        authBtn.textContent = role === 'ADMIN' ? '🚪 ចាកចេញ (Admin)' : '🔑 ចូល Admin';
-        authBtn.classList.toggle('btn-danger-soft', role === 'ADMIN');
-      }
+      if (authBtn) { authBtn.textContent = role === 'ADMIN' ? '🚪 ចាកចេញ (Admin)' : '🔑 ចូល Admin'; authBtn.classList.toggle('btn-danger-soft', role === 'ADMIN'); }
       document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', role !== 'ADMIN'));
       document.getElementById('staffNotice').classList.toggle('hidden', role === 'ADMIN');
       document.querySelectorAll('.staff-expense-notice').forEach(el => el.classList.toggle('hidden', role === 'ADMIN'));
@@ -881,14 +837,11 @@
         const raw = localStorage.getItem(BOOST_CACHE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+      } catch { return []; }
     }
 
     async function loadAllData() {
-      const btn = document.getElementById('refreshBtn');
-      btn.textContent = '⏳ កំពុងទាញ...'; btn.disabled = true;
+      const btn = document.getElementById('refreshBtn'); btn.textContent = '⏳...'; btn.disabled = true;
       try {
         const res = await fetch(API_GET_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -909,18 +862,14 @@
       renderAll();
     }
 
-    function renderAll() {
-      renderReport(); renderLeads(); renderOrders(); renderProducts(); renderExpenses(); renderBoost();
-    }
+    function renderAll() { renderReport(); renderLeads(); renderOrders(); renderProducts(); renderExpenses(); renderBoost(); }
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       ['report', 'leads', 'orders', 'products', 'expenses', 'boost'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
-        if (t === tabName) {
-          panel.classList.remove('hidden');
-          panel.style.animation = 'none'; panel.offsetHeight; panel.style.animation = null;
-        } else { panel.classList.add('hidden'); }
+        if (t === tabName) { panel.classList.remove('hidden'); panel.style.animation = 'none'; panel.offsetHeight; panel.style.animation = null; }
+        else { panel.classList.add('hidden'); }
       });
       updateBroadcastBar();
       if (tabName === 'boost') renderBoost();
@@ -928,12 +877,10 @@
 
     function closeModals() {
       ['broadcastModal', 'purchaseModal', 'editStockModal', 'expenseModal', 'pinModal', 'soldModal', 'invoiceModal', 'paymentModal'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
+        const el = document.getElementById(id); if (el) el.classList.add('hidden');
       });
     }
 
-    // Standard Receipt Builder (SMARTIDEAS + RECEIPT / វិក្កយបត្រ)
     function buildStandardInvoice({
       orderId, orderDate, customerName, phone, address,
       productName, sku, qty, unitPrice, discount = 0, deliveryFee = 0,
@@ -946,7 +893,6 @@
       const total = Number(totalAmount || Math.max(0, subtotal - disc + deliv));
       const paid = Number(amountPaid || 0);
       const balance = Math.max(0, total - paid);
-
       return `
         <div class="rcpt">
           <div class="rcpt-head">
@@ -962,9 +908,7 @@
             ${address ? `<div><span>Address:</span><span>${address}</span></div>` : ''}
           </div>
           <table class="rcpt-table">
-            <thead>
-              <tr><th>Item / ទំនិញ</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr>
-            </thead>
+            <thead><tr><th>Item / ទំនិញ</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr></thead>
             <tbody>
               <tr>
                 <td><div><strong>${productName || sku || ''}</strong></div><small style="color:#64748b;">${sku || ''}</small></td>
@@ -987,7 +931,13 @@
       `;
     }
 
-    // CSV Parser for Meta Ads Boost Import
+    function normalizeDateIso(raw) {
+      const s = String(raw || '').trim();
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+      return s.slice(0, 10) || TODAY_DATE;
+    }
+
     function parseCsvRows(text) {
       const lines = text.split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) return [];
@@ -995,30 +945,34 @@
         const out = []; let cur = ''; let q = false;
         for (let i = 0; i < line.length; i++) {
           const ch = line[i];
-          if (ch === '"') { q = !q; }
+          if (ch === '"') q = !q;
           else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
-          else { cur += ch; }
+          else cur += ch;
         }
         out.push(cur.trim());
         return out;
       };
-      const headers = splitCsv(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9_]+/g, '_'));
+      const headers = splitCsv(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
       return lines.slice(1).map(line => {
         const cols = splitCsv(line);
         const obj = {};
         headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ''; });
         const campaignName = obj.campaign_name || obj.campaign || 'Boost Campaign';
         const skuMatch = String(obj.product_sku || campaignName).toUpperCase().match(/(SC-[A-Z0-9-]+|V8S|V8|V10XPRO|V10\s*PRO)/);
+        const rawSpend = obj.spend ?? obj.amount_spent ?? obj.amount_spent_usd ?? 0;
+        const spend = Number(String(rawSpend).replace(/[^0-9.-]/g, '')) || 0;
+        const impressions = Number(String(obj.impressions || 0).replace(/[^0-9.-]/g, '')) || 0;
+        const messages = Number(String(obj.messages ?? obj.messaging_conversations_started ?? obj.results ?? 0).replace(/[^0-9.-]/g, '')) || 0;
         return {
-          date_only: String(obj.date_only || obj.reporting_starts || obj.day || TODAY_DATE).slice(0, 10),
+          date_only: normalizeDateIso(obj.date_only || obj.reporting_starts || obj.day || TODAY_DATE),
           campaign_name: campaignName,
           product_sku: skuMatch ? skuMatch[0].replace(/\s+/g, '-') : (obj.product_sku || 'GENERAL'),
-          spend: Number(String(obj.spend || obj.amount_spent || 0).replace(/[^0-9.-]/g, '')) || 0,
-          impressions: Number(String(obj.impressions || 0).replace(/[^0-9.-]/g, '')) || 0,
-          messages: Number(String(obj.messages || obj.messaging_conversations_started || 0).replace(/[^0-9.-]/g, '')) || 0,
-          notes: obj.notes || 'CSV Import'
+          spend,
+          impressions,
+          messages,
+          notes: obj.notes || 'Meta CSV Import'
         };
-      });
+      }).filter(r => r.spend > 0 || r.impressions > 0 || r.messages > 0);
     }
 
     function handleBoostCsvImport(event) {
@@ -1027,11 +981,11 @@
       const reader = new FileReader();
       reader.onload = () => {
         const rows = parseCsvRows(String(reader.result || ''));
-        if (!rows.length) return showToast('មិនមានទិន្នន័យ CSV ត្រឹមត្រូវទេ!', 'error');
-        DB.adsBoost = [...rows, ...(DB.adsBoost || [])];
+        if (!rows.length) return showToast('មិនមានទិន្នន័យ Boost ក្នុង CSV ទេ!', 'error');
+        DB.adsBoost = rows;
         localStorage.setItem(BOOST_CACHE_KEY, JSON.stringify(DB.adsBoost));
         renderBoost();
-        showToast(`✅ បាន Import ${rows.length} ជួរ Boost រួចរាល់!`);
+        showToast(`✅ បាន Import ${rows.length} Campaigns រួចរាល់!`);
       };
       reader.readAsText(file);
       event.target.value = '';
@@ -1046,46 +1000,32 @@
     }
 
     function getFilteredBoost() {
-      const s = ERP_STATE.boost;
-      const q = s.search.toLowerCase().trim();
-      const validOrders = (DB.orders || []).filter(o =>
-        String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED' &&
-        String(o.shipping_status || '').toUpperCase() !== 'CANCELLED'
-      );
-
+      const s = ERP_STATE.boost; const q = s.search.toLowerCase().trim();
+      const validOrders = (DB.orders || []).filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED' && String(o.shipping_status || '').toUpperCase() !== 'CANCELLED');
       const items = (DB.adsBoost || []).filter(r => {
-        const dt = String(r.date_only || '');
+        const dt = normalizeDateIso(r.date_only);
         if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false;
         if (q && !`${r.campaign_name || ''} ${r.product_sku || ''}`.toLowerCase().includes(q)) return false;
         return true;
       }).map(r => {
         const sku = String(r.product_sku || '').trim().toUpperCase();
-        const dt = String(r.date_only || '').slice(0, 10);
-        const matchedOrders = validOrders.filter(o => {
-          const sameDate = !dt || String(o.order_date || '').startsWith(dt);
-          const sameSku = sku && sku !== 'GENERAL' && String(o.product_sku || '').toUpperCase().includes(sku);
-          return sameDate && sameSku;
-        });
+        const matchedOrders = validOrders.filter(o => sku && sku !== 'GENERAL' && String(o.product_sku || '').toUpperCase().includes(sku));
         const ordersRev = matchedOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
         const collected = matchedOrders.reduce((sum, o) => {
           const pst = String(o.payment_status || o.status || '').toUpperCase();
           return pst === 'PAID' || pst === 'PARTIAL' ? sum + Number(o.amount_paid || o.total_amount || 0) : sum;
         }, 0);
-        const spend = Number(r.spend || 0);
-        const messages = Number(r.messages || 0);
+        const spend = Number(r.spend || 0); const messages = Number(r.messages || 0);
         return {
           ...r,
-          spend,
-          impressions: Number(r.impressions || 0),
-          messages,
+          date_only: normalizeDateIso(r.date_only),
+          spend, impressions: Number(r.impressions || 0), messages,
           costPerMsg: messages > 0 ? spend / messages : 0,
-          ordersRev,
-          collected,
+          ordersRev, collected,
           grossRoas: spend > 0 ? ordersRev / spend : 0,
           collectedRoas: spend > 0 ? collected / spend : 0
         };
       });
-
       return {
         items,
         totalSpend: items.reduce((s, x) => s + x.spend, 0),
@@ -1101,7 +1041,6 @@
       const costPerMsg = res.totalMsgs > 0 ? res.totalSpend / res.totalMsgs : 0;
       const grossRoas = res.totalSpend > 0 ? res.totalRev / res.totalSpend : 0;
       const collectedRoas = res.totalSpend > 0 ? res.totalCollected / res.totalSpend : 0;
-
       document.getElementById('boostKpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">Boost Spend</div><div class="kpi-value" style="color:var(--red)">$${res.totalSpend.toFixed(2)}</div></div>
         <div class="kpi-card"><div class="kpi-label">Impressions</div><div class="kpi-value">${res.totalImpr.toLocaleString()}</div></div>
@@ -1111,35 +1050,19 @@
         <div class="kpi-card"><div class="kpi-label">Collected ROAS</div><div class="kpi-value" style="color:var(--green)">${collectedRoas.toFixed(2)}x</div></div>
       `;
       document.getElementById('boostCountText').textContent = `បង្ហាញ ${res.items.length} Campaigns`;
-
-      document.getElementById('boostBody').innerHTML = res.items.length
-        ? res.items.map(r => `
-          <tr>
-            <td>${r.date_only || ''}</td>
-            <td><strong>${r.campaign_name || ''}</strong></td>
-            <td>${r.product_sku || ''}</td>
-            <td><strong>$${r.spend.toFixed(2)}</strong></td>
-            <td>${r.impressions.toLocaleString()}</td>
-            <td>${r.messages.toLocaleString()}</td>
-            <td>$${r.costPerMsg.toFixed(2)}</td>
-            <td>$${r.ordersRev.toFixed(2)}</td>
-            <td style="color:var(--green);font-weight:600;">$${r.collected.toFixed(2)}</td>
-            <td>${r.grossRoas.toFixed(2)}x</td>
-            <td><span class="badge ${r.collectedRoas >= 2 ? 'badge-green' : 'badge-amber'}">${r.collectedRoas.toFixed(2)}x</span></td>
-          </tr>
-        `).join('')
-        : `<tr><td colspan="11" style="text-align:center;color:var(--muted)">មិនទាន់មានទិន្នន័យ Boost — ចុច Import CSV ឬភ្ជាប់ tab Ads_Boost ក្នុង Google Sheet</td></tr>`;
+      document.getElementById('boostBody').innerHTML = res.items.length ? res.items.map(r => `
+        <tr>
+          <td>${r.date_only}</td><td><strong>${r.campaign_name}</strong></td><td>${r.product_sku}</td>
+          <td><strong>$${r.spend.toFixed(2)}</strong></td><td>${r.impressions.toLocaleString()}</td><td>${r.messages.toLocaleString()}</td>
+          <td>$${r.costPerMsg.toFixed(2)}</td><td>$${r.ordersRev.toFixed(2)}</td><td style="color:var(--green);font-weight:600;">$${r.collected.toFixed(2)}</td>
+          <td>${r.grossRoas.toFixed(2)}x</td><td><span class="badge ${r.collectedRoas >= 2 ? 'badge-green' : 'badge-amber'}">${r.collectedRoas.toFixed(2)}x</span></td>
+        </tr>
+      `).join('') : `<tr><td colspan="11" style="text-align:center;color:var(--muted)">មិនទាន់មានទិន្នន័យ Boost</td></tr>`;
 
       if (typeof Chart === 'undefined') return;
       const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569';
       const byDay = {};
-      res.items.forEach(r => {
-        const d = r.date_only || 'Unknown';
-        byDay[d] = byDay[d] || { spend: 0, rev: 0, col: 0 };
-        byDay[d].spend += r.spend;
-        byDay[d].rev += r.ordersRev;
-        byDay[d].col += r.collected;
-      });
+      res.items.forEach(r => { byDay[r.date_only] = byDay[r.date_only] || { spend: 0, rev: 0, col: 0 }; byDay[r.date_only].spend += r.spend; byDay[r.date_only].rev += r.ordersRev; byDay[r.date_only].col += r.collected; });
       const days = Object.keys(byDay).sort();
       if (CHARTS.boost) CHARTS.boost.destroy();
       CHARTS.boost = new Chart(document.getElementById('boostChart'), {
@@ -1152,401 +1075,64 @@
             { label: 'Collected ($)', data: days.length ? days.map(d => byDay[d].col) : [0], backgroundColor: '#059669', borderRadius: 6 }
           ]
         },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { position: 'top', labels: { color: tickColor } } },
-          scales: { x: { ticks: { color: tickColor } }, y: { ticks: { color: tickColor } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor } }, y: { ticks: { color: tickColor } } } }
       });
     }
 
-    // Existing ERP helpers & tabs
+    // Remaining ERP helpers
     function toggleSelectLead(id, checked) { if (checked) SELECTED_LEADS.add(String(id)); else SELECTED_LEADS.delete(String(id)); updateBroadcastBar(); renderLeads(); }
     function selectAll24h() { getFilteredLeads().allFiltered.forEach(l => { if (isWithin24Hours(l.last_chat_date)) SELECTED_LEADS.add(String(l.customer_id)); }); updateBroadcastBar(); renderLeads(); }
     function clearSelectedLeads() { SELECTED_LEADS.clear(); updateBroadcastBar(); renderLeads(); }
-    function updateBroadcastBar() {
-      const onLeadsTab = !document.getElementById('tab-leads').classList.contains('hidden');
-      document.getElementById('broadcastBar').classList.toggle('hidden', !(USER_ROLE === 'ADMIN' && onLeadsTab && SELECTED_LEADS.size > 0));
-      document.getElementById('selectedCountText').textContent = `បានជ្រើស ${SELECTED_LEADS.size} នាក់`;
-    }
+    function updateBroadcastBar() { const onLeadsTab = !document.getElementById('tab-leads').classList.contains('hidden'); document.getElementById('broadcastBar').classList.toggle('hidden', !(USER_ROLE === 'ADMIN' && onLeadsTab && SELECTED_LEADS.size > 0)); document.getElementById('selectedCountText').textContent = `បានជ្រើស ${SELECTED_LEADS.size} នាក់`; }
     function openBroadcastModal() { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); document.getElementById('msgTemplate').value = ''; document.getElementById('broadcastModal').classList.remove('hidden'); }
     function applyTemplate(key) { if (MSG_TEMPLATES[key]) document.getElementById('broadcastMessage').value = MSG_TEMPLATES[key]; }
     async function submitBroadcast() {
-      const message = document.getElementById('broadcastMessage').value.trim();
-      if (!message) return showToast('សូមវាយសារជាមុនសិន!', 'error');
+      const message = document.getElementById('broadcastMessage').value.trim(); if (!message) return showToast('សូមវាយសារ!', 'error');
       const recipients = deduplicateLeads(DB.leads).filter(l => SELECTED_LEADS.has(String(l.customer_id))).map(l => ({ customer_id: l.customer_id, customer_name: l.customer_name || 'បង', follow_up_count: Number(l.follow_up_count || 0) }));
       const btn = document.getElementById('sendBroadcastBtn'); btn.textContent = '⏳...'; btn.disabled = true;
-      try {
-        const res = await fetch(API_BROADCAST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, message, recipients }) });
-        const out = await res.json();
-        if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
-        closeModals(); clearSelectedLeads(); showToast(`✅ បានបញ្ជូនសារទៅ ${recipients.length} នាក់!`); await loadAllData();
-      } catch (err) { showToast('ផ្ញើសារមិនបាន៖ ' + err.message, 'error'); } finally { btn.textContent = '🚀 ផ្ញើសារឥឡូវ'; btn.disabled = false; }
+      try { const res = await fetch(API_BROADCAST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, message, recipients }) }); const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`); closeModals(); clearSelectedLeads(); showToast(`✅ បានផ្ញើទៅ ${recipients.length} នាក់!`); await loadAllData(); } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '🚀 ផ្ញើសារឥឡូវ'; btn.disabled = false; }
     }
-
-    function openPurchaseModal() {
-      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
-      document.getElementById('purSku').innerHTML = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL')).map(p => `<option value="${p.product_sku}">${p.product_sku} — ${p.product_name || ''} (សល់ ${p.stock_qty || 0})</option>`).join('');
-      document.getElementById('purchaseModal').classList.remove('hidden');
-    }
-    async function submitPurchase() {
-      const sku = document.getElementById('purSku').value; const qty = Number(document.getElementById('purQty').value || 0); const cost = Number(document.getElementById('purCost').value || 0); const note = document.getElementById('purNote').value.trim();
-      const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku));
-      const btn = document.getElementById('savePurBtn'); btn.textContent = '⏳...'; btn.disabled = true;
-      try {
-        const res = await fetch(API_ACTION_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'purchase', product_sku: sku, qty, new_stock: Number(prod?.stock_qty || 0) + qty, total_cost: cost, note: note || `ទិញចូល ${sku} x${qty}` }) });
-        const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
-        closeModals(); showToast('✅ បញ្ចូលស្តុកជោគជ័យ!'); await loadAllData();
-      } catch (err) { showToast('រក្សាទុកមិនបាន៖ ' + err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; }
-    }
-    function openEditStockModal(sku) {
-      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
-      const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku)); if (!prod) return;
-      document.getElementById('editSku').value = prod.product_sku; document.getElementById('editStockQty').value = Number(prod.stock_qty || 0); document.getElementById('editSellPrice').value = Number(prod.selling_price || 0);
-      document.getElementById('editStockModal').classList.remove('hidden');
-    }
-    async function submitEditStock() {
-      const sku = document.getElementById('editSku').value; const newStock = Number(document.getElementById('editStockQty').value || 0); const sellPrice = Number(document.getElementById('editSellPrice').value || 0);
-      const btn = document.getElementById('saveEditBtn'); btn.textContent = '⏳...'; btn.disabled = true;
-      try {
-        const res = await fetch(API_ACTION_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'edit_stock', product_sku: sku, new_stock: newStock, selling_price: sellPrice }) });
-        const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
-        closeModals(); showToast('✅ កែប្រែស្តុកជោគជ័យ!'); await loadAllData();
-      } catch (err) { showToast('កែប្រែមិនបាន៖ ' + err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; }
-    }
-    function openExpenseModal(expId = '') {
-      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
-      if (expId) {
-        const exp = (DB.expenses || []).find(e => String(e.expense_id || '') === String(expId)); if (!exp) return;
-        document.getElementById('expenseModalTitle').textContent = '✏️ កែប្រែចំណាយ'; document.getElementById('expIdInput').value = exp.expense_id;
-        document.getElementById('expDateInput').value = String(exp.date_only || String(exp.expense_date || '').slice(0, 10) || TODAY_DATE);
-        document.getElementById('expCatInput').value = exp.category || 'Other'; document.getElementById('expNoteInput').value = exp.note || exp.description || ''; document.getElementById('expAmountInput').value = Number(exp.amount || 0);
-      } else {
-        document.getElementById('expenseModalTitle').textContent = '💸 បញ្ចូលចំណាយថ្មី'; document.getElementById('expIdInput').value = ''; document.getElementById('expDateInput').value = TODAY_DATE; document.getElementById('expCatInput').value = 'Ads/Boost'; document.getElementById('expNoteInput').value = ''; document.getElementById('expAmountInput').value = '';
-      }
-      document.getElementById('expenseModal').classList.remove('hidden');
-    }
-    async function submitExpense() {
-      const expense_id = document.getElementById('expIdInput').value.trim(); const date_only = document.getElementById('expDateInput').value || TODAY_DATE; const category = document.getElementById('expCatInput').value; const note = document.getElementById('expNoteInput').value.trim(); const amount = Number(document.getElementById('expAmountInput').value || 0);
-      if (!amount || amount <= 0) return showToast('សូមបញ្ចូលទឹកប្រាក់ > 0!', 'error');
-      const btn = document.getElementById('saveExpBtn'); btn.textContent = '⏳...'; btn.disabled = true;
-      try {
-        const res = await fetch(API_EXPENSE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: expense_id ? 'UPDATE' : 'CREATE', expense_id: expense_id || undefined, date_only, expense_date: `${date_only} 12:00:00`, category, note, amount, created_by: USER_NAME || 'Owner' }) });
-        const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
-        closeModals(); showToast('✅ រក្សាទុកចំណាយជោគជ័យ!'); await loadAllData();
-      } catch (err) { showToast('រក្សាទុកមិនបាន៖ ' + err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; }
-    }
-
-    function populateOrderSkuSelect(selectedSku = '') {
-      const activeProds = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL'));
-      document.getElementById('ordSku').innerHTML = activeProds.map(p => `<option value="${p.product_sku}" data-price="${Number(p.selling_price || 0)}" data-name="${p.product_name || p.product_sku}" ${String(p.product_sku) === String(selectedSku) ? 'selected' : ''}>${p.product_sku} — ${p.product_name || ''} ($${Number(p.selling_price || 0).toFixed(2)})</option>`).join('');
-    }
-    function getLatestOrderByCustomer(customerId) {
-      return (DB.orders || []).filter(o => String(o.customer_id || '') === String(customerId) && String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')))[0] || null;
-    }
-    function openSoldModal(customerId) {
-      const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(customerId)) || {};
-      const latestOrder = getLatestOrderByCustomer(customerId);
-      document.getElementById('ordEditId').value = ''; document.getElementById('soldModalTitle').textContent = '✅ បង្កើតការកុម្ម៉ង់ & វិក្កយបត្រ'; document.getElementById('saveSoldBtn').textContent = '💾 រក្សាទុក & វិក្កយបត្រ';
-      document.getElementById('ordCustomerId').value = customerId || ''; document.getElementById('ordCustomerName').value = lead.customer_name || latestOrder?.customer_name || ''; document.getElementById('ordPhone').value = latestOrder?.phone || lead.phone || ''; document.getElementById('ordAddress').value = latestOrder?.address || lead.address || ''; document.getElementById('ordPayment').value = latestOrder?.payment_method || 'COD'; document.getElementById('ordNote').value = ''; document.getElementById('ordQty').value = 1; document.getElementById('ordDiscount').value = 0;
-      const freeRadio = document.querySelector('input[name="delivType"][value="free"]'); if (freeRadio) freeRadio.checked = true;
-      toggleDeliveryFee(); populateOrderSkuSelect(); calcOrderTotal(); document.getElementById('soldModal').classList.remove('hidden');
-    }
+    function openPurchaseModal() { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); document.getElementById('purSku').innerHTML = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL')).map(p => `<option value="${p.product_sku}">${p.product_sku} — ${p.product_name || ''} (សល់ ${p.stock_qty || 0})</option>`).join(''); document.getElementById('purchaseModal').classList.remove('hidden'); }
+    async function submitPurchase() { const sku = document.getElementById('purSku').value; const qty = Number(document.getElementById('purQty').value || 0); const cost = Number(document.getElementById('purCost').value || 0); const note = document.getElementById('purNote').value.trim(); const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku)); const btn = document.getElementById('savePurBtn'); btn.textContent = '⏳...'; btn.disabled = true; try { const res = await fetch(API_ACTION_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'purchase', product_sku: sku, qty, new_stock: Number(prod?.stock_qty || 0) + qty, total_cost: cost, note: note || `ទិញចូល ${sku} x${qty}` }) }); const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`); closeModals(); showToast('✅ រក្សាទុក!'); await loadAllData(); } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; } }
+    function openEditStockModal(sku) { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku)); if (!prod) return; document.getElementById('editSku').value = prod.product_sku; document.getElementById('editStockQty').value = Number(prod.stock_qty || 0); document.getElementById('editSellPrice').value = Number(prod.selling_price || 0); document.getElementById('editStockModal').classList.remove('hidden'); }
+    async function submitEditStock() { const sku = document.getElementById('editSku').value; const newStock = Number(document.getElementById('editStockQty').value || 0); const sellPrice = Number(document.getElementById('editSellPrice').value || 0); const btn = document.getElementById('saveEditBtn'); btn.textContent = '⏳...'; btn.disabled = true; try { const res = await fetch(API_ACTION_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'edit_stock', product_sku: sku, new_stock: newStock, selling_price: sellPrice }) }); const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`); closeModals(); showToast('✅ រក្សាទុក!'); await loadAllData(); } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; } }
+    function openExpenseModal(expId = '') { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); if (expId) { const exp = (DB.expenses || []).find(e => String(e.expense_id || '') === String(expId)); if (!exp) return; document.getElementById('expenseModalTitle').textContent = '✏️ កែប្រែចំណាយ'; document.getElementById('expIdInput').value = exp.expense_id; document.getElementById('expDateInput').value = String(exp.date_only || String(exp.expense_date || '').slice(0, 10) || TODAY_DATE); document.getElementById('expCatInput').value = exp.category || 'Other'; document.getElementById('expNoteInput').value = exp.note || exp.description || ''; document.getElementById('expAmountInput').value = Number(exp.amount || 0); } else { document.getElementById('expenseModalTitle').textContent = '💸 បញ្ចូលចំណាយថ្មី'; document.getElementById('expIdInput').value = ''; document.getElementById('expDateInput').value = TODAY_DATE; document.getElementById('expCatInput').value = 'Ads/Boost'; document.getElementById('expNoteInput').value = ''; document.getElementById('expAmountInput').value = ''; } document.getElementById('expenseModal').classList.remove('hidden'); }
+    async function submitExpense() { const expense_id = document.getElementById('expIdInput').value.trim(); const date_only = document.getElementById('expDateInput').value || TODAY_DATE; const category = document.getElementById('expCatInput').value; const note = document.getElementById('expNoteInput').value.trim(); const amount = Number(document.getElementById('expAmountInput').value || 0); if (!amount || amount <= 0) return showToast('ទឹកប្រាក់ > 0!', 'error'); const btn = document.getElementById('saveExpBtn'); btn.textContent = '⏳...'; btn.disabled = true; try { const res = await fetch(API_EXPENSE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: expense_id ? 'UPDATE' : 'CREATE', expense_id: expense_id || undefined, date_only, expense_date: `${date_only} 12:00:00`, category, note, amount, created_by: USER_NAME || 'Owner' }) }); const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`); closeModals(); showToast('✅ រក្សាទុក!'); await loadAllData(); } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; } }
+    function populateOrderSkuSelect(selectedSku = '') { const activeProds = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL')); document.getElementById('ordSku').innerHTML = activeProds.map(p => `<option value="${p.product_sku}" data-price="${Number(p.selling_price || 0)}" data-name="${p.product_name || p.product_sku}" ${String(p.product_sku) === String(selectedSku) ? 'selected' : ''}>${p.product_sku} — ${p.product_name || ''} ($${Number(p.selling_price || 0).toFixed(2)})</option>`).join(''); }
+    function getLatestOrderByCustomer(customerId) { return (DB.orders || []).filter(o => String(o.customer_id || '') === String(customerId) && String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')))[0] || null; }
+    function openSoldModal(customerId) { const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(customerId)) || {}; const latestOrder = getLatestOrderByCustomer(customerId); document.getElementById('ordEditId').value = ''; document.getElementById('soldModalTitle').textContent = '✅ បង្កើតការកុម្ម៉ង់ & វិក្កយបត្រ'; document.getElementById('saveSoldBtn').textContent = '💾 រក្សាទុក & វិក្កយបត្រ'; document.getElementById('ordCustomerId').value = customerId || ''; document.getElementById('ordCustomerName').value = lead.customer_name || latestOrder?.customer_name || ''; document.getElementById('ordPhone').value = latestOrder?.phone || lead.phone || ''; document.getElementById('ordAddress').value = latestOrder?.address || lead.address || ''; document.getElementById('ordPayment').value = latestOrder?.payment_method || 'COD'; document.getElementById('ordNote').value = ''; document.getElementById('ordQty').value = 1; document.getElementById('ordDiscount').value = 0; const freeRadio = document.querySelector('input[name="delivType"][value="free"]'); if (freeRadio) freeRadio.checked = true; toggleDeliveryFee(); populateOrderSkuSelect(); calcOrderTotal(); document.getElementById('soldModal').classList.remove('hidden'); }
     function openEditOrderByCustomer(customerId) { const o = getLatestOrderByCustomer(customerId); if (o) openEditOrderModal(o.order_id); else openSoldModal(customerId); }
-    function openEditOrderModal(orderId) {
-      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
-      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return;
-      document.getElementById('ordEditId').value = o.order_id; document.getElementById('soldModalTitle').textContent = `✏️ កែវិក្កយបត្រ (${o.order_id})`; document.getElementById('ordCustomerId').value = o.customer_id || ''; document.getElementById('ordCustomerName').value = o.customer_name || ''; document.getElementById('ordPhone').value = o.phone || ''; document.getElementById('ordAddress').value = o.address || ''; document.getElementById('ordPayment').value = String(o.payment_method || 'COD').toUpperCase() === 'KHQR' ? 'KHQR' : 'COD'; document.getElementById('ordNote').value = o.notes || ''; document.getElementById('ordQty').value = Math.max(1, Number(o.quantity || 1)); document.getElementById('ordDiscount').value = Math.max(0, Number(o.discount_amount || 0));
-      populateOrderSkuSelect(o.product_sku || '');
-      const delivFee = Math.max(0, Number(o.delivery_fee || 0));
-      const paidRadio = document.querySelector(`input[name="delivType"][value="${delivFee > 0 ? 'paid' : 'free'}"]`); if (paidRadio) paidRadio.checked = true;
-      toggleDeliveryFee(false); document.getElementById('ordDeliveryFee').value = delivFee; calcOrderTotal(); document.getElementById('soldModal').classList.remove('hidden');
-    }
-    function toggleDeliveryFee(autoFocus = true) {
-      const type = document.querySelector('input[name="delivType"]:checked')?.value || 'free';
-      const feeInput = document.getElementById('ordDeliveryFee'); const quickBtns = document.getElementById('delivQuickBtns');
-      if (type === 'paid') { feeInput.disabled = false; quickBtns.classList.remove('hidden'); if (autoFocus && Number(feeInput.value) === 0) feeInput.value = '2'; if (autoFocus) feeInput.focus(); }
-      else { feeInput.value = 0; feeInput.disabled = true; quickBtns.classList.add('hidden'); }
-      calcOrderTotal();
-    }
+    function openEditOrderModal(orderId) { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return; document.getElementById('ordEditId').value = o.order_id; document.getElementById('soldModalTitle').textContent = `✏️ កែវិក្កយបត្រ (${o.order_id})`; document.getElementById('ordCustomerId').value = o.customer_id || ''; document.getElementById('ordCustomerName').value = o.customer_name || ''; document.getElementById('ordPhone').value = o.phone || ''; document.getElementById('ordAddress').value = o.address || ''; document.getElementById('ordPayment').value = String(o.payment_method || 'COD').toUpperCase() === 'KHQR' ? 'KHQR' : 'COD'; document.getElementById('ordNote').value = o.notes || ''; document.getElementById('ordQty').value = Math.max(1, Number(o.quantity || 1)); document.getElementById('ordDiscount').value = Math.max(0, Number(o.discount_amount || 0)); populateOrderSkuSelect(o.product_sku || ''); const delivFee = Math.max(0, Number(o.delivery_fee || 0)); const paidRadio = document.querySelector(`input[name="delivType"][value="${delivFee > 0 ? 'paid' : 'free'}"]`); if (paidRadio) paidRadio.checked = true; toggleDeliveryFee(false); document.getElementById('ordDeliveryFee').value = delivFee; calcOrderTotal(); document.getElementById('soldModal').classList.remove('hidden'); }
+    function toggleDeliveryFee(autoFocus = true) { const type = document.querySelector('input[name="delivType"]:checked')?.value || 'free'; const feeInput = document.getElementById('ordDeliveryFee'); const quickBtns = document.getElementById('delivQuickBtns'); if (type === 'paid') { feeInput.disabled = false; quickBtns.classList.remove('hidden'); if (autoFocus && Number(feeInput.value) === 0) feeInput.value = '2'; if (autoFocus) feeInput.focus(); } else { feeInput.value = 0; feeInput.disabled = true; quickBtns.classList.add('hidden'); } calcOrderTotal(); }
     function setDeliveryFee(val) { document.getElementById('ordDeliveryFee').value = val; calcOrderTotal(); }
-    function calcOrderTotal() {
-      const opt = document.getElementById('ordSku').options[document.getElementById('ordSku').selectedIndex];
-      const unitPrice = opt ? Number(opt.dataset.price || 0) : 0; const qty = Math.max(1, Number(document.getElementById('ordQty').value || 1)); const discount = Math.max(0, Number(document.getElementById('ordDiscount').value || 0));
-      const delivType = document.querySelector('input[name="delivType"]:checked')?.value || 'free'; const deliveryFee = delivType === 'paid' ? Math.max(0, Number(document.getElementById('ordDeliveryFee').value || 0)) : 0;
-      const subtotal = unitPrice * qty; const grandTotal = Math.max(0, subtotal - discount + deliveryFee);
-      document.getElementById('ordSubtotalTxt').textContent = `$${subtotal.toFixed(2)}`; document.getElementById('ordDiscountTxt').textContent = `-$${discount.toFixed(2)}`; document.getElementById('ordDeliveryTxt').textContent = delivType === 'paid' ? `+$${deliveryFee.toFixed(2)}` : '$0.00 (Free)'; document.getElementById('ordGrandTotalTxt').textContent = `$${grandTotal.toFixed(2)}`;
-    }
-    async function submitSoldOrder() {
-      const editOrderId = document.getElementById('ordEditId').value.trim(); const isEdit = Boolean(editOrderId);
-      const customer_id = document.getElementById('ordCustomerId').value.trim(); const customer_name = document.getElementById('ordCustomerName').value.trim() || 'អតិថិជន'; const phone = document.getElementById('ordPhone').value.trim(); const address = document.getElementById('ordAddress').value.trim(); const payment_method = document.getElementById('ordPayment').value; const note = document.getElementById('ordNote').value.trim();
-      const opt = document.getElementById('ordSku').options[document.getElementById('ordSku').selectedIndex]; const product_sku = document.getElementById('ordSku').value; const product_name = opt ? (opt.dataset.name || product_sku) : product_sku; const unit_price = opt ? Number(opt.dataset.price || 0) : 0; const quantity = Math.max(1, Number(document.getElementById('ordQty').value || 1)); const discount = Math.max(0, Number(document.getElementById('ordDiscount').value || 0));
-      const delivType = document.querySelector('input[name="delivType"]:checked')?.value || 'free'; const delivery_fee = delivType === 'paid' ? Math.max(0, Number(document.getElementById('ordDeliveryFee').value || 0)) : 0;
-      const subtotal = unit_price * quantity; const total_amount = Math.max(0, subtotal - discount + delivery_fee); const nowStr = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Phnom_Penh' }); const ordId = isEdit ? editOrderId : `ORD-${nowStr.slice(0, 10).replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
-      const btn = document.getElementById('saveSoldBtn'); btn.textContent = '⏳...'; btn.disabled = true;
-      try {
-        if (isEdit) {
-          const existing = (DB.orders || []).find(x => String(x.order_id) === String(editOrderId)) || {};
-          await fetch(API_ORDER_MANAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'EDIT', order_id: ordId, customer_id, customer_name, phone, address, product_sku, quantity, discount_amount: discount, delivery_fee, total_amount, amount_paid: Number(existing.amount_paid || 0), payment_status: existing.payment_status || 'COD_PENDING', shipping_status: existing.shipping_status || 'PENDING', notes: note }) });
-        } else {
-          await fetch(API_ORDER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform: 'Facebook', order_id: ordId, customer_id, customer_name, phone, address, product_sku, quantity, discount, delivery_fee, delivery_type: delivType === 'paid' ? 'PAID' : 'FREE', total_amount, payment_method, note }) });
-          if (customer_id) await updateLeadStatus(customer_id, 'PURCHASED', true);
-        }
-      } catch (err) { showToast('ផ្ញើទៅ n8n មិនជោគជ័យ៖ ' + err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក & វិក្កយបត្រ'; btn.disabled = false; }
-      LAST_INVOICE_TEXT = `🧾 SMARTIDEAS\nOrder: ${ordId}\nCustomer: ${customer_name}\nItem: ${product_name} x${quantity}\nTotal: $${total_amount.toFixed(2)} (${payment_method})`;
-      LAST_INVOICE_HTML = buildStandardInvoice({ orderId: ordId, orderDate: nowStr, customerName: customer_name, phone, address, productName: product_name, sku: product_sku, qty: quantity, unitPrice: unit_price, discount, deliveryFee: delivery_fee, totalAmount: total_amount, amountPaid: 0, paymentMethod: payment_method, status: payment_method === 'COD' ? 'COD_PENDING' : 'UNPAID', notes: note });
-      closeModals(); document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML; document.getElementById('invoiceModal').classList.remove('hidden'); await loadAllData();
-    }
-    function viewOrderInvoice(orderId) {
-      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return;
-      const deliv = Number(o.delivery_fee || 0); const disc = Number(o.discount_amount || 0); const qty = Math.max(1, Number(o.quantity || 1)); const unitPrice = Number(o.unit_price || ((Number(o.total_amount || 0) + disc - deliv) / qty));
-      LAST_INVOICE_HTML = buildStandardInvoice({ orderId: o.order_id, orderDate: o.order_date, customerName: o.customer_name, phone: o.phone, address: o.address, productName: o.product_name || o.product_sku, sku: o.product_sku, qty, unitPrice, discount: disc, deliveryFee: deliv, totalAmount: o.total_amount || 0, amountPaid: o.amount_paid || 0, paymentMethod: o.payment_method || 'COD', status: o.payment_status || o.status || 'PENDING', notes: o.notes || '' });
-      document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML; document.getElementById('invoiceModal').classList.remove('hidden');
-    }
-    function openPaymentModal(orderId) {
-      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
-      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return;
-      document.getElementById('payOrderId').value = o.order_id; document.getElementById('payCustomerId').value = o.customer_id || ''; document.getElementById('payTotalAmount').value = Number(o.total_amount || 0); document.getElementById('payOrderIdShow').value = o.order_id; document.getElementById('payTotalShow').value = `$${Number(o.total_amount || 0).toFixed(2)}`; document.getElementById('payAmountInput').value = Number(o.amount_paid || o.total_amount || 0); document.getElementById('payNoteInput').value = o.notes || ''; document.getElementById('paymentModal').classList.remove('hidden');
-    }
-    async function submitPaymentUpdate() {
-      const order_id = document.getElementById('payOrderId').value; const existing = (DB.orders || []).find(x => String(x.order_id) === String(order_id)) || {};
-      const btn = document.getElementById('savePayBtn'); btn.textContent = '⏳...'; btn.disabled = true;
-      try {
-        await fetch(API_ORDER_MANAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'PAYMENT', order_id, customer_id: existing.customer_id || '', customer_name: existing.customer_name || '', phone: existing.phone || '', address: existing.address || '', product_sku: existing.product_sku || '', quantity: Number(existing.quantity || 1), discount_amount: Number(existing.discount_amount || 0), delivery_fee: Number(existing.delivery_fee || 0), total_amount: Number(document.getElementById('payTotalAmount').value || 0), amount_paid: Number(document.getElementById('payAmountInput').value || 0), shipping_status: existing.shipping_status || 'PENDING', notes: document.getElementById('payNoteInput').value.trim() }) });
-        closeModals(); showToast('✅ កត់ត្រាការទូទាត់ជោគជ័យ!'); await loadAllData();
-      } catch (err) { showToast('រក្សាទុកមិនបាន៖ ' + err.message, 'error'); } finally { btn.textContent = '✅ រក្សាទុក'; btn.disabled = false; }
-    }
-    async function cancelOrderConfirm(orderId) {
-      if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិ Cancel ទេ!', 'error');
-      const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return;
-      const reason = prompt(`Cancel Order ${orderId}? មូលហេតុ៖`, 'ភ្ញៀវ Cancel'); if (reason === null) return;
-      try {
-        await fetch(API_ORDER_MANAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'CANCEL', order_id: o.order_id, customer_id: o.customer_id || '', customer_name: o.customer_name || '', phone: o.phone || '', address: o.address || '', product_sku: o.product_sku || '', quantity: Number(o.quantity || 1), discount_amount: Number(o.discount_amount || 0), delivery_fee: Number(o.delivery_fee || 0), total_amount: Number(o.total_amount || 0), amount_paid: 0, notes: `CANCELLED: ${reason}` }) });
-        showToast(`🚫 បាន Cancel ${orderId}!`); await loadAllData();
-      } catch (err) { showToast('Cancel មិនបាន៖ ' + err.message, 'error'); }
-    }
-
-    async function copyInvoiceImage() {
-      const receiptEl = document.querySelector('#invoicePreviewBox .rcpt');
-      if (!receiptEl) return;
-      const btn = document.getElementById('copyImgBtn'); const prev = btn ? btn.textContent : '';
-      if (btn) { btn.textContent = '⏳...'; btn.disabled = true; }
-      try {
-        if (typeof html2canvas === 'function' && navigator.clipboard && window.ClipboardItem) {
-          const canvas = await html2canvas(receiptEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true });
-          const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-          if (blob) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); showToast('🖼️ បាន Copy រូបភាពវិក្កយបត្រ! អាច Paste (Ctrl+V) បាន។'); return; }
-        }
-      } catch {} finally { if (btn) { btn.textContent = prev || '🖼️ Copy រូប'; btn.disabled = false; } }
-      navigator.clipboard?.writeText(LAST_INVOICE_TEXT);
-      showToast('📋 បាន Copy អត្ថបទវិក្កយបត្រ!');
-    }
-
-    function printInvoice() {
-      const win = window.open('', '', 'width=420,height=640');
-      win.document.write(`<html><head><title>SmartIdeas Receipt</title><link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" /><style>body{font-family:'Kantumruy Pro',sans-serif;margin:0;padding:16px;background:#fff;color:#0f172a;}.rcpt{max-width:340px;margin:0 auto;border:1px solid #cbd5e1;border-radius:10px;padding:14px;}.rcpt-head{text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:8px;margin-bottom:8px;}.rcpt-brand{font-size:16px;font-weight:700;}.rcpt-sub{font-size:11px;color:#64748b;}.rcpt-title{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;background:#f1f5f9;padding:3px 8px;border-radius:6px;}.rcpt-meta div,.rcpt-totals div{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}.rcpt-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px;}.rcpt-table th,.rcpt-table td{border-bottom:1px dashed #cbd5e1;padding:6px 2px;}.rcpt-grand{font-size:14px;font-weight:700;border-top:1px solid #0f172a;border-bottom:1px solid #0f172a;padding:6px 0;margin:6px 0;}.rcpt-note{margin-top:8px;font-size:11px;background:#f8fafc;padding:6px 8px;border-radius:6px;}.rcpt-foot{text-align:center;margin-top:12px;font-size:12px;font-weight:600;color:#059669;}</style></head><body>${LAST_INVOICE_HTML}</body></html>`);
-      win.document.close(); win.focus(); win.print();
-    }
-
-    function matchDateFilter(dateStr, filterType) {
-      if (!dateStr || filterType === 'ALL') return true;
-      const d = new Date(String(dateStr).replace(' ', 'T')); if (isNaN(d)) return true;
-      const now = new Date(); const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const itemStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const diffDays = Math.floor((todayStart - itemStart) / (1000 * 60 * 60 * 24));
-      if (filterType === 'today') return diffDays === 0; if (filterType === 'yesterday') return diffDays === 1; if (filterType === '7d') return diffDays >= 0 && diffDays <= 7; if (filterType === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      return true;
-    }
-    function deduplicateLeads(rawLeads) {
-      const map = new Map();
-      (rawLeads || []).forEach(item => { const id = String(item.customer_id || '').trim(); if (!id) return; const prev = map.get(id); const t = new Date(String(item.last_chat_date || '').replace(' ', 'T')).getTime() || 0; const pt = prev ? (new Date(String(prev.last_chat_date || '').replace(' ', 'T')).getTime() || 0) : -1; if (!prev || t >= pt) map.set(id, item); });
-      return Array.from(map.values()).sort((a, b) => (new Date(String(b.last_chat_date || '').replace(' ', 'T')).getTime() || 0) - (new Date(String(a.last_chat_date || '').replace(' ', 'T')).getTime() || 0));
-    }
-    function statusBadge(status) {
-      const st = String(status || '').toUpperCase();
-      if (['PURCHASED','PAID','SHIPPED'].includes(st)) return `<span class="badge badge-green">${st}</span>`;
-      if (['HOT_LEAD','FOLLOW_UP','PENDING','COD_PENDING','PARTIAL'].includes(st)) return `<span class="badge badge-amber">${st}</span>`;
-      if (['LOST','CANCELLED'].includes(st)) return `<span class="badge badge-red">${st}</span>`;
-      return `<span class="badge badge-blue">${st || 'NEW'}</span>`;
-    }
-
-    function renderReport() {
-      const uniqueLeads = deduplicateLeads(DB.leads);
-      const validOrders = (DB.orders || []).filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED' && String(o.shipping_status || '').toUpperCase() !== 'CANCELLED');
-      const collectedRev = validOrders.reduce((s, o) => { const pst = String(o.payment_status || o.status || '').toUpperCase(); return (pst === 'PAID' || pst === 'PARTIAL') ? s + Number(o.amount_paid || o.total_amount || 0) : s; }, 0);
-      const pendingRev = validOrders.reduce((s, o) => { const pst = String(o.payment_status || o.status || '').toUpperCase(); return pst === 'PAID' ? s : s + Math.max(0, Number(o.total_amount || 0) - Number(o.amount_paid || 0)); }, 0);
-      const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
-      const netProfit = collectedRev - totalExp;
-      const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toUpperCase() !== 'HIDDEN' && !String(p.product_sku || '').startsWith('TOTAL'));
-
-      document.getElementById('report-kpis').innerHTML = `
-        <div class="kpi-card"><div class="kpi-label">ភ្ញៀវសរុប (Leads)</div><div class="kpi-value">${uniqueLeads.length}</div></div>
-        <div class="kpi-card"><div class="kpi-label">💰 លុយទទួលបានពិត</div><div class="kpi-value" style="color:var(--green)">$${collectedRev.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">⏳ លុយរង់ចាំ (COD)</div><div class="kpi-value" style="color:var(--amber)">$${pendingRev.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ចំណាយសរុប</div><div class="kpi-value" style="color:var(--red)">$${totalExp.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">ចំណេញ/ខាត</div><div class="kpi-value" style="color:${netProfit >= 0 ? 'var(--green)' : 'var(--red)'}">$${netProfit.toFixed(2)}</div></div>
-      `;
-
-      const cntNew = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'NEW_INQUIRY').length;
-      const cntFol = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'FOLLOW_UP').length;
-      const cntHot = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'HOT_LEAD').length;
-      const cntWon = Math.max(uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'PURCHASED').length, validOrders.length);
-      document.getElementById('pipelineFunnel').innerHTML = [
-        { label: 'Leads សរុប', count: uniqueLeads.length, w: '100%', bg: 'linear-gradient(90deg,#2563eb,#3b82f6)' },
-        { label: 'NEW_INQUIRY', count: cntNew, w: '86%', bg: 'linear-gradient(90deg,#7c3aed,#8b5cf6)' },
-        { label: 'FOLLOW_UP', count: cntFol, w: '72%', bg: 'linear-gradient(90deg,#059669,#10b981)' },
-        { label: 'HOT_LEAD', count: cntHot, w: '58%', bg: 'linear-gradient(90deg,#d97706,#f59e0b)' },
-        { label: 'Won / Orders', count: cntWon, w: '44%', bg: 'linear-gradient(90deg,#dc2626,#ef4444)' }
-      ].map(s => `<div class="funnel-step" style="width:${s.w};background:${s.bg};"><span>${s.label}</span><span>${s.count}</span></div>`).join('');
-
-      const upList = uniqueLeads.filter(l => isWithin24Hours(l.last_chat_date) && !['PURCHASED','LOST'].includes(String(l.lead_status || '').toUpperCase())).slice(0, 6);
-      document.getElementById('upcomingFollowups').innerHTML = upList.length ? upList.map(l => `<div class="followup-item"><div><div class="followup-name">${l.customer_name || 'ភ្ញៀវ'}</div><div class="followup-sub">🕒 ${l.last_chat_date}</div></div>${statusBadge(l.lead_status)}</div>`).join('') : `<div style="text-align:center;color:var(--muted);padding:24px;">គ្មានភ្ញៀវក្នុង 24h ទេ!</div>`;
-
-      const botCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'BOT').length;
-      const humCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'HUMAN').length;
-      const maxTeam = Math.max(botCnt, humCnt, 1);
-      document.getElementById('teamPerformance').innerHTML = `<div class="team-row"><div class="team-meta"><span>🤖 AI Bot</span><span>${botCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(botCnt/maxTeam)*100}%;background:#2563eb;"></div></div></div><div class="team-row"><div class="team-meta"><span>👤 បុគ្គលិក</span><span>${humCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(humCnt/maxTeam)*100}%;background:#059669;"></div></div></div>`;
-      document.getElementById('lowStockBody').innerHTML = lowStockItems.length ? lowStockItems.map(p => `<tr><td><strong>${p.product_sku}</strong></td><td>${p.product_name || ''}</td><td><span class="badge ${Number(p.stock_qty || 0) === 0 ? 'badge-red' : 'badge-amber'}">${Number(p.stock_qty || 0)}</span></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted)">ស្តុកគ្រប់គ្រាន់!</td></tr>`;
-
-      if (typeof Chart === 'undefined') return;
-      const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569';
-      const monthMap = {};
-      validOrders.forEach(o => { const m = String(o.order_date || '').slice(0, 7) || 'Unknown'; monthMap[m] = monthMap[m] || { rev: 0, exp: 0 }; monthMap[m].rev += Number(o.total_amount || 0); });
-      (DB.expenses || []).forEach(e => { const m = String(e.expense_date || '').slice(0, 7) || 'Unknown'; monthMap[m] = monthMap[m] || { rev: 0, exp: 0 }; monthMap[m].exp += Number(e.amount || 0); });
-      const months = Object.keys(monthMap).sort();
-      if (CHARTS.revExp) CHARTS.revExp.destroy();
-      CHARTS.revExp = new Chart(document.getElementById('revExpChart'), { type: 'bar', data: { labels: months.length ? months : [CURRENT_MONTH], datasets: [{ label: 'ចំណូល ($)', data: months.length ? months.map(m => monthMap[m].rev) : [0], backgroundColor: '#059669', borderRadius: 6 }, { label: 'ចំណាយ ($)', data: months.length ? months.map(m => monthMap[m].exp) : [0], backgroundColor: '#dc2626', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor } }, y: { ticks: { color: tickColor } } } } });
-
-      const leadStatusMap = {}; uniqueLeads.forEach(l => { const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase(); leadStatusMap[st] = (leadStatusMap[st] || 0) + 1; });
-      if (CHARTS.leads) CHARTS.leads.destroy();
-      CHARTS.leads = new Chart(document.getElementById('leadsChart'), { type: 'doughnut', data: { labels: Object.keys(leadStatusMap), datasets: [{ data: Object.values(leadStatusMap), backgroundColor: ['#2563eb','#d97706','#059669','#dc2626','#7c3aed'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } });
-
-      const expCatMap = {}; (DB.expenses || []).forEach(e => { const cat = String(e.category || 'ផ្សេងៗ'); expCatMap[cat] = (expCatMap[cat] || 0) + Number(e.amount || 0); });
-      if (CHARTS.expenses) CHARTS.expenses.destroy();
-      CHARTS.expenses = new Chart(document.getElementById('expensesChart'), { type: 'doughnut', data: { labels: Object.keys(expCatMap), datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626','#f59e0b','#3b82f6','#8b5cf6','#10b981'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } });
-
-      const skuMap = {}; validOrders.forEach(o => { const sku = String(o.product_sku || '').trim(); if (sku) skuMap[sku] = (skuMap[sku] || 0) + Number(o.quantity || 1); });
-      const topSkus = Object.entries(skuMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
-      if (CHARTS.topSkus) CHARTS.topSkus.destroy();
-      CHARTS.topSkus = new Chart(document.getElementById('topSkusChart'), { type: 'bar', data: { labels: topSkus.length ? topSkus.map(x => x[0]) : ['គ្មាន'], datasets: [{ label: 'លក់បាន', data: topSkus.length ? topSkus.map(x => x[1]) : [0], backgroundColor: ['#2563eb','#7c3aed','#059669','#d97706','#0ea5e9','#ec4899'], borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: tickColor, precision: 0 } }, y: { ticks: { color: tickColor } } } } });
-    }
-
-    function getFilteredLeads() {
-      const s = ERP_STATE.leads; const q = s.search.toLowerCase().trim();
-      const allFiltered = deduplicateLeads(DB.leads).filter(l => {
-        if (!matchDateFilter(l.last_chat_date, s.date)) return false;
-        if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false;
-        if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false;
-        const fc = Number(l.follow_up_count || 0);
-        if (s.followUp === '0' && fc !== 0) return false; if (s.followUp === '1' && fc !== 1) return false; if (s.followUp === '2' && fc !== 2) return false; if (s.followUp === '3+' && fc < 3) return false;
-        if (q && !`${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      return { allFiltered, total: allFiltered.length, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
-    }
-    function renderLeads() {
-      const res = getFilteredLeads(); const isAdmin = USER_ROLE === 'ADMIN';
-      document.getElementById('leadsCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ភ្ញៀវ`;
-      document.getElementById('leadsGrid').innerHTML = res.items.length ? res.items.map(l => {
-        const in24 = isWithin24Hours(l.last_chat_date); const isSel = SELECTED_LEADS.has(String(l.customer_id)); const isPurchased = String(l.lead_status || '').toUpperCase() === 'PURCHASED';
-        const cb = isAdmin ? `<input type="checkbox" class="lead-checkbox" ${in24 ? '' : 'disabled'} ${isSel ? 'checked' : ''} onchange="toggleSelectLead('${l.customer_id}', this.checked)" />` : '';
-        return `<div class="lead-card ${isSel ? 'selected' : ''}"><div class="lead-top"><div class="lead-select-wrap">${cb}<div><div class="lead-name">${l.customer_name || 'ភ្ញៀវ'}</div><div class="lead-id">${l.customer_id}</div></div></div>${statusBadge(l.lead_status)}</div><div class="lead-badges">${in24 ? '<span class="badge badge-green">🟢 ក្នុង 24h</span>' : '<span class="badge badge-gray">⚪ លើស 24h</span>'}</div><div class="lead-note">${l.last_note || '—'}</div><div class="lead-time">🕒 ${l.last_chat_date || '—'}</div><div class="lead-actions">${isPurchased ? `<button class="btn btn-primary" onclick="openEditOrderByCustomer('${l.customer_id}')">✏️ កែវិក្កយបត្រ</button>` : `<button class="btn btn-success" onclick="openSoldModal('${l.customer_id}')">✅ Sold</button>`}<button class="btn btn-warning" onclick="updateLeadStatus('${l.customer_id}', 'FOLLOW_UP')">📞 Follow Up</button><button class="btn btn-danger-soft" onclick="updateLeadStatus('${l.customer_id}', 'LOST')">✕ មិនទិញ</button></div></div>`;
-      }).join('') : `<div class="empty-state" style="grid-column:1/-1;">គ្មានទិន្នន័យភ្ញៀវ</div>`;
-      document.getElementById('leadsLoadMore').innerHTML = res.hasMore ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">បង្ហាញបន្ថែម (+20)</button>` : '';
-    }
-    async function updateLeadStatus(id, newStatus, silent = false) {
-      const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(id)) || {};
-      try {
-        const res = await fetch(API_SMARTIDEAS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_lead_status', user_role: USER_ROLE, customer_id: String(id).trim(), customer_name: lead.customer_name || '', platform: lead.platform || 'Facebook', lead_status: newStatus, note: lead.last_note || '' }) });
-        const out = await res.json().catch(() => ({})); if (!res.ok || out.ok === false) throw new Error(out.error || out.message || `HTTP ${res.status}`);
-        DB.leads.forEach(l => { if (String(l.customer_id).trim() === String(id).trim()) { l.lead_status = newStatus; l.follow_up_needed = (newStatus === 'LOST' || newStatus === 'PURCHASED') ? 'NO' : 'YES'; } });
-        renderLeads(); renderReport(); if (!silent) showToast(`✅ រក្សាទុក ${newStatus}!`);
-      } catch (err) { if (!silent) showToast(`❌ ${err.message}`, 'error'); }
-    }
-
-    function getFilteredOrders() {
-      const s = ERP_STATE.orders; const q = s.search.toLowerCase().trim();
-      const allFiltered = (DB.orders || []).filter(o => {
-        if (!matchDateFilter(o.order_date, s.date)) return false;
-        const pst = String(o.payment_status || o.status || '').toUpperCase(); const sst = String(o.shipping_status || '').toUpperCase();
-        if (s.status !== 'ALL' && pst !== s.status && sst !== s.status) return false;
-        if (q && !`${o.order_id || ''} ${o.customer_name || ''} ${o.phone || ''} ${o.product_sku || ''}`.toLowerCase().includes(q)) return false;
-        return true;
-      }).sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T')));
-      return { allFiltered, total: allFiltered.length, totalRevenue: allFiltered.filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').reduce((sum, o) => sum + Number(o.total_amount || 0), 0), totalPaid: allFiltered.filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').reduce((sum, o) => sum + Number(o.amount_paid || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
-    }
-    function renderOrders() {
-      const res = getFilteredOrders(); const isAdmin = USER_ROLE === 'ADMIN';
-      document.getElementById('ordersKpis').innerHTML = `<div class="kpi-card"><div class="kpi-label">ចំនួនការកុម្ម៉ង់</div><div class="kpi-value">${res.total}</div></div><div class="kpi-card"><div class="kpi-label">លក់សរុប</div><div class="kpi-value" style="color:var(--primary)">$${res.totalRevenue.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">💰 ទទួលបាន (Paid)</div><div class="kpi-value" style="color:var(--green)">$${res.totalPaid.toFixed(2)}</div></div>`;
-      document.getElementById('ordersCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total} ការកុម្ម៉ង់`;
-      document.getElementById('ordersBody').innerHTML = res.items.length ? res.items.map(o => {
-        const pst = String(o.payment_status || o.status || 'NEW').toUpperCase(); const isCancelled = pst === 'CANCELLED' || String(o.shipping_status || '').toUpperCase() === 'CANCELLED';
-        const actions = isAdmin ? `<div style="display:flex;gap:4px;"><button class="btn btn-sm" onclick="viewOrderInvoice('${o.order_id}')">👁️</button>${!isCancelled ? `<button class="btn btn-sm" onclick="openEditOrderModal('${o.order_id}')">✏️</button><button class="btn btn-sm btn-success" onclick="openPaymentModal('${o.order_id}')">💰</button><button class="btn btn-sm btn-danger-soft" onclick="cancelOrderConfirm('${o.order_id}')">🚫</button>` : ''}</div>` : `<button class="btn btn-sm" onclick="viewOrderInvoice('${o.order_id}')">👁️</button>`;
-        return `<tr style="${isCancelled ? 'opacity:0.6;' : ''}"><td><strong>${o.order_id || ''}</strong></td><td>${o.order_date || ''}</td><td>${o.customer_name || ''}<br><small style="color:var(--muted)">${o.phone || ''}</small></td><td>${o.product_sku || ''}</td><td>${o.quantity || 0}</td><td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td><td style="color:var(--green);font-weight:600;">$${Number(o.amount_paid || 0).toFixed(2)}</td><td>${statusBadge(pst)}</td><td>${actions}</td></tr>`;
-      }).join('') : `<tr><td colspan="9" style="text-align:center;color:var(--muted)">គ្មានការកុម្ម៉ង់</td></tr>`;
-      document.getElementById('ordersLoadMore').innerHTML = res.hasMore ? `<button class="btn btn-primary" onclick="ERP_STATE.orders.limit += 20; renderOrders();">បង្ហាញបន្ថែម (+20)</button>` : '';
-    }
-
-    function getFilteredProducts() {
-      const s = ERP_STATE.products; const q = s.search.toLowerCase().trim();
-      return (DB.products || []).filter(p => {
-        const qty = Number(p.stock_qty || 0); const isHidden = String(p.status || '').toUpperCase() === 'HIDDEN';
-        if (s.category !== 'ALL' && p.category !== s.category) return false;
-        if (s.stock === 'OK' && (qty < 5 || isHidden)) return false; if (s.stock === 'LOW' && (qty <= 0 || qty >= 5 || isHidden)) return false; if (s.stock === 'OUT' && (qty > 0 || isHidden)) return false; if (s.stock === 'HIDDEN' && !isHidden) return false;
-        if (q && !`${p.product_sku || ''} ${p.product_name || ''}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-    }
-    function renderProducts() {
-      const items = getFilteredProducts(); const isAdmin = USER_ROLE === 'ADMIN';
-      document.getElementById('productsCountText').textContent = `បង្ហាញ ${items.length} មុខទំនិញ`;
-      document.getElementById('productsBody').innerHTML = items.length ? items.map(p => {
-        const qty = Number(p.stock_qty || 0);
-        return `<tr><td><strong>${p.product_sku || ''}</strong></td><td>${p.product_name || ''}</td><td>${p.category || ''}</td><td>$${Number(p.cost_price || 0).toFixed(2)}</td><td><strong>$${Number(p.selling_price || 0).toFixed(2)}</strong></td><td><span class="badge ${qty === 0 ? 'badge-red' : qty < 5 ? 'badge-amber' : 'badge-green'}">${qty}</span></td><td>${p.status || ''}</td>${isAdmin ? `<td><button class="btn btn-sm" onclick="openEditStockModal('${p.product_sku}')">✏️ កែ</button></td>` : ''}</tr>`;
-      }).join('') : `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center;color:var(--muted)">គ្មានទំនិញ</td></tr>`;
-    }
-
-    function getFilteredExpenses() {
-      const s = ERP_STATE.expenses; const q = s.search.toLowerCase().trim();
-      const allFiltered = (DB.expenses || []).filter(e => {
-        const dt = String(e.expense_date || e.date_only || '');
-        if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false;
-        if (s.category !== 'ALL' && e.category !== s.category) return false;
-        if (q && !`${e.note || ''} ${e.description || ''} ${e.category || ''}`.toLowerCase().includes(q)) return false;
-        return true;
-      }).sort((a, b) => new Date(String(b.expense_date || b.date_only || '').replace(' ', 'T')) - new Date(String(a.expense_date || a.date_only || '').replace(' ', 'T')));
-      return { allFiltered, total: allFiltered.length, totalExpense: allFiltered.reduce((sum, e) => sum + Number(e.amount || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit };
-    }
-    function renderExpenses() {
-      const res = getFilteredExpenses(); const isAdmin = USER_ROLE === 'ADMIN';
-      document.getElementById('expensesKpis').innerHTML = `<div class="kpi-card"><div class="kpi-label">ចំណាយសរុប (${ERP_STATE.expenses.month})</div><div class="kpi-value" style="color:var(--red)">$${res.totalExpense.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">ចំនួនប្រតិបត្តិការ</div><div class="kpi-value">${res.total}</div></div>`;
-      document.getElementById('expensesCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total}`;
-      document.getElementById('expensesBody').innerHTML = res.items.length ? res.items.map(e => `<tr><td>${e.expense_date || e.date_only || ''}</td><td><span class="badge badge-gray">${e.category || ''}</span></td><td>${e.note || e.description || ''}</td><td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td>${isAdmin ? `<td><button class="btn btn-sm" onclick="openExpenseModal('${e.expense_id || ''}')">✏️ កែ</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin ? 5 : 4}" style="text-align:center;color:var(--muted)">គ្មានការចំណាយ</td></tr>`;
-      document.getElementById('expensesLoadMore').innerHTML = res.hasMore ? `<button class="btn btn-primary" onclick="ERP_STATE.expenses.limit += 20; renderExpenses();">បង្ហាញបន្ថែម (+20)</button>` : '';
-    }
-
-    function resetFilter(tab) {
-      if (tab === 'leads') { ERP_STATE.leads = { date: '7d', status: 'ALL', followUp: 'ALL', staff: 'ALL', search: '', limit: 20 }; renderLeads(); }
-      else if (tab === 'orders') { ERP_STATE.orders = { date: '7d', status: 'ALL', search: '', limit: 20 }; renderOrders(); }
-      else if (tab === 'products') { ERP_STATE.products = { category: 'ALL', stock: 'ALL', search: '' }; renderProducts(); }
-      else if (tab === 'expenses') { ERP_STATE.expenses = { month: CURRENT_MONTH, category: 'ALL', search: '', limit: 20 }; renderExpenses(); }
-      else if (tab === 'boost') { ERP_STATE.boost = { month: 'ALL', search: '' }; document.getElementById('boostSearch').value = ''; document.getElementById('boostMonth').value = ''; renderBoost(); }
-    }
-
-    function exportToCSV(rows, filename) {
-      if (!rows || !rows.length) return showToast('គ្មានទិន្នន័យ!', 'error');
-      const headers = Object.keys(rows[0]);
-      const csvRows = [headers.join(','), ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))];
-      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${filename}_${TODAY_DATE}.csv`; link.click();
-    }
+    function calcOrderTotal() { const opt = document.getElementById('ordSku').options[document.getElementById('ordSku').selectedIndex]; const unitPrice = opt ? Number(opt.dataset.price || 0) : 0; const qty = Math.max(1, Number(document.getElementById('ordQty').value || 1)); const discount = Math.max(0, Number(document.getElementById('ordDiscount').value || 0)); const delivType = document.querySelector('input[name="delivType"]:checked')?.value || 'free'; const deliveryFee = delivType === 'paid' ? Math.max(0, Number(document.getElementById('ordDeliveryFee').value || 0)) : 0; const subtotal = unitPrice * qty; const grandTotal = Math.max(0, subtotal - discount + deliveryFee); document.getElementById('ordSubtotalTxt').textContent = `$${subtotal.toFixed(2)}`; document.getElementById('ordDiscountTxt').textContent = `-$${discount.toFixed(2)}`; document.getElementById('ordDeliveryTxt').textContent = delivType === 'paid' ? `+$${deliveryFee.toFixed(2)}` : '$0.00 (Free)'; document.getElementById('ordGrandTotalTxt').textContent = `$${grandTotal.toFixed(2)}`; }
+    async function submitSoldOrder() { const editOrderId = document.getElementById('ordEditId').value.trim(); const isEdit = Boolean(editOrderId); const customer_id = document.getElementById('ordCustomerId').value.trim(); const customer_name = document.getElementById('ordCustomerName').value.trim() || 'អតិថិជន'; const phone = document.getElementById('ordPhone').value.trim(); const address = document.getElementById('ordAddress').value.trim(); const payment_method = document.getElementById('ordPayment').value; const note = document.getElementById('ordNote').value.trim(); const opt = document.getElementById('ordSku').options[document.getElementById('ordSku').selectedIndex]; const product_sku = document.getElementById('ordSku').value; const product_name = opt ? (opt.dataset.name || product_sku) : product_sku; const unit_price = opt ? Number(opt.dataset.price || 0) : 0; const quantity = Math.max(1, Number(document.getElementById('ordQty').value || 1)); const discount = Math.max(0, Number(document.getElementById('ordDiscount').value || 0)); const delivType = document.querySelector('input[name="delivType"]:checked')?.value || 'free'; const delivery_fee = delivType === 'paid' ? Math.max(0, Number(document.getElementById('ordDeliveryFee').value || 0)) : 0; const subtotal = unit_price * quantity; const total_amount = Math.max(0, subtotal - discount + delivery_fee); const nowStr = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Phnom_Penh' }); const ordId = isEdit ? editOrderId : `ORD-${nowStr.slice(0, 10).replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`; const btn = document.getElementById('saveSoldBtn'); btn.textContent = '⏳...'; btn.disabled = true; try { if (isEdit) { const existing = (DB.orders || []).find(x => String(x.order_id) === String(editOrderId)) || {}; await fetch(API_ORDER_MANAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'EDIT', order_id: ordId, customer_id, customer_name, phone, address, product_sku, quantity, discount_amount: discount, delivery_fee, total_amount, amount_paid: Number(existing.amount_paid || 0), payment_status: existing.payment_status || 'COD_PENDING', shipping_status: existing.shipping_status || 'PENDING', notes: note }) }); } else { await fetch(API_ORDER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ platform: 'Facebook', order_id: ordId, customer_id, customer_name, phone, address, product_sku, quantity, discount, delivery_fee, delivery_type: delivType === 'paid' ? 'PAID' : 'FREE', total_amount, payment_method, note }) }); if (customer_id) await updateLeadStatus(customer_id, 'PURCHASED', true); } } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក & វិក្កយបត្រ'; btn.disabled = false; } LAST_INVOICE_TEXT = `🧾 SMARTIDEAS\nOrder: ${ordId}\nCustomer: ${customer_name}\nTotal: $${total_amount.toFixed(2)}`; LAST_INVOICE_HTML = buildStandardInvoice({ orderId: ordId, orderDate: nowStr, customerName: customer_name, phone, address, productName: product_name, sku: product_sku, qty: quantity, unitPrice: unit_price, discount, deliveryFee: delivery_fee, totalAmount: total_amount, amountPaid: 0, paymentMethod: payment_method, status: payment_method === 'COD' ? 'COD_PENDING' : 'UNPAID', notes: note }); closeModals(); document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML; document.getElementById('invoiceModal').classList.remove('hidden'); await loadAllData(); }
+    function viewOrderInvoice(orderId) { const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return; const deliv = Number(o.delivery_fee || 0); const disc = Number(o.discount_amount || 0); const qty = Math.max(1, Number(o.quantity || 1)); const unitPrice = Number(o.unit_price || ((Number(o.total_amount || 0) + disc - deliv) / qty)); LAST_INVOICE_HTML = buildStandardInvoice({ orderId: o.order_id, orderDate: o.order_date, customerName: o.customer_name, phone: o.phone, address: o.address, productName: o.product_name || o.product_sku, sku: o.product_sku, qty, unitPrice, discount: disc, deliveryFee: deliv, totalAmount: o.total_amount || 0, amountPaid: o.amount_paid || 0, paymentMethod: o.payment_method || 'COD', status: o.payment_status || o.status || 'PENDING', notes: o.notes || '' }); document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML; document.getElementById('invoiceModal').classList.remove('hidden'); }
+    function openPaymentModal(orderId) { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return; document.getElementById('payOrderId').value = o.order_id; document.getElementById('payCustomerId').value = o.customer_id || ''; document.getElementById('payTotalAmount').value = Number(o.total_amount || 0); document.getElementById('payOrderIdShow').value = o.order_id; document.getElementById('payTotalShow').value = `$${Number(o.total_amount || 0).toFixed(2)}`; document.getElementById('payAmountInput').value = Number(o.amount_paid || o.total_amount || 0); document.getElementById('payNoteInput').value = o.notes || ''; document.getElementById('paymentModal').classList.remove('hidden'); }
+    async function submitPaymentUpdate() { const order_id = document.getElementById('payOrderId').value; const existing = (DB.orders || []).find(x => String(x.order_id) === String(order_id)) || {}; const btn = document.getElementById('savePayBtn'); btn.textContent = '⏳...'; btn.disabled = true; try { await fetch(API_ORDER_MANAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'PAYMENT', order_id, customer_id: existing.customer_id || '', customer_name: existing.customer_name || '', phone: existing.phone || '', address: existing.address || '', product_sku: existing.product_sku || '', quantity: Number(existing.quantity || 1), discount_amount: Number(existing.discount_amount || 0), delivery_fee: Number(existing.delivery_fee || 0), total_amount: Number(document.getElementById('payTotalAmount').value || 0), amount_paid: Number(document.getElementById('payAmountInput').value || 0), shipping_status: existing.shipping_status || 'PENDING', notes: document.getElementById('payNoteInput').value.trim() }) }); closeModals(); showToast('✅ រក្សាទុក!'); await loadAllData(); } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '✅ រក្សាទុក'; btn.disabled = false; } }
+    async function cancelOrderConfirm(orderId) { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិ Cancel ទេ!', 'error'); const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return; const reason = prompt(`Cancel Order ${orderId}? មូលហេតុ៖`, 'ភ្ញៀវ Cancel'); if (reason === null) return; try { await fetch(API_ORDER_MANAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'CANCEL', order_id: o.order_id, customer_id: o.customer_id || '', customer_name: o.customer_name || '', phone: o.phone || '', address: o.address || '', product_sku: o.product_sku || '', quantity: Number(o.quantity || 1), discount_amount: Number(o.discount_amount || 0), delivery_fee: Number(o.delivery_fee || 0), total_amount: Number(o.total_amount || 0), amount_paid: 0, notes: `CANCELLED: ${reason}` }) }); showToast(`🚫 Cancel ${orderId}`); await loadAllData(); } catch (err) { showToast(err.message, 'error'); } }
+    async function copyInvoiceImage() { const receiptEl = document.querySelector('#invoicePreviewBox .rcpt'); if (!receiptEl) return; const btn = document.getElementById('copyImgBtn'); const prev = btn ? btn.textContent : ''; if (btn) { btn.textContent = '⏳...'; btn.disabled = true; } try { if (typeof html2canvas === 'function' && navigator.clipboard && window.ClipboardItem) { const canvas = await html2canvas(receiptEl, { scale: 3, backgroundColor: '#ffffff', useCORS: true }); const blob = await new Promise(r => canvas.toBlob(r, 'image/png')); if (blob) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); showToast('🖼️ បាន Copy រូបភាពវិក្កយបត្រ!'); return; } } } catch {} finally { if (btn) { btn.textContent = prev || '🖼️ Copy រូប'; btn.disabled = false; } } navigator.clipboard?.writeText(LAST_INVOICE_TEXT); showToast('📋 បាន Copy អត្ថបទ!'); }
+    function printInvoice() { const win = window.open('', '', 'width=420,height=640'); win.document.write(`<html><head><title>SmartIdeas Receipt</title><link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" /><style>body{font-family:'Kantumruy Pro',sans-serif;margin:0;padding:16px;background:#fff;color:#0f172a;}.rcpt{max-width:340px;margin:0 auto;border:1px solid #cbd5e1;border-radius:10px;padding:14px;}.rcpt-head{text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:8px;margin-bottom:8px;}.rcpt-brand{font-size:16px;font-weight:700;}.rcpt-sub{font-size:11px;color:#64748b;}.rcpt-title{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;background:#f1f5f9;padding:3px 8px;border-radius:6px;}.rcpt-meta div,.rcpt-totals div{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}.rcpt-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px;}.rcpt-table th,.rcpt-table td{border-bottom:1px dashed #cbd5e1;padding:6px 2px;}.rcpt-grand{font-size:14px;font-weight:700;border-top:1px solid #0f172a;border-bottom:1px solid #0f172a;padding:6px 0;margin:6px 0;}.rcpt-note{margin-top:8px;font-size:11px;background:#f8fafc;padding:6px 8px;border-radius:6px;}.rcpt-foot{text-align:center;margin-top:12px;font-size:12px;font-weight:600;color:#059669;}</style></head><body>${LAST_INVOICE_HTML}</body></html>`); win.document.close(); win.focus(); win.print(); }
+    function matchDateFilter(dateStr, filterType) { if (!dateStr || filterType === 'ALL') return true; const d = new Date(String(dateStr).replace(' ', 'T')); if (isNaN(d)) return true; const now = new Date(); const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const itemStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const diffDays = Math.floor((todayStart - itemStart) / (1000 * 60 * 60 * 24)); if (filterType === 'today') return diffDays === 0; if (filterType === 'yesterday') return diffDays === 1; if (filterType === '7d') return diffDays >= 0 && diffDays <= 7; if (filterType === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); return true; }
+    function deduplicateLeads(rawLeads) { const map = new Map(); (rawLeads || []).forEach(item => { const id = String(item.customer_id || '').trim(); if (!id) return; const prev = map.get(id); const t = new Date(String(item.last_chat_date || '').replace(' ', 'T')).getTime() || 0; const pt = prev ? (new Date(String(prev.last_chat_date || '').replace(' ', 'T')).getTime() || 0) : -1; if (!prev || t >= pt) map.set(id, item); }); return Array.from(map.values()).sort((a, b) => (new Date(String(b.last_chat_date || '').replace(' ', 'T')).getTime() || 0) - (new Date(String(a.last_chat_date || '').replace(' ', 'T')).getTime() || 0)); }
+    function statusBadge(status) { const st = String(status || '').toUpperCase(); if (['PURCHASED','PAID','SHIPPED'].includes(st)) return `<span class="badge badge-green">${st}</span>`; if (['HOT_LEAD','FOLLOW_UP','PENDING','COD_PENDING','PARTIAL'].includes(st)) return `<span class="badge badge-amber">${st}</span>`; if (['LOST','CANCELLED'].includes(st)) return `<span class="badge badge-red">${st}</span>`; return `<span class="badge badge-blue">${st || 'NEW'}</span>`; }
+    function renderReport() { const uniqueLeads = deduplicateLeads(DB.leads); const validOrders = (DB.orders || []).filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED' && String(o.shipping_status || '').toUpperCase() !== 'CANCELLED'); const collectedRev = validOrders.reduce((s, o) => { const pst = String(o.payment_status || o.status || '').toUpperCase(); return (pst === 'PAID' || pst === 'PARTIAL') ? s + Number(o.amount_paid || o.total_amount || 0) : s; }, 0); const pendingRev = validOrders.reduce((s, o) => { const pst = String(o.payment_status || o.status || '').toUpperCase(); return pst === 'PAID' ? s : s + Math.max(0, Number(o.total_amount || 0) - Number(o.amount_paid || 0)); }, 0); const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0); const netProfit = collectedRev - totalExp; const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toUpperCase() !== 'HIDDEN' && !String(p.product_sku || '').startsWith('TOTAL')); document.getElementById('report-kpis').innerHTML = `<div class="kpi-card"><div class="kpi-label">Leads</div><div class="kpi-value">${uniqueLeads.length}</div></div><div class="kpi-card"><div class="kpi-label">Collected</div><div class="kpi-value" style="color:var(--green)">$${collectedRev.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Pending COD</div><div class="kpi-value" style="color:var(--amber)">$${pendingRev.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Expenses</div><div class="kpi-value" style="color:var(--red)">$${totalExp.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Net</div><div class="kpi-value" style="color:${netProfit >= 0 ? 'var(--green)' : 'var(--red)'}">$${netProfit.toFixed(2)}</div></div>`; const cntNew = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'NEW_INQUIRY').length; const cntFol = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'FOLLOW_UP').length; const cntHot = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'HOT_LEAD').length; const cntWon = Math.max(uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'PURCHASED').length, validOrders.length); document.getElementById('pipelineFunnel').innerHTML = [{ label: 'Leads', count: uniqueLeads.length, w: '100%', bg: 'linear-gradient(90deg,#2563eb,#3b82f6)' }, { label: 'NEW_INQUIRY', count: cntNew, w: '86%', bg: 'linear-gradient(90deg,#7c3aed,#8b5cf6)' }, { label: 'FOLLOW_UP', count: cntFol, w: '72%', bg: 'linear-gradient(90deg,#059669,#10b981)' }, { label: 'HOT_LEAD', count: cntHot, w: '58%', bg: 'linear-gradient(90deg,#d97706,#f59e0b)' }, { label: 'Won', count: cntWon, w: '44%', bg: 'linear-gradient(90deg,#dc2626,#ef4444)' }].map(s => `<div class="funnel-step" style="width:${s.w};background:${s.bg};"><span>${s.label}</span><span>${s.count}</span></div>`).join(''); const upList = uniqueLeads.filter(l => isWithin24Hours(l.last_chat_date) && !['PURCHASED','LOST'].includes(String(l.lead_status || '').toUpperCase())).slice(0, 6); document.getElementById('upcomingFollowups').innerHTML = upList.length ? upList.map(l => `<div class="followup-item"><div><div class="followup-name">${l.customer_name || 'ភ្ញៀវ'}</div><div class="followup-sub">🕒 ${l.last_chat_date}</div></div>${statusBadge(l.lead_status)}</div>`).join('') : `<div style="text-align:center;color:var(--muted);padding:24px;">គ្មាន!</div>`; const botCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'BOT').length; const humCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'HUMAN').length; const maxTeam = Math.max(botCnt, humCnt, 1); document.getElementById('teamPerformance').innerHTML = `<div class="team-row"><div class="team-meta"><span>🤖 AI Bot</span><span>${botCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(botCnt/maxTeam)*100}%;background:#2563eb;"></div></div></div><div class="team-row"><div class="team-meta"><span>👤 Staff</span><span>${humCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(humCnt/maxTeam)*100}%;background:#059669;"></div></div></div>`; document.getElementById('lowStockBody').innerHTML = lowStockItems.length ? lowStockItems.map(p => `<tr><td><strong>${p.product_sku}</strong></td><td>${p.product_name || ''}</td><td><span class="badge ${Number(p.stock_qty || 0) === 0 ? 'badge-red' : 'badge-amber'}">${Number(p.stock_qty || 0)}</span></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted)">OK</td></tr>`; if (typeof Chart === 'undefined') return; const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569'; const monthMap = {}; validOrders.forEach(o => { const m = String(o.order_date || '').slice(0, 7) || 'Unknown'; monthMap[m] = monthMap[m] || { rev: 0, exp: 0 }; monthMap[m].rev += Number(o.total_amount || 0); }); (DB.expenses || []).forEach(e => { const m = String(e.expense_date || '').slice(0, 7) || 'Unknown'; monthMap[m] = monthMap[m] || { rev: 0, exp: 0 }; monthMap[m].exp += Number(e.amount || 0); }); const months = Object.keys(monthMap).sort(); if (CHARTS.revExp) CHARTS.revExp.destroy(); CHARTS.revExp = new Chart(document.getElementById('revExpChart'), { type: 'bar', data: { labels: months.length ? months : [CURRENT_MONTH], datasets: [{ label: 'Rev', data: months.length ? months.map(m => monthMap[m].rev) : [0], backgroundColor: '#059669', borderRadius: 6 }, { label: 'Exp', data: months.length ? months.map(m => monthMap[m].exp) : [0], backgroundColor: '#dc2626', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor } }, y: { ticks: { color: tickColor } } } } }); const leadStatusMap = {}; uniqueLeads.forEach(l => { const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase(); leadStatusMap[st] = (leadStatusMap[st] || 0) + 1; }); if (CHARTS.leads) CHARTS.leads.destroy(); CHARTS.leads = new Chart(document.getElementById('leadsChart'), { type: 'doughnut', data: { labels: Object.keys(leadStatusMap), datasets: [{ data: Object.values(leadStatusMap), backgroundColor: ['#2563eb','#d97706','#059669','#dc2626','#7c3aed'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } }); const expCatMap = {}; (DB.expenses || []).forEach(e => { const cat = String(e.category || 'Other'); expCatMap[cat] = (expCatMap[cat] || 0) + Number(e.amount || 0); }); if (CHARTS.expenses) CHARTS.expenses.destroy(); CHARTS.expenses = new Chart(document.getElementById('expensesChart'), { type: 'doughnut', data: { labels: Object.keys(expCatMap), datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626','#f59e0b','#3b82f6','#8b5cf6','#10b981'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } }); const skuMap = {}; validOrders.forEach(o => { const sku = String(o.product_sku || '').trim(); if (sku) skuMap[sku] = (skuMap[sku] || 0) + Number(o.quantity || 1); }); const topSkus = Object.entries(skuMap).sort((a, b) => b[1] - a[1]).slice(0, 6); if (CHARTS.topSkus) CHARTS.topSkus.destroy(); CHARTS.topSkus = new Chart(document.getElementById('topSkusChart'), { type: 'bar', data: { labels: topSkus.length ? topSkus.map(x => x[0]) : ['None'], datasets: [{ label: 'Qty', data: topSkus.length ? topSkus.map(x => x[1]) : [0], backgroundColor: ['#2563eb','#7c3aed','#059669','#d97706','#0ea5e9','#ec4899'], borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: tickColor, precision: 0 } }, y: { ticks: { color: tickColor } } } } }); }
+    function getFilteredLeads() { const s = ERP_STATE.leads; const q = s.search.toLowerCase().trim(); const allFiltered = deduplicateLeads(DB.leads).filter(l => { if (!matchDateFilter(l.last_chat_date, s.date)) return false; if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false; if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false; const fc = Number(l.follow_up_count || 0); if (s.followUp === '0' && fc !== 0) return false; if (s.followUp === '1' && fc !== 1) return false; if (s.followUp === '2' && fc !== 2) return false; if (s.followUp === '3+' && fc < 3) return false; if (q && !`${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase().includes(q)) return false; return true; }); return { allFiltered, total: allFiltered.length, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit }; }
+    function renderLeads() { const res = getFilteredLeads(); const isAdmin = USER_ROLE === 'ADMIN'; document.getElementById('leadsCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total}`; document.getElementById('leadsGrid').innerHTML = res.items.length ? res.items.map(l => { const in24 = isWithin24Hours(l.last_chat_date); const isSel = SELECTED_LEADS.has(String(l.customer_id)); const isPurchased = String(l.lead_status || '').toUpperCase() === 'PURCHASED'; const cb = isAdmin ? `<input type="checkbox" class="lead-checkbox" ${in24 ? '' : 'disabled'} ${isSel ? 'checked' : ''} onchange="toggleSelectLead('${l.customer_id}', this.checked)" />` : ''; return `<div class="lead-card ${isSel ? 'selected' : ''}"><div class="lead-top"><div class="lead-select-wrap">${cb}<div><div class="lead-name">${l.customer_name || 'ភ្ញៀវ'}</div><div class="lead-id">${l.customer_id}</div></div></div>${statusBadge(l.lead_status)}</div><div class="lead-badges">${in24 ? '<span class="badge badge-green">🟢 24h</span>' : '<span class="badge badge-gray">⚪ >24h</span>'}</div><div class="lead-note">${l.last_note || '—'}</div><div class="lead-time">🕒 ${l.last_chat_date || '—'}</div><div class="lead-actions">${isPurchased ? `<button class="btn btn-primary" onclick="openEditOrderByCustomer('${l.customer_id}')">✏️ កែ</button>` : `<button class="btn btn-success" onclick="openSoldModal('${l.customer_id}')">✅ Sold</button>`}<button class="btn btn-warning" onclick="updateLeadStatus('${l.customer_id}', 'FOLLOW_UP')">📞 Follow</button><button class="btn btn-danger-soft" onclick="updateLeadStatus('${l.customer_id}', 'LOST')">✕ Lost</button></div></div>`; }).join('') : `<div class="empty-state" style="grid-column:1/-1;">គ្មាន</div>`; document.getElementById('leadsLoadMore').innerHTML = res.hasMore ? `<button class="btn btn-primary" onclick="ERP_STATE.leads.limit += 20; renderLeads();">+20</button>` : ''; }
+    async function updateLeadStatus(id, newStatus, silent = false) { const lead = deduplicateLeads(DB.leads).find(l => String(l.customer_id) === String(id)) || {}; try { const res = await fetch(API_SMARTIDEAS_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update_lead_status', user_role: USER_ROLE, customer_id: String(id).trim(), customer_name: lead.customer_name || '', platform: lead.platform || 'Facebook', lead_status: newStatus, note: lead.last_note || '' }) }); const out = await res.json().catch(() => ({})); if (!res.ok || out.ok === false) throw new Error(out.error || out.message || `HTTP ${res.status}`); DB.leads.forEach(l => { if (String(l.customer_id).trim() === String(id).trim()) { l.lead_status = newStatus; l.follow_up_needed = (newStatus === 'LOST' || newStatus === 'PURCHASED') ? 'NO' : 'YES'; } }); renderLeads(); renderReport(); if (!silent) showToast(`✅ ${newStatus}`); } catch (err) { if (!silent) showToast(`❌ ${err.message}`, 'error'); } }
+    function getFilteredOrders() { const s = ERP_STATE.orders; const q = s.search.toLowerCase().trim(); const allFiltered = (DB.orders || []).filter(o => { if (!matchDateFilter(o.order_date, s.date)) return false; const pst = String(o.payment_status || o.status || '').toUpperCase(); const sst = String(o.shipping_status || '').toUpperCase(); if (s.status !== 'ALL' && pst !== s.status && sst !== s.status) return false; if (q && !`${o.order_id || ''} ${o.customer_name || ''} ${o.phone || ''} ${o.product_sku || ''}`.toLowerCase().includes(q)) return false; return true; }).sort((a, b) => new Date(String(b.order_date || '').replace(' ', 'T')) - new Date(String(a.order_date || '').replace(' ', 'T'))); return { allFiltered, total: allFiltered.length, totalRevenue: allFiltered.filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').reduce((sum, o) => sum + Number(o.total_amount || 0), 0), totalPaid: allFiltered.filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED').reduce((sum, o) => sum + Number(o.amount_paid || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit }; }
+    function renderOrders() { const res = getFilteredOrders(); const isAdmin = USER_ROLE === 'ADMIN'; document.getElementById('ordersKpis').innerHTML = `<div class="kpi-card"><div class="kpi-label">Orders</div><div class="kpi-value">${res.total}</div></div><div class="kpi-card"><div class="kpi-label">Revenue</div><div class="kpi-value" style="color:var(--primary)">$${res.totalRevenue.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Paid</div><div class="kpi-value" style="color:var(--green)">$${res.totalPaid.toFixed(2)}</div></div>`; document.getElementById('ordersCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total}`; document.getElementById('ordersBody').innerHTML = res.items.length ? res.items.map(o => { const pst = String(o.payment_status || o.status || 'NEW').toUpperCase(); const isCancelled = pst === 'CANCELLED' || String(o.shipping_status || '').toUpperCase() === 'CANCELLED'; const actions = isAdmin ? `<div style="display:flex;gap:4px;"><button class="btn btn-sm" onclick="viewOrderInvoice('${o.order_id}')">👁️</button>${!isCancelled ? `<button class="btn btn-sm" onclick="openEditOrderModal('${o.order_id}')">✏️</button><button class="btn btn-sm btn-success" onclick="openPaymentModal('${o.order_id}')">💰</button><button class="btn btn-sm btn-danger-soft" onclick="cancelOrderConfirm('${o.order_id}')">🚫</button>` : ''}</div>` : `<button class="btn btn-sm" onclick="viewOrderInvoice('${o.order_id}')">👁️</button>`; return `<tr style="${isCancelled ? 'opacity:0.6;' : ''}"><td><strong>${o.order_id || ''}</strong></td><td>${o.order_date || ''}</td><td>${o.customer_name || ''}<br><small style="color:var(--muted)">${o.phone || ''}</small></td><td>${o.product_sku || ''}</td><td>${o.quantity || 0}</td><td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td><td style="color:var(--green);font-weight:600;">$${Number(o.amount_paid || 0).toFixed(2)}</td><td>${statusBadge(pst)}</td><td>${actions}</td></tr>`; }).join('') : `<tr><td colspan="9" style="text-align:center;color:var(--muted)">គ្មាន</td></tr>`; document.getElementById('ordersLoadMore').innerHTML = res.hasMore ? `<button class="btn btn-primary" onclick="ERP_STATE.orders.limit += 20; renderOrders();">+20</button>` : ''; }
+    function getFilteredProducts() { const s = ERP_STATE.products; const q = s.search.toLowerCase().trim(); return (DB.products || []).filter(p => { const qty = Number(p.stock_qty || 0); const isHidden = String(p.status || '').toUpperCase() === 'HIDDEN'; if (s.category !== 'ALL' && p.category !== s.category) return false; if (s.stock === 'OK' && (qty < 5 || isHidden)) return false; if (s.stock === 'LOW' && (qty <= 0 || qty >= 5 || isHidden)) return false; if (s.stock === 'OUT' && (qty > 0 || isHidden)) return false; if (s.stock === 'HIDDEN' && !isHidden) return false; if (q && !`${p.product_sku || ''} ${p.product_name || ''}`.toLowerCase().includes(q)) return false; return true; }); }
+    function renderProducts() { const items = getFilteredProducts(); const isAdmin = USER_ROLE === 'ADMIN'; document.getElementById('productsCountText').textContent = `បង្ហាញ ${items.length}`; document.getElementById('productsBody').innerHTML = items.length ? items.map(p => { const qty = Number(p.stock_qty || 0); return `<tr><td><strong>${p.product_sku || ''}</strong></td><td>${p.product_name || ''}</td><td>${p.category || ''}</td><td>$${Number(p.cost_price || 0).toFixed(2)}</td><td><strong>$${Number(p.selling_price || 0).toFixed(2)}</strong></td><td><span class="badge ${qty === 0 ? 'badge-red' : qty < 5 ? 'badge-amber' : 'badge-green'}">${qty}</span></td><td>${p.status || ''}</td>${isAdmin ? `<td><button class="btn btn-sm" onclick="openEditStockModal('${p.product_sku}')">✏️ កែ</button></td>` : ''}</tr>`; }).join('') : `<tr><td colspan="${isAdmin ? 8 : 7}" style="text-align:center;color:var(--muted)">គ្មាន</td></tr>`; }
+    function getFilteredExpenses() { const s = ERP_STATE.expenses; const q = s.search.toLowerCase().trim(); const allFiltered = (DB.expenses || []).filter(e => { const dt = String(e.expense_date || e.date_only || ''); if (s.month && s.month !== 'ALL' && !dt.startsWith(s.month)) return false; if (s.category !== 'ALL' && e.category !== s.category) return false; if (q && !`${e.note || ''} ${e.description || ''} ${e.category || ''}`.toLowerCase().includes(q)) return false; return true; }).sort((a, b) => new Date(String(b.expense_date || b.date_only || '').replace(' ', 'T')) - new Date(String(a.expense_date || a.date_only || '').replace(' ', 'T'))); return { allFiltered, total: allFiltered.length, totalExpense: allFiltered.reduce((sum, e) => sum + Number(e.amount || 0), 0), items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit }; }
+    function renderExpenses() { const res = getFilteredExpenses(); const isAdmin = USER_ROLE === 'ADMIN'; document.getElementById('expensesKpis').innerHTML = `<div class="kpi-card"><div class="kpi-label">Expenses (${ERP_STATE.expenses.month})</div><div class="kpi-value" style="color:var(--red)">$${res.totalExpense.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Count</div><div class="kpi-value">${res.total}</div></div>`; document.getElementById('expensesCountText').textContent = `បង្ហាញ ${res.items.length} / ${res.total}`; document.getElementById('expensesBody').innerHTML = res.items.length ? res.items.map(e => `<tr><td>${e.expense_date || e.date_only || ''}</td><td><span class="badge badge-gray">${e.category || ''}</span></td><td>${e.note || e.description || ''}</td><td><strong>$${Number(e.amount || 0).toFixed(2)}</strong></td>${isAdmin ? `<td><button class="btn btn-sm" onclick="openExpenseModal('${e.expense_id || ''}')">✏️ កែ</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="${isAdmin ? 5 : 4}" style="text-align:center;color:var(--muted)">គ្មាន</td></tr>`; document.getElementById('expensesLoadMore').innerHTML = res.hasMore ? `<button class="btn btn-primary" onclick="ERP_STATE.expenses.limit += 20; renderExpenses();">+20</button>` : ''; }
+    function resetFilter(tab) { if (tab === 'leads') { ERP_STATE.leads = { date: '7d', status: 'ALL', followUp: 'ALL', staff: 'ALL', search: '', limit: 20 }; renderLeads(); } else if (tab === 'orders') { ERP_STATE.orders = { date: '7d', status: 'ALL', search: '', limit: 20 }; renderOrders(); } else if (tab === 'products') { ERP_STATE.products = { category: 'ALL', stock: 'ALL', search: '' }; renderProducts(); } else if (tab === 'expenses') { ERP_STATE.expenses = { month: CURRENT_MONTH, category: 'ALL', search: '', limit: 20 }; renderExpenses(); } else if (tab === 'boost') { ERP_STATE.boost = { month: 'ALL', search: '' }; document.getElementById('boostSearch').value = ''; document.getElementById('boostMonth').value = ''; renderBoost(); } }
+    function exportToCSV(rows, filename) { if (!rows || !rows.length) return showToast('គ្មានទិន្នន័យ!', 'error'); const headers = Object.keys(rows[0]); const csvRows = [headers.join(','), ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))]; const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `${filename}_${TODAY_DATE}.csv`; link.click(); }
 
     document.getElementById('expMonth').value = CURRENT_MONTH;
     switchRole(USER_ROLE);
     loadAllData();
-    setInterval(() => {
-      const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => !m.classList.contains('hidden'));
-      if (!document.hidden && !anyModalOpen) loadAllData();
-    }, 120000);
+    setInterval(() => { const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => !m.classList.contains('hidden')); if (!document.hidden && !anyModalOpen) loadAllData(); }, 120000);
   </script>
 </body>
 </html>
