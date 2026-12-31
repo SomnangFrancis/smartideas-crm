@@ -1226,23 +1226,67 @@
     function openBroadcastModal() { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); document.getElementById('msgTemplate').value = ''; document.getElementById('broadcastModal').classList.remove('hidden'); }
     function applyTemplate(key) { if (MSG_TEMPLATES[key]) document.getElementById('broadcastMessage').value = MSG_TEMPLATES[key]; }
     async function submitBroadcast() {
-      const message = document.getElementById('broadcastMessage').value.trim(); if (!message) return showToast('សូមវាយសារ!', 'error');
-      const selectedIds = Array.from(SELECTED_LEADS);
-      const recipients = deduplicateLeads(DB.leads).filter(l => SELECTED_LEADS.has(String(l.customer_id))).map(l => ({ customer_id: l.customer_id, customer_name: l.customer_name || 'បង', follow_up_count: Number(l.follow_up_count || 0) }));
-      const btn = document.getElementById('sendBroadcastBtn'); btn.textContent = '⏳...'; btn.disabled = true;
+      const rawMessage = document.getElementById('broadcastMessage').value.trim();
+      if (!rawMessage) return showToast('សូមវាយសារ!', 'error');
+      const recipients = deduplicateLeads(DB.leads)
+        .filter(l => SELECTED_LEADS.has(String(l.customer_id)))
+        .map(l => {
+          const name = String(l.customer_name || 'បង').trim() || 'បង';
+          const prevCount = Number(l.follow_up_count ?? l.followup_count ?? 0);
+          return {
+            customer_id: String(l.customer_id).trim(),
+            customer_name: name,
+            platform: l.platform || 'Facebook',
+            follow_up_count: prevCount,
+            next_follow_up_count: prevCount + 1,
+            personalized_message: rawMessage.replace(/\{\{\s*name\s*\}\}/gi, name)
+          };
+        });
+      if (!recipients.length) return showToast('មិនមានភ្ញៀវត្រូវផ្ញើទេ!', 'error');
+      const btn = document.getElementById('sendBroadcastBtn');
+      btn.textContent = '⏳...';
+      btn.disabled = true;
       try {
-        const res = await fetch(API_BROADCAST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, message, recipients }) });
-        const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`);
+        const res = await fetch(API_BROADCAST_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_role: USER_ROLE, message: rawMessage, recipients })
+        });
+        const rawText = await res.text();
+        let out = {};
+        if (rawText) {
+          try {
+            out = JSON.parse(rawText);
+          } catch {
+            if (!res.ok) throw new Error(rawText.slice(0, 140));
+            out = { ok: true };
+          }
+        }
+        if (!res.ok || out.ok === false) {
+          throw new Error(out.message || out.error || `HTTP ${res.status}`);
+        }
         const nowStr = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Phnom_Penh' });
+        const sentSet = new Set(recipients.map(r => String(r.customer_id)));
         DB.leads.forEach(l => {
-          if (selectedIds.includes(String(l.customer_id))) {
-            l.follow_up_count = (Number(l.follow_up_count) || 0) + 1;
+          const cid = String(l.customer_id || '').trim();
+          if (sentSet.has(cid)) {
+            const cur = Number(l.follow_up_count ?? l.followup_count ?? 0);
+            l.follow_up_count = cur + 1;
+            l.followup_count = cur + 1;
             l.last_followup_date = nowStr;
           }
         });
-        closeModals(); clearSelectedLeads(); showToast(`✅ បានផ្ញើទៅ ${recipients.length} នាក់!`);
+        closeModals();
+        clearSelectedLeads();
         renderLeads();
-      } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '🚀 ផ្ញើសារឥឡូវ'; btn.disabled = false; }
+        renderReport();
+        showToast(`✅ បានផ្ញើទៅ ${recipients.length} នាក់!`);
+      } catch (err) {
+        showToast(`⚠️ ${err.message}`, 'error');
+      } finally {
+        btn.textContent = '🚀 ផ្ញើសារឥឡូវ';
+        btn.disabled = false;
+      }
     }
     function openPurchaseModal() { if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error'); document.getElementById('purSku').innerHTML = (DB.products || []).filter(p => p.product_sku && !String(p.product_sku).startsWith('TOTAL')).map(p => `<option value="${p.product_sku}">${p.product_sku} — ${p.product_name || ''} (សល់ ${p.stock_qty || 0})</option>`).join(''); document.getElementById('purchaseModal').classList.remove('hidden'); }
     async function submitPurchase() { const sku = document.getElementById('purSku').value; const qty = Number(document.getElementById('purQty').value || 0); const cost = Number(document.getElementById('purCost').value || 0); const note = document.getElementById('purNote').value.trim(); const prod = (DB.products || []).find(p => String(p.product_sku) === String(sku)); const btn = document.getElementById('savePurBtn'); btn.textContent = '⏳...'; btn.disabled = true; try { const res = await fetch(API_ACTION_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'purchase', product_sku: sku, qty, new_stock: Number(prod?.stock_qty || 0) + qty, total_cost: cost, note: note || `ទិញចូល ${sku} x${qty}` }) }); const out = await res.json(); if (!res.ok || out.ok === false) throw new Error(out.message || `HTTP ${res.status}`); closeModals(); showToast('✅ រក្សាទុក!'); await loadAllData(); } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '💾 រក្សាទុក'; btn.disabled = false; } }
@@ -1707,7 +1751,7 @@
       CHARTS.topSkus = new Chart(document.getElementById('topSkusChart'), { type: 'bar', data: { labels: topSkus.length ? topSkus.map(x => x[0]) : ['None'], datasets: [{ label: 'Qty', data: topSkus.length ? topSkus.map(x => x[1]) : [0], backgroundColor: ['#2563eb','#7c3aed','#059669','#d97706','#0ea5e9','#ec4899'], borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: tickColor, precision: 0 } }, y: { ticks: { color: tickColor } } } } });
     }
 
-    function getFilteredLeads() { const s = ERP_STATE.leads; const q = s.search.toLowerCase().trim(); const allFiltered = deduplicateLeads(DB.leads).filter(l => { if (!matchDateFilter(l.last_chat_date, s.date)) return false; if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false; if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false; const fc = Number(l.follow_up_count || 0); if (s.followUp === '0' && fc !== 0) return false; if (s.followUp === '1' && fc !== 1) return false; if (s.followUp === '2' && fc !== 2) return false; if (s.followUp === '3+' && fc < 3) return false; if (q && !`${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase().includes(q)) return false; return true; }); return { allFiltered, total: allFiltered.length, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit }; }
+    function getFilteredLeads() { const s = ERP_STATE.leads; const q = s.search.toLowerCase().trim(); const allFiltered = deduplicateLeads(DB.leads).filter(l => { if (!matchDateFilter(l.last_chat_date, s.date)) return false; if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false; if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false; const fc = Number(l.follow_up_count ?? l.followup_count ?? 0); if (s.followUp === '0' && fc !== 0) return false; if (s.followUp === '1' && fc !== 1) return false; if (s.followUp === '2' && fc !== 2) return false; if (s.followUp === '3+' && fc < 3) return false; if (q && !`${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase().includes(q)) return false; return true; }); return { allFiltered, total: allFiltered.length, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit }; }
     function renderLeads() {
       const res = getFilteredLeads();
       const isAdmin = USER_ROLE === 'ADMIN';
@@ -1716,7 +1760,7 @@
         const in24 = isWithin24Hours(l.last_chat_date);
         const isSel = SELECTED_LEADS.has(String(l.customer_id));
         const isPurchased = String(l.lead_status || '').toUpperCase() === 'PURCHASED';
-        const fc = Number(l.follow_up_count || 0);
+        const fc = Number(l.follow_up_count ?? l.followup_count ?? 0);
         const fcBadge = fc > 0 ? `<span class="badge badge-blue">📣 #${fc}</span>` : '';
         const pStats = getCustomerPurchaseStats(l);
         const pBadge = pStats.count > 0 ? `<span class="badge badge-purple" title="ប្រវត្តិទិញសរុប $${pStats.totalSpent.toFixed(2)}">🛒 x${pStats.count} ($${pStats.totalSpent.toFixed(0)})</span>` : '';
