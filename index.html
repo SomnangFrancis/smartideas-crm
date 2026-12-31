@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html = r'''<!DOCTYPE html>
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
@@ -131,7 +131,7 @@
     .filter-bar input:focus, .filter-bar select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
 
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 14px;
     }
     .kpi-card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -140,6 +140,7 @@
     .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(15,23,42,0.08); }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .kpi-value { font-size: 22px; font-weight: 700; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .charts-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px;
@@ -841,7 +842,7 @@
       document.getElementById('staffNotice').classList.toggle('hidden', role === 'ADMIN');
       document.querySelectorAll('.staff-expense-notice').forEach(el => el.classList.toggle('hidden', role === 'ADMIN'));
       if (role !== 'ADMIN') clearSelectedLeads();
-      renderLeads(); renderOrders(); renderProducts(); renderExpenses(); renderBoost();
+      renderLeads(); renderOrders(); renderProducts(); renderExpenses(); renderBoost(); renderReport();
     }
 
     function isWithin24Hours(dateStr) {
@@ -909,6 +910,7 @@
       });
       updateBroadcastBar();
       if (tabName === 'boost') renderBoost();
+      if (tabName === 'report') renderReport();
     }
 
     function closeModals() {
@@ -1314,7 +1316,144 @@
     function matchDateFilter(dateStr, filterType) { if (!dateStr || filterType === 'ALL') return true; const d = new Date(String(dateStr).replace(' ', 'T')); if (isNaN(d)) return true; const now = new Date(); const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const itemStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const diffDays = Math.floor((todayStart - itemStart) / (1000 * 60 * 60 * 24)); if (filterType === 'today') return diffDays === 0; if (filterType === 'yesterday') return diffDays === 1; if (filterType === '7d') return diffDays >= 0 && diffDays <= 7; if (filterType === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); return true; }
     function deduplicateLeads(rawLeads) { const map = new Map(); (rawLeads || []).forEach(item => { const id = String(item.customer_id || '').trim(); if (!id) return; const prev = map.get(id); const t = new Date(String(item.last_chat_date || '').replace(' ', 'T')).getTime() || 0; const pt = prev ? (new Date(String(prev.last_chat_date || '').replace(' ', 'T')).getTime() || 0) : -1; if (!prev || t >= pt) map.set(id, item); }); return Array.from(map.values()).sort((a, b) => (new Date(String(b.last_chat_date || '').replace(' ', 'T')).getTime() || 0) - (new Date(String(a.last_chat_date || '').replace(' ', 'T')).getTime() || 0)); }
     function statusBadge(status) { const st = String(status || '').toUpperCase(); if (['PURCHASED','PAID','SHIPPED'].includes(st)) return `<span class="badge badge-green">${st}</span>`; if (['HOT_LEAD','FOLLOW_UP','PENDING','COD_PENDING','PARTIAL'].includes(st)) return `<span class="badge badge-amber">${st}</span>`; if (['LOST','CANCELLED'].includes(st)) return `<span class="badge badge-red">${st}</span>`; return `<span class="badge badge-blue">${st || 'NEW'}</span>`; }
-    function renderReport() { const uniqueLeads = deduplicateLeads(DB.leads); const validOrders = (DB.orders || []).filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED' && String(o.shipping_status || '').toUpperCase() !== 'CANCELLED'); const collectedRev = validOrders.reduce((s, o) => { const pst = String(o.payment_status || o.status || '').toUpperCase(); return (pst === 'PAID' || pst === 'PARTIAL') ? s + Number(o.amount_paid || o.total_amount || 0) : s; }, 0); const pendingRev = validOrders.reduce((s, o) => { const pst = String(o.payment_status || o.status || '').toUpperCase(); return pst === 'PAID' ? s : s + Math.max(0, Number(o.total_amount || 0) - Number(o.amount_paid || 0)); }, 0); const totalExp = (DB.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0); const netProfit = collectedRev - totalExp; const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toUpperCase() !== 'HIDDEN' && !String(p.product_sku || '').startsWith('TOTAL')); document.getElementById('report-kpis').innerHTML = `<div class="kpi-card"><div class="kpi-label">Leads</div><div class="kpi-value">${uniqueLeads.length}</div></div><div class="kpi-card"><div class="kpi-label">Collected</div><div class="kpi-value" style="color:var(--green)">$${collectedRev.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Pending COD</div><div class="kpi-value" style="color:var(--amber)">$${pendingRev.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Expenses</div><div class="kpi-value" style="color:var(--red)">$${totalExp.toFixed(2)}</div></div><div class="kpi-card"><div class="kpi-label">Net</div><div class="kpi-value" style="color:${netProfit >= 0 ? 'var(--green)' : 'var(--red)'}">$${netProfit.toFixed(2)}</div></div>`; const cntNew = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'NEW_INQUIRY').length; const cntFol = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'FOLLOW_UP').length; const cntHot = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'HOT_LEAD').length; const cntWon = Math.max(uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'PURCHASED').length, validOrders.length); document.getElementById('pipelineFunnel').innerHTML = [{ label: 'Leads', count: uniqueLeads.length, w: '100%', bg: 'linear-gradient(90deg,#2563eb,#3b82f6)' }, { label: 'NEW_INQUIRY', count: cntNew, w: '86%', bg: 'linear-gradient(90deg,#7c3aed,#8b5cf6)' }, { label: 'FOLLOW_UP', count: cntFol, w: '72%', bg: 'linear-gradient(90deg,#059669,#10b981)' }, { label: 'HOT_LEAD', count: cntHot, w: '58%', bg: 'linear-gradient(90deg,#d97706,#f59e0b)' }, { label: 'Won', count: cntWon, w: '44%', bg: 'linear-gradient(90deg,#dc2626,#ef4444)' }].map(s => `<div class="funnel-step" style="width:${s.w};background:${s.bg};"><span>${s.label}</span><span>${s.count}</span></div>`).join(''); const upList = uniqueLeads.filter(l => isWithin24Hours(l.last_chat_date) && !['PURCHASED','LOST'].includes(String(l.lead_status || '').toUpperCase())).slice(0, 6); document.getElementById('upcomingFollowups').innerHTML = upList.length ? upList.map(l => `<div class="followup-item"><div><div class="followup-name">${l.customer_name || 'ភ្ញៀវ'}</div><div class="followup-sub">🕒 ${l.last_chat_date}</div></div>${statusBadge(l.lead_status)}</div>`).join('') : `<div style="text-align:center;color:var(--muted);padding:24px;">គ្មាន!</div>`; const botCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'BOT').length; const humCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'HUMAN').length; const maxTeam = Math.max(botCnt, humCnt, 1); document.getElementById('teamPerformance').innerHTML = `<div class="team-row"><div class="team-meta"><span>🤖 AI Bot</span><span>${botCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(botCnt/maxTeam)*100}%;background:#2563eb;"></div></div></div><div class="team-row"><div class="team-meta"><span>👤 Staff</span><span>${humCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(humCnt/maxTeam)*100}%;background:#059669;"></div></div></div>`; document.getElementById('lowStockBody').innerHTML = lowStockItems.length ? lowStockItems.map(p => `<tr><td><strong>${p.product_sku}</strong></td><td>${p.product_name || ''}</td><td><span class="badge ${Number(p.stock_qty || 0) === 0 ? 'badge-red' : 'badge-amber'}">${Number(p.stock_qty || 0)}</span></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted)">OK</td></tr>`; if (typeof Chart === 'undefined') return; const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569'; const monthMap = {}; validOrders.forEach(o => { const m = String(o.order_date || '').slice(0, 7) || 'Unknown'; monthMap[m] = monthMap[m] || { rev: 0, exp: 0 }; monthMap[m].rev += Number(o.total_amount || 0); }); (DB.expenses || []).forEach(e => { const m = String(e.expense_date || '').slice(0, 7) || 'Unknown'; monthMap[m] = monthMap[m] || { rev: 0, exp: 0 }; monthMap[m].exp += Number(e.amount || 0); }); const months = Object.keys(monthMap).sort(); if (CHARTS.revExp) CHARTS.revExp.destroy(); CHARTS.revExp = new Chart(document.getElementById('revExpChart'), { type: 'bar', data: { labels: months.length ? months : [CURRENT_MONTH], datasets: [{ label: 'Rev', data: months.length ? months.map(m => monthMap[m].rev) : [0], backgroundColor: '#059669', borderRadius: 6 }, { label: 'Exp', data: months.length ? months.map(m => monthMap[m].exp) : [0], backgroundColor: '#dc2626', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor } }, y: { ticks: { color: tickColor } } } } }); const leadStatusMap = {}; uniqueLeads.forEach(l => { const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase(); leadStatusMap[st] = (leadStatusMap[st] || 0) + 1; }); if (CHARTS.leads) CHARTS.leads.destroy(); CHARTS.leads = new Chart(document.getElementById('leadsChart'), { type: 'doughnut', data: { labels: Object.keys(leadStatusMap), datasets: [{ data: Object.values(leadStatusMap), backgroundColor: ['#2563eb','#d97706','#059669','#dc2626','#7c3aed'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } }); const expCatMap = {}; (DB.expenses || []).forEach(e => { const cat = String(e.category || 'Other'); expCatMap[cat] = (expCatMap[cat] || 0) + Number(e.amount || 0); }); if (CHARTS.expenses) CHARTS.expenses.destroy(); CHARTS.expenses = new Chart(document.getElementById('expensesChart'), { type: 'doughnut', data: { labels: Object.keys(expCatMap), datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626','#f59e0b','#3b82f6','#8b5cf6','#10b981'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } }); const skuMap = {}; validOrders.forEach(o => { const sku = String(o.product_sku || '').trim(); if (sku) skuMap[sku] = (skuMap[sku] || 0) + Number(o.quantity || 1); }); const topSkus = Object.entries(skuMap).sort((a, b) => b[1] - a[1]).slice(0, 6); if (CHARTS.topSkus) CHARTS.topSkus.destroy(); CHARTS.topSkus = new Chart(document.getElementById('topSkusChart'), { type: 'bar', data: { labels: topSkus.length ? topSkus.map(x => x[0]) : ['None'], datasets: [{ label: 'Qty', data: topSkus.length ? topSkus.map(x => x[1]) : [0], backgroundColor: ['#2563eb','#7c3aed','#059669','#d97706','#0ea5e9','#ec4899'], borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: tickColor, precision: 0 } }, y: { ticks: { color: tickColor } } } } }); }
+
+    function computeOrderCogs(order, productCostMap) {
+      const explicitCost = Number(order.cost_total);
+      if (!isNaN(explicitCost) && explicitCost > 0) return explicitCost;
+      const sku = String(order.product_sku || '').trim().toUpperCase();
+      const qty = Math.max(1, Number(order.quantity || 1));
+      const unitCost = Number(productCostMap.get(sku) || 0);
+      return unitCost > 0 ? unitCost * qty : 0;
+    }
+
+    function renderReport() {
+      const isAdmin = USER_ROLE === 'ADMIN';
+      const uniqueLeads = deduplicateLeads(DB.leads);
+      const validOrders = (DB.orders || []).filter(o => String(o.payment_status || o.status || '').toUpperCase() !== 'CANCELLED' && String(o.shipping_status || '').toUpperCase() !== 'CANCELLED');
+
+      const productCostMap = new Map();
+      (DB.products || []).forEach(p => {
+        const sku = String(p.product_sku || p.sku || '').trim().toUpperCase();
+        const cost = Number(String(p.cost_price ?? p.cost ?? 0).replace(/[^0-9.-]/g, '')) || 0;
+        if (sku && cost > 0) productCostMap.set(sku, cost);
+      });
+
+      const collectedRev = validOrders.reduce((s, o) => {
+        const pst = String(o.payment_status || o.status || '').toUpperCase();
+        return (pst === 'PAID' || pst === 'PARTIAL') ? s + Number(o.amount_paid || o.total_amount || 0) : s;
+      }, 0);
+      const pendingRev = validOrders.reduce((s, o) => {
+        const pst = String(o.payment_status || o.status || '').toUpperCase();
+        return pst === 'PAID' ? s : s + Math.max(0, Number(o.total_amount || 0) - Number(o.amount_paid || 0));
+      }, 0);
+
+      const cogsTotal = validOrders.reduce((s, o) => s + computeOrderCogs(o, productCostMap), 0);
+      const grossProfit = collectedRev - cogsTotal;
+
+      const allExpenses = DB.expenses || [];
+      const operatingExp = allExpenses.reduce((s, e) => {
+        const cat = String(e.category || '').trim().toLowerCase();
+        if (cat === 'stock') return s;
+        return s + Number(e.amount || 0);
+      }, 0);
+      const stockPurchaseExp = allExpenses.reduce((s, e) => {
+        const cat = String(e.category || '').trim().toLowerCase();
+        return cat === 'stock' ? s + Number(e.amount || 0) : s;
+      }, 0);
+
+      const trueNetProfit = collectedRev - cogsTotal - operatingExp;
+      const cashNetAfterAllExp = collectedRev - (operatingExp + stockPurchaseExp);
+
+      const lowStockItems = (DB.products || []).filter(p => Number(p.stock_qty || 0) < 5 && String(p.status || '').toUpperCase() !== 'HIDDEN' && !String(p.product_sku || '').startsWith('TOTAL'));
+
+      const kpiCards = [
+        `<div class="kpi-card"><div class="kpi-label">Leads</div><div class="kpi-value">${uniqueLeads.length}</div></div>`,
+        `<div class="kpi-card"><div class="kpi-label">Collected</div><div class="kpi-value" style="color:var(--green)">$${collectedRev.toFixed(2)}</div></div>`,
+        `<div class="kpi-card"><div class="kpi-label">Pending COD</div><div class="kpi-value" style="color:var(--amber)">$${pendingRev.toFixed(2)}</div></div>`
+      ];
+
+      if (isAdmin) {
+        kpiCards.push(
+          `<div class="kpi-card"><div class="kpi-label">COGS (ថ្លៃដើមលក់បាន)</div><div class="kpi-value" style="color:var(--purple)">$${cogsTotal.toFixed(2)}</div><div class="kpi-sub">Gross: $${grossProfit.toFixed(2)}</div></div>`,
+          `<div class="kpi-card"><div class="kpi-label">Operating Exp</div><div class="kpi-value" style="color:var(--red)">$${operatingExp.toFixed(2)}</div><div class="kpi-sub">Stock In: $${stockPurchaseExp.toFixed(2)}</div></div>`,
+          `<div class="kpi-card"><div class="kpi-label">True Net (ចំណេញពិត)</div><div class="kpi-value" style="color:${trueNetProfit >= 0 ? 'var(--green)' : 'var(--red)'}">$${trueNetProfit.toFixed(2)}</div><div class="kpi-sub">Cash-Stock: $${cashNetAfterAllExp.toFixed(2)}</div></div>`
+        );
+      } else {
+        kpiCards.push(
+          `<div class="kpi-card"><div class="kpi-label">Expenses</div><div class="kpi-value" style="color:var(--red)">$${(operatingExp + stockPurchaseExp).toFixed(2)}</div><div class="kpi-sub">🔒 Admin for COGS</div></div>`
+        );
+      }
+      document.getElementById('report-kpis').innerHTML = kpiCards.join('');
+
+      const cntNew = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'NEW_INQUIRY').length;
+      const cntFol = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'FOLLOW_UP').length;
+      const cntHot = uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'HOT_LEAD').length;
+      const cntWon = Math.max(uniqueLeads.filter(l => String(l.lead_status || '').toUpperCase() === 'PURCHASED').length, validOrders.length);
+      document.getElementById('pipelineFunnel').innerHTML = [
+        { label: 'Leads', count: uniqueLeads.length, w: '100%', bg: 'linear-gradient(90deg,#2563eb,#3b82f6)' },
+        { label: 'NEW_INQUIRY', count: cntNew, w: '86%', bg: 'linear-gradient(90deg,#7c3aed,#8b5cf6)' },
+        { label: 'FOLLOW_UP', count: cntFol, w: '72%', bg: 'linear-gradient(90deg,#059669,#10b981)' },
+        { label: 'HOT_LEAD', count: cntHot, w: '58%', bg: 'linear-gradient(90deg,#d97706,#f59e0b)' },
+        { label: 'Won', count: cntWon, w: '44%', bg: 'linear-gradient(90deg,#dc2626,#ef4444)' }
+      ].map(s => `<div class="funnel-step" style="width:${s.w};background:${s.bg};"><span>${s.label}</span><span>${s.count}</span></div>`).join('');
+
+      const upList = uniqueLeads.filter(l => isWithin24Hours(l.last_chat_date) && !['PURCHASED','LOST'].includes(String(l.lead_status || '').toUpperCase())).slice(0, 6);
+      document.getElementById('upcomingFollowups').innerHTML = upList.length ? upList.map(l => `<div class="followup-item"><div><div class="followup-name">${l.customer_name || 'ភ្ញៀវ'}</div><div class="followup-sub">🕒 ${l.last_chat_date}</div></div>${statusBadge(l.lead_status)}</div>`).join('') : `<div style="text-align:center;color:var(--muted);padding:24px;">គ្មាន!</div>`;
+
+      const botCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'BOT').length;
+      const humCnt = uniqueLeads.filter(l => String(l.handled_by || '').toUpperCase() === 'HUMAN').length;
+      const maxTeam = Math.max(botCnt, humCnt, 1);
+      document.getElementById('teamPerformance').innerHTML = `<div class="team-row"><div class="team-meta"><span>🤖 AI Bot</span><span>${botCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(botCnt/maxTeam)*100}%;background:#2563eb;"></div></div></div><div class="team-row"><div class="team-meta"><span>👤 Staff</span><span>${humCnt}</span></div><div class="team-track"><div class="team-fill" style="width:${(humCnt/maxTeam)*100}%;background:#059669;"></div></div></div>`;
+      document.getElementById('lowStockBody').innerHTML = lowStockItems.length ? lowStockItems.map(p => `<tr><td><strong>${p.product_sku}</strong></td><td>${p.product_name || ''}</td><td><span class="badge ${Number(p.stock_qty || 0) === 0 ? 'badge-red' : 'badge-amber'}">${Number(p.stock_qty || 0)}</span></td></tr>`).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--muted)">OK</td></tr>`;
+
+      if (typeof Chart === 'undefined') return;
+      const tickColor = document.body.classList.contains('dark') ? '#94a3b8' : '#475569';
+      const monthMap = {};
+      validOrders.forEach(o => {
+        const m = String(o.order_date || '').slice(0, 7) || 'Unknown';
+        monthMap[m] = monthMap[m] || { rev: 0, cogs: 0, exp: 0 };
+        monthMap[m].rev += Number(o.total_amount || 0);
+        monthMap[m].cogs += computeOrderCogs(o, productCostMap);
+      });
+      allExpenses.forEach(e => {
+        const cat = String(e.category || '').trim().toLowerCase();
+        if (cat === 'stock') return;
+        const m = String(e.expense_date || e.date_only || '').slice(0, 7) || 'Unknown';
+        monthMap[m] = monthMap[m] || { rev: 0, cogs: 0, exp: 0 };
+        monthMap[m].exp += Number(e.amount || 0);
+      });
+      const months = Object.keys(monthMap).sort();
+      if (CHARTS.revExp) CHARTS.revExp.destroy();
+      const revExpDatasets = [
+        { label: 'Rev', data: months.length ? months.map(m => monthMap[m].rev) : [0], backgroundColor: '#059669', borderRadius: 6 },
+        { label: 'Operating Exp', data: months.length ? months.map(m => monthMap[m].exp) : [0], backgroundColor: '#dc2626', borderRadius: 6 }
+      ];
+      if (isAdmin) {
+        revExpDatasets.splice(1, 0, { label: 'COGS', data: months.length ? months.map(m => monthMap[m].cogs) : [0], backgroundColor: '#7c3aed', borderRadius: 6 });
+      }
+      CHARTS.revExp = new Chart(document.getElementById('revExpChart'), {
+        type: 'bar',
+        data: { labels: months.length ? months : [CURRENT_MONTH], datasets: revExpDatasets },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor } }, y: { ticks: { color: tickColor } } } }
+      });
+
+      const leadStatusMap = {};
+      uniqueLeads.forEach(l => { const st = String(l.lead_status || 'NEW_INQUIRY').toUpperCase(); leadStatusMap[st] = (leadStatusMap[st] || 0) + 1; });
+      if (CHARTS.leads) CHARTS.leads.destroy();
+      CHARTS.leads = new Chart(document.getElementById('leadsChart'), { type: 'doughnut', data: { labels: Object.keys(leadStatusMap), datasets: [{ data: Object.values(leadStatusMap), backgroundColor: ['#2563eb','#d97706','#059669','#dc2626','#7c3aed'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } });
+
+      const expCatMap = {};
+      allExpenses.forEach(e => { const cat = String(e.category || 'Other'); expCatMap[cat] = (expCatMap[cat] || 0) + Number(e.amount || 0); });
+      if (CHARTS.expenses) CHARTS.expenses.destroy();
+      CHARTS.expenses = new Chart(document.getElementById('expensesChart'), { type: 'doughnut', data: { labels: Object.keys(expCatMap), datasets: [{ data: Object.values(expCatMap), backgroundColor: ['#dc2626','#f59e0b','#3b82f6','#8b5cf6','#10b981'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor } } } } });
+
+      const skuMap = {};
+      validOrders.forEach(o => { const sku = String(o.product_sku || '').trim(); if (sku) skuMap[sku] = (skuMap[sku] || 0) + Number(o.quantity || 1); });
+      const topSkus = Object.entries(skuMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (CHARTS.topSkus) CHARTS.topSkus.destroy();
+      CHARTS.topSkus = new Chart(document.getElementById('topSkusChart'), { type: 'bar', data: { labels: topSkus.length ? topSkus.map(x => x[0]) : ['None'], datasets: [{ label: 'Qty', data: topSkus.length ? topSkus.map(x => x[1]) : [0], backgroundColor: ['#2563eb','#7c3aed','#059669','#d97706','#0ea5e9','#ec4899'], borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { color: tickColor, precision: 0 } }, y: { ticks: { color: tickColor } } } } });
+    }
+
     function getFilteredLeads() { const s = ERP_STATE.leads; const q = s.search.toLowerCase().trim(); const allFiltered = deduplicateLeads(DB.leads).filter(l => { if (!matchDateFilter(l.last_chat_date, s.date)) return false; if (s.status !== 'ALL' && String(l.lead_status || '').toUpperCase() !== s.status) return false; if (s.staff !== 'ALL' && String(l.handled_by || '').toUpperCase() !== s.staff) return false; const fc = Number(l.follow_up_count || 0); if (s.followUp === '0' && fc !== 0) return false; if (s.followUp === '1' && fc !== 1) return false; if (s.followUp === '2' && fc !== 2) return false; if (s.followUp === '3+' && fc < 3) return false; if (q && !`${l.customer_name || ''} ${l.customer_id || ''} ${l.last_note || ''}`.toLowerCase().includes(q)) return false; return true; }); return { allFiltered, total: allFiltered.length, items: allFiltered.slice(0, s.limit), hasMore: allFiltered.length > s.limit }; }
     function renderLeads() {
       const res = getFilteredLeads();
@@ -1400,4 +1539,13 @@
     setInterval(() => { const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => !m.classList.contains('hidden')); if (!document.hidden && !anyModalOpen) loadAllData(); }, 120000);
   </script>
 </body>
-</html>
+</html>'''
+
+with open("SmartIdeas_ERP_v2.html", "w", encoding="utf-8") as f:
+    f.write(html)
+
+assert "* { box-sizing: border-box;" in html
+assert "computeOrderCogs" in html
+assert "COGS (ថ្លៃដើមលក់បាន)" in html
+assert "True Net (ចំណេញពិត)" in html
+print("Saved SmartIdeas_ERP_v2.html, bytes:", len(html))
