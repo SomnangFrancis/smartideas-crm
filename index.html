@@ -699,8 +699,18 @@
       <div class="form-group"><label>Order ID</label><input type="text" id="payOrderIdShow" disabled /></div>
       <div class="form-group"><label>Total ($)</label><input type="text" id="payTotalShow" disabled /></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <div class="form-group"><label>Paid ($)</label><input type="number" id="payAmountInput" min="0" step="0.01" /></div>
+        <div class="form-group"><label>Paid ($)</label><input type="number" id="payAmountInput" min="0" step="0.01" oninput="updatePayNetPreview()" /></div>
         <div class="form-group"><label>ថ្ងៃទទួលលុយ (Paid Date)</label><input type="date" id="payDateInput" /></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:end;">
+        <div class="form-group"><label>ថ្លៃដឹកអ្នកដឹក ($)</label><input type="number" id="payRiderFeeInput" min="0" step="0.25" value="0" oninput="updatePayNetPreview()" /></div>
+        <div class="form-group" style="display:flex; align-items:center; height:33px;">
+          <label class="radio-inline"><input type="checkbox" id="payRecordExpenseChk" /> កត់ចូល Expenses</label>
+        </div>
+      </div>
+      <div style="background:var(--soft); border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:12px; display:flex; justify-content:space-between; margin-bottom:8px;">
+        <span>សាច់ប្រាក់ចូលហាងសុទ្ធ (Cash Net):</span>
+        <strong id="payCashNetTxt" style="color:var(--green);">$0.00</strong>
       </div>
       <div class="form-group"><label>Note</label><input type="text" id="payNoteInput" /></div>
       <div class="modal-actions">
@@ -1228,6 +1238,12 @@
       closeModals(); document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML; document.getElementById('invoiceModal').classList.remove('hidden'); await loadAllData();
     }
     function viewOrderInvoice(orderId) { const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return; const deliv = Number(o.delivery_fee || 0); const disc = Number(o.discount_amount || 0); const qty = Math.max(1, Number(o.quantity || 1)); const unitPrice = Number(o.unit_price || ((Number(o.total_amount || 0) + disc - deliv) / qty)); LAST_INVOICE_HTML = buildStandardInvoice({ orderId: o.order_id, orderDate: o.order_date, customerName: o.customer_name, phone: o.phone, address: o.address, productName: o.product_name || o.product_sku, sku: o.product_sku, qty, unitPrice, discount: disc, deliveryFee: deliv, totalAmount: o.total_amount || 0, amountPaid: o.amount_paid || 0, paymentMethod: o.payment_method || 'COD', status: o.payment_status || o.status || 'PENDING', notes: o.notes || '' }); document.getElementById('invoicePreviewBox').innerHTML = LAST_INVOICE_HTML; document.getElementById('invoiceModal').classList.remove('hidden'); }
+    function updatePayNetPreview() {
+      const paid = Number(document.getElementById('payAmountInput').value || 0);
+      const rider = Number(document.getElementById('payRiderFeeInput').value || 0);
+      const net = Math.max(0, paid - rider);
+      document.getElementById('payCashNetTxt').textContent = `$${net.toFixed(2)}`;
+    }
     function openPaymentModal(orderId) {
       if (USER_ROLE !== 'ADMIN') return showToast('បុគ្គលិកមិនមានសិទ្ធិទេ!', 'error');
       const o = (DB.orders || []).find(x => String(x.order_id) === String(orderId)); if (!o) return;
@@ -1238,16 +1254,44 @@
       document.getElementById('payTotalShow').value = `$${Number(o.total_amount || 0).toFixed(2)}`;
       document.getElementById('payAmountInput').value = Number(o.amount_paid || o.total_amount || 0);
       document.getElementById('payDateInput').value = o.paid_date ? normalizeDateIso(o.paid_date) : TODAY_DATE;
+      document.getElementById('payRiderFeeInput').value = 0;
+      document.getElementById('payRecordExpenseChk').checked = false;
       document.getElementById('payNoteInput').value = o.notes || '';
+      updatePayNetPreview();
       document.getElementById('paymentModal').classList.remove('hidden');
     }
     async function submitPaymentUpdate() {
       const order_id = document.getElementById('payOrderId').value;
       const existing = (DB.orders || []).find(x => String(x.order_id) === String(order_id)) || {};
       const paid_date = document.getElementById('payDateInput').value || TODAY_DATE;
+      const rider_delivery_fee = Math.max(0, Number(document.getElementById('payRiderFeeInput').value || 0));
+      const record_rider_expense = Boolean(document.getElementById('payRecordExpenseChk').checked && rider_delivery_fee > 0);
       const btn = document.getElementById('savePayBtn'); btn.textContent = '⏳...'; btn.disabled = true;
       try {
-        await fetch(API_ORDER_MANAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_role: USER_ROLE, action: 'PAYMENT', order_id, customer_id: existing.customer_id || '', customer_name: existing.customer_name || '', phone: existing.phone || '', address: existing.address || '', product_sku: existing.product_sku || '', quantity: Number(existing.quantity || 1), discount_amount: Number(existing.discount_amount || 0), delivery_fee: Number(existing.delivery_fee || 0), total_amount: Number(document.getElementById('payTotalAmount').value || 0), amount_paid: Number(document.getElementById('payAmountInput').value || 0), paid_date, shipping_status: existing.shipping_status || 'PENDING', notes: document.getElementById('payNoteInput').value.trim() }) });
+        await fetch(API_ORDER_MANAGE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_role: USER_ROLE,
+            action: 'PAYMENT',
+            order_id,
+            customer_id: existing.customer_id || '',
+            customer_name: existing.customer_name || '',
+            phone: existing.phone || '',
+            address: existing.address || '',
+            product_sku: existing.product_sku || '',
+            quantity: Number(existing.quantity || 1),
+            discount_amount: Number(existing.discount_amount || 0),
+            delivery_fee: Number(existing.delivery_fee || 0),
+            total_amount: Number(document.getElementById('payTotalAmount').value || 0),
+            amount_paid: Number(document.getElementById('payAmountInput').value || 0),
+            paid_date,
+            rider_delivery_fee,
+            record_rider_expense,
+            shipping_status: existing.shipping_status || 'PENDING',
+            notes: document.getElementById('payNoteInput').value.trim()
+          })
+        });
         closeModals(); showToast('✅ រក្សាទុក!'); await loadAllData();
       } catch (err) { showToast(err.message, 'error'); } finally { btn.textContent = '✅ រក្សាទុក'; btn.disabled = false; }
     }
