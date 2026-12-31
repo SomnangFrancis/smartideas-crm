@@ -1,4 +1,4 @@
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
@@ -1539,13 +1539,4 @@ html = r'''<!DOCTYPE html>
     setInterval(() => { const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => !m.classList.contains('hidden')); if (!document.hidden && !anyModalOpen) loadAllData(); }, 120000);
   </script>
 </body>
-</html>'''
-
-with open("SmartIdeas_ERP_v2.html", "w", encoding="utf-8") as f:
-    f.write(html)
-
-assert "* { box-sizing: border-box;" in html
-assert "computeOrderCogs" in html
-assert "COGS (ថ្លៃដើមលក់បាន)" in html
-assert "True Net (ចំណេញពិត)" in html
-print("Saved SmartIdeas_ERP_v2.html, bytes:", len(html))
+</html>
